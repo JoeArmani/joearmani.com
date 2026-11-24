@@ -1,0 +1,119 @@
+---
+title: "Deterministic Guardrails Around Probabilistic LLMs"
+description: "Where LLMs should parse and draft, and where plain deterministic code needs to own schemas, math, verification, and external side effects."
+date: "2026-11-23"
+tags:
+  - AI Engineering
+  - Guardrails
+  - Multi-Agent Systems
+  - Engineering
+draft: true
+featured: false
+readingTime: 9
+---
+
+import DeterministicSplitDiagram from '../../src/components/diagrams/DeterministicSplitDiagram.astro';
+import GuardrailExecutionLoopDiagram from '../../src/components/diagrams/GuardrailExecutionLoopDiagram.astro';
+
+Chatting with an LLM is forgiving. If a model skips a line, rounds a number slightly differently, or invents a column in a summary, you spot it in the window and ask it to try again.
+
+Wiring an LLM into a workflow that outputs quotes, updates structured records, or calls external APIs changes the failure mode completely. In [my earlier write-up on a manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/), the hardest bugs didn't come from bad phrasing. They came from the gap between probabilistic generation and the hard contracts downstream systems expect: exact JSON fields, cooldown windows, uniqueness limits, and verified inputs.
+
+When people try to fix those bugs by adding stricter instructions to one giant prompt, reliability gets worse before it gets better. Every workflow I've kept running in production splits the job along a strict line. Let the LLM parse ambiguity and draft human prose, then put plain deterministic code in charge of schemas, rules, arithmetic, verification digests, and outward side effects.
+
+<DeterministicSplitDiagram />
+
+**How to read this diagram.** Three stacked sections separate probabilistic model work from deterministic code. At the top, amber boxes show the tasks where an LLM helps most: parsing unstructured inputs with explicit `null` values for missing fields, classifying intent as a candidate proposal, and drafting readable replies from already-verified totals. The dashed violet boundary marks a strict handoff into the blue deterministic layer below, where plain code handles closed-schema parsing, rules and pricing arithmetic, static pre-checks with SHA-256 digests, and narrow allowlisted action wrappers. Across the bottom strip, three consequence controls guard every external write: a red human approval gate, a green disk-state and SHA-256 ledger, and a dashed red fail-closed fallback.
+
+## Why quoting breaks when the model owns the math
+
+Take a straightforward small-business workflow: turning messy inbound project requests into structured quotes. A prospect writes in saying they need 14 custom units bundled with rush turnaround, shipped to Denver, while leaving out a finish specification or required compliance requirement.
+
+If you hand that email and a Markdown rate card to one prompt and ask for a ready-to-send quote reply, three quiet failures show up right away:
+
+- **Silent assumption filling.** When a required dimension or spec is missing, helpful models hate returning nothing, so they pick a plausible default instead of stopping the quote.
+- **Unrepeatable math.** Tax rules, volume discounts, packaging thresholds, and freight surcharges interact in edge cases. Ask a token predictor to multiply tiered tables in prose and two identical emails can receive two slightly different totals.
+- **Policy leaks.** If the prompt mentions internal rush limits or discretionary discounts, that reasoning tends to bleed into customer-facing drafts under edge phrasing.
+
+The fix is keeping extraction, pricing, and drafting in three separate stages with code owning the middle:
+
+```ts
+type CandidateSpec = {
+  units: number | null;
+  finish: "standard" | "custom" | null;
+  rushRequested: boolean | null;
+  postalCode: string | null;
+};
+
+type QuoteResult =
+  | { status: "hold"; missingFields: string[] }
+  | { status: "ready"; totalUsd: number; lineItems: Record<string, number> };
+
+function validateAndPrice(spec: CandidateSpec, rates: RateTable): QuoteResult {
+  const missing: string[] = [];
+  if (spec.units === null || spec.units <= 0) missing.push("units");
+  if (spec.finish === null) missing.push("finish");
+  if (!spec.postalCode) missing.push("postalCode");
+  if (missing.length > 0) return { status: "hold", missingFields: missing };
+
+  const subtotal = rates.unitPrice(spec.finish!) * spec.units!;
+  const rushFee = spec.rushRequested ? Math.max(rates.rushMin, subtotal * rates.rushPct) : 0;
+  const freight = rates.zoneFreight(spec.postalCode!, spec.units!);
+  return {
+    status: "ready",
+    totalUsd: subtotal + rushFee + freight,
+    lineItems: { subtotal, rushFee, freight },
+  };
+}
+```
+
+The model only extracts candidates from the thread (`null` whenever anything is unstated) and later writes plain English around either `hold` or `ready`. It never invents a price, guesses a missing field, or decides whether an incomplete request gets quoted. Once pricing math and validation live in plain functions, you can test twenty edge cases in five milliseconds and inspect the exact inputs behind every dollar figure.
+
+Across the multi-agent and publishing tooling in my personal OpenClaw setup and this site, the same separation shows up as three repeatable patterns.
+
+## Guardrail 1: Closed schemas that fail loud, not clever
+
+Most LLM JSON parsers fail because teams make them too accommodating. They strip unknown keys silently, coerce strings to numbers on the fly, or accept partial objects so the batch finishes without throwing. That keeps a cron job green on paper while corrupted fields slide downstream.
+
+In the review and intake parsers I run in my own tooling, schema checks take the opposite stance. A parser rejects any response that contains extra keys, omits a required key, uses an out-of-vocabulary enum, duplicates an identity key, or cites an index outside the input bounds. There is no fuzzy key cleanup or silent truncation inside the validator.
+
+When validation fails, the code returns a typed refusal reason such as `unknown_key`, `wrong_schema`, or `segment_out_of_range`. Only then can a bounded caller decide whether to spend one clean retry with the exact error reason attached or drop to a deterministic floor. In high-consequence paths, even an optional free-text explanation returned by the model stays isolated from structured verdicts and passes through a separate egress filter that blocks unexpected URLs, mentions, and formatting markup before any human sees it.
+
+Prompt instructions alone cannot enforce a wire format across hundreds of runs. A closed schema that refuses bad shapes loudly turns silent model drift into a debuggable test failure.
+
+## Guardrail 2: Cheap deterministic checks and digest-bound approvals
+
+Once you add model-based verification or human review to a workflow, the next mistake is wasting expensive model tokens on inputs that already fail basic deterministic checks.
+
+In the publishing verification pipeline I run between my OpenClaw setup and this repository, every content verifier declares a `costRank` and `reliabilityRank` in configuration. When checking a draft package before review, deterministic scripts run first at near-zero cost:
+
+- Regular-file checks that reject symlinks or path traversal outside the repository root.
+- Closed manifest validation ensuring required derivative artifacts exist, `draft: true` stays intact, and run IDs match.
+- Local Markdown link resolution across every draft file.
+- Static guardrail linting (`scripts/lint-content.mjs`) scanning for staging URL leaks, missing frontmatter, stale metrics, em dashes in descriptions, and repeated phrasing tells.
+- Typechecking and a full production build to catch JSX or SVG regressions before anyone reads the prose.
+
+Only after deterministic checks pass does a cold model verifier inspect claims or editorial fit, and every verification record binds a SHA-256 digest of the exact files checked. That digest binding matters more than people realize. If I approve a post or batch, edit two lines afterward to fix a wording issue, and forget to rerun checks, the stored digest no longer matches the bytes on disk. The approval gate fails closed automatically until verification runs again on the current hash.
+
+<GuardrailExecutionLoopDiagram />
+
+**How to read this diagram.** Solid dark arrows along the top lane trace a clean workflow run from messy input on the left, through candidate LLM extraction, deterministic schema and rule validation, SHA-256 digest binding, human sign-off, and execution through a narrow wrapper. Below it, red dashed lines branch downward into fail-closed refusal states whenever a check rejects input instead of repairing it quietly: invalid schemas or missing specs hold at step three, byte changes or rejected reviews invalidate the digest across steps four and five, and disallowed arguments or targets stop the action wrapper at step six. The green box at bottom left stores run state, verification receipts, and idempotency keys on disk so crashed runs resume cleanly and already-sent actions aren't replayed.
+
+## Guardrail 3: Narrow action wrappers instead of raw tool access
+
+Even with clean schemas and verified digests, giving an agent broad access to raw `git`, `gh`, `bash`, `curl`, or cloud CLIs invites flag drift and accidental writes. As I wrote in [my post on operator control](/blog/operator-control-for-agentic-systems/), agent safety falls apart when permissions live only in prompt rules that say "never push to `main`."
+
+In my OpenClaw runtime policy configuration (`founder-os.json`), blanket auto-approval rules explicitly forbid raw shells, deploy CLIs, `git push`, `gh pr merge`, and `curl`. Instead, agents get narrow, source-controlled wrapper scripts tailored to specific tasks: a read-only Git inspector, a branch-push script that inspects remote `main` first and refuses protected branches or shallow histories in code, and a narrow PR helper that allows only `--base`, `--head`, `--title`, and `--body` while blocking merge/admin flags and leaking zero long-lived tokens into the agent environment.
+
+The exact same architecture works for small-business automation. Don't hand an LLM raw SMTP credentials or full database write access and hope the prompt keeps it polite. Hand it a validated payload object, bind an approval flag and idempotency key in a local state file, and invoke a small application handler that refuses duplicate sends, missing approvals, or unverified recipients in deterministic code.
+
+## Drawing the line in your own workflows
+
+Before wiring an LLM into a recurring workflow, four plain rules keep most surprises contained:
+
+1. **Extract into `null` instead of defaults.** Make the model label unknowns explicitly and enforce missing-field holds in deterministic validation code.
+2. **Keep every calculation outside the prompt.** Put pricing tables, tax rules, cooldowns, caps, and calendar conflict math in unit-tested functions, then hand computed results to the drafting prompt.
+3. **Bind checks and approvals to hashes, not memory.** Run cheap structural checks before LLM reviewers, and require exact-byte digest matching so edits always re-trigger verification.
+4. **Wrap every external mutation.** Expose typed, flag-restricted handlers backed by persisted idempotency keys rather than raw API keys or open shell commands.
+
+Adding closed parsers, digest checks, and narrow wrappers takes more glue code upfront than piping one chat completion straight into an email or webhook. The payoff is knowing that when an LLM guesses, drifts, or gets creative with formatting, the workflow stops loudly at a boundary you control instead of quietly mailing a bad number to a customer or pushing an unverified commit to production.
