@@ -14,7 +14,7 @@
 <figure class="diagram diagram--boundary">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 920" role="img"
        aria-labelledby="detSplitTitle detSplitDesc"
-       font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="detSplitTitle">Probabilistic vs. deterministic responsibilities in LLM workflows</title>
     <desc id="detSplitDesc">Three stacked layers separating LLM work from deterministic code. Top amber zone shows what probabilistic models handle well: parsing unstructured inputs with null for missing values, classifying and routing intent, and drafting human prose from verified figures. A violet dashed contract boundary marks the handoff into the blue deterministic layer below: closed-schema parsing, rules and arithmetic calculation, pre-checks with SHA-256 digest binding, and narrow allowlisted action wrappers. A bottom strip pairs a red human approval gate, green persisted state and digest records, and dashed red fail-closed fallbacks.</desc>

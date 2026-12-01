@@ -15,7 +15,7 @@
 <figure class="diagram diagram--pipeline">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 740" role="img"
        aria-labelledby="detLoopTitle detLoopDesc"
-       font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="detLoopTitle">Fail-closed execution loop with schema validation, digest binding, and narrow wrappers</title>
     <desc id="detLoopDesc">Top lane shows six left-to-right stages: 1 Messy input, 2 LLM extract or draft, 3 Closed-schema and deterministic rule check, 4 SHA-256 digest binding, 5 Human approval gate, and 6 Narrow allowlisted action wrapper. Red dashed arrows branch downward from stages 3, 4, 5, and 6 into fail-closed refusal states that hold execution instead of silently repairing errors: schema or spec refusal, digest mismatch requiring re-verification, and wrapper refusal blocking unsafe flags or protected targets. A green persisted evidence box records runs, verification claims, and typed refusal codes on disk.</desc>
