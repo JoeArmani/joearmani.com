@@ -17,7 +17,7 @@
 ---
 
 <figure class="diagram diagram--state-machine">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" role="img" aria-labelledby="routFlwTitle routFlwDesc" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" role="img" aria-labelledby="routFlwTitle routFlwDesc" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17">
     <title id="routFlwTitle">Routing decision flow</title>
     <desc id="routFlwDesc">A state machine showing how inbound work becomes owned work. Inbound work in cyan enters from the left, hits a classify step in blue, and branches into three paths. The top path, route to owner in purple, leads to handle in lane in blue and ends at complete in lime. The middle path, ambiguous in amber, leads to operator review in red and loops back to classify. The bottom path, no owner in amber, leads to escalate or create lane in red. Side annotations name two invariants: context is filtered per route, and the operator has visibility on every edge.</desc>
     <defs>

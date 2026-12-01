@@ -391,10 +391,10 @@ test('Font files exist in public/fonts/', () => {
     'Missing Newsreader normal WOFF2 font file');
   assert(exists('public/fonts/newsreader-latin-italic.woff2'),
     'Missing Newsreader italic WOFF2 font file');
-  assert(exists('public/fonts/dm-sans-400-latin.woff2'),
-    'Missing DM Sans normal WOFF2 font file');
-  assert(exists('public/fonts/dm-sans-latin-italic.woff2'),
-    'Missing DM Sans italic WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-sans-latin-normal.woff2'),
+    'Missing IBM Plex Sans normal WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-sans-latin-italic.woff2'),
+    'Missing IBM Plex Sans italic WOFF2 font file');
   assert(exists('public/fonts/jetbrains-mono-400-latin.woff2'),
     'Missing JetBrains Mono 400 WOFF2 font file');
   assert(exists('public/fonts/jetbrains-mono-500-latin.woff2'),
@@ -472,12 +472,16 @@ test('Subscribe card accent uses --accent-warm (not --accent-blue)', () => {
 test('/uses page tools have contextual descriptions', () => {
   const content = read('src/pages/uses.astro');
   // Check that tools have multi-sentence descriptions, not just labels
+  assert(has(content, 'Antigravity'),
+    'Uses page should include Antigravity');
   assert(has(content, 'architecture and review'),
-    'Claude Code description should include workflow context');
+    'Workflow description should include architecture and review context');
   assert(has(content, 'cross-attention model'),
     'RL/PyTorch description should mention the cross-attention model');
   assert(has(content, 'Firebase / GCP'),
     'Uses page should list Firebase/GCP under infrastructure');
+  assert(lacks(content, 'TensorFlow') && lacks(content, 'Claude MAX'),
+    'Uses page should omit retired TensorFlow and subscription-tier Claude MAX entries');
 });
 
 // ─── 6. Code & Structure Integrity ────────────────────────────────────────────
@@ -801,8 +805,8 @@ test('Blog detail getStaticPaths filters draft posts', () => {
 test('TTF font files exist for OG image rendering', () => {
   assert(exists('public/fonts/newsreader-600.ttf'),
     'Missing Newsreader 600 TTF for OG image rendering');
-  assert(exists('public/fonts/dm-sans-400.ttf'),
-    'Missing DM Sans TTF for OG image rendering');
+  assert(exists('public/fonts/ibm-plex-sans-400.ttf'),
+    'Missing IBM Plex Sans TTF for OG image rendering');
 });
 
 test('public/llms.txt exists and lists CourtMix and joearmani.com', () => {
