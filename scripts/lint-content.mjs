@@ -15,6 +15,9 @@
  *   - Stacked negative parallelism ("It is not X. It is Y.")
  *   - Staccato 1-sentence paragraph streaks (3+ consecutive)
  *   - Rhetorical question chains (3+ questions in one paragraph)
+ *   - Trailing "-ing" fake-analysis tails (", highlighting...", ", ensuring that...")
+ *   - Repeated copula-avoidance phrasing ("serves as", "stands as", "functions as")
+ *   - Bolded-header bullet walls in blog posts (5+ "- **Label:**" items)
  *
  * Usage:
  *   node scripts/lint-content.mjs [--strict] [file ...]
@@ -47,6 +50,12 @@ const BANNED_PHRASES = [
   'at the end of the day',
   'moving forward',
   'circle back',
+  'boasts',
+  'testament to',
+  'showcasing',
+  'underscoring',
+  "here's the thing",
+  "let's be honest",
 ];
 
 const STAGING_PATTERNS = [
@@ -263,6 +272,27 @@ function lintFile(absPath) {
   }
   if (maxQuestionsInPara >= 3) {
     warnings.push(`Rhetorical question cluster (${maxQuestionsInPara} questions in one paragraph)`);
+  }
+
+  // 10. Voice warning: Trailing "-ing" fake-analysis tails
+  const ingTails =
+    prose.match(/,\s+(?:highlighting|underscoring|showcasing|symbolizing|paving the way|ensuring that|thereby\s+[a-z]+ing)\b/gi) || [];
+  if (ingTails.length > 0) {
+    warnings.push(`Trailing "-ing" fake-analysis tail (${ingTails.length}x)`);
+  }
+
+  // 11. Voice warning: Repeated copula avoidance ("serves as", "stands as", "functions as")
+  const copulaDodges = prose.match(/\b(?:serves|stands|functions)\s+as\b/gi) || [];
+  if (copulaDodges.length >= 2) {
+    warnings.push(`Repeated copula avoidance ("serves/stands/functions as", ${copulaDodges.length}x; prefer plain "is")`);
+  }
+
+  // 12. Voice warning: Bolded-header bullet walls in blog posts
+  if (isBlog) {
+    const boldHeaderBullets = prose.match(/^\s*[-*+]\s+(?:\*\*[^*\n]+:\*\*|\*\*[^*\n]+\*\*:)/gm) || [];
+    if (boldHeaderBullets.length >= 5) {
+      warnings.push(`Bolded-header bullet list wall (${boldHeaderBullets.length} items; prefer prose paragraphs unless presenting a reference spec)`);
+    }
   }
 
   return { relPath, errors, warnings };

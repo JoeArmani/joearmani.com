@@ -6,7 +6,7 @@ import { join } from 'path';
 // Load fonts once at build time
 const fontDir = join(process.cwd(), 'public', 'fonts');
 const newsreaderSemibold = readFileSync(join(fontDir, 'newsreader-600.ttf'));
-const dmSansRegular = readFileSync(join(fontDir, 'dm-sans-400.ttf'));
+const ibmPlexSansRegular = readFileSync(join(fontDir, 'ibm-plex-sans-400.ttf'));
 
 // Warm obsidian & parchment publication palette
 const COLOR = {
@@ -47,7 +47,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           padding: '64px 76px',
           background: COLOR.bg,
           borderTop: `6px solid ${COLOR.warm}`,
-          fontFamily: 'DM Sans',
+          fontFamily: 'IBM Plex Sans',
           color: COLOR.fg,
         },
         children: [
@@ -87,7 +87,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
             },
           },
 
-          // Middle: Newsreader title + DM Sans subtitle
+          // Middle: Newsreader title + IBM Plex Sans subtitle
           {
             type: 'div',
             props: {
@@ -177,7 +177,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
       height: 630,
       fonts: [
         { name: 'Newsreader', data: newsreaderSemibold, weight: 600, style: 'normal' },
-        { name: 'DM Sans', data: dmSansRegular, weight: 400, style: 'normal' },
+        { name: 'IBM Plex Sans', data: ibmPlexSansRegular, weight: 400, style: 'normal' },
       ],
     }
   );

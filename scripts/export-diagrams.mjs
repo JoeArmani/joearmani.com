@@ -153,7 +153,7 @@ function prepareSvgMarkup(astroSource, componentName) {
   // alongside full bold/italic sans & mono weights from system fonts.
   svg = svg
     .replace(
-      /['"]DM Sans['"],\s*-apple-system,\s*BlinkMacSystemFont,\s*sans-serif/g,
+      /['"](?:IBM Plex Sans|DM Sans)['"],\s*-apple-system,\s*BlinkMacSystemFont,\s*sans-serif/g,
       "'Helvetica Neue', Helvetica, Arial, sans-serif"
     )
     .replace(

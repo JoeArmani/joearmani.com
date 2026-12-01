@@ -12,7 +12,7 @@
 
 Joe Armani is a senior software engineer, AI/ML practitioner, and former business owner building a public body of work around agentic development, applied AI, and production-minded engineering.
 
-**Career arc:** Ran a woodworking/ecommerce factory for ~8 years → pivoted to software engineering → B.S. in Computer Science (Summa Cum Laude, CSU Global, 2021) → built and shipped a mobile app (Racquet Rivalry) → Senior Software Engineer contracting to the National Cancer Institute on the Connect for Cancer Prevention Study (via Cirrus Lake Solutions) → Master's in AI/ML (CSU Global, 4.0 GPA) → currently focused on agentic AI development, applied ML, and building a durable body of technical work.
+**Career arc:** Ran a woodworking/ecommerce factory for ~8 years → pivoted to software engineering → B.S. in Computer Science (CSU Global, 2021) → built and shipped a mobile app (Racquet Rivalry) → Senior Software Engineer contracting to the National Cancer Institute on the Connect for Cancer Prevention Study (via Cirrus Lake Solutions) → Master's in AI/ML (CSU Global) → currently focused on agentic AI development, applied ML, and building a durable body of technical work.
 
 **Current work:** By day, full-stack JS/GCP/Firestore development for NCI across 4 repos. By night, building a multi-agent development system, rebuilding Racquet Rivalry with AI-augmented tools, developing a privacy-focused news app, and building an RL trading environment for EMini futures.
 
@@ -739,14 +739,14 @@ When I decided to pivot into tech, I didn't dip a toe in. I went back to school 
 
 That led to a role as a full-stack software engineer on the National Cancer Institute's Connect for Cancer Prevention Study, where I've since been promoted to Senior Engineer. The work is serious — building and maintaining production systems that support one of the largest cancer research studies in the country. It's also where I learned what "production-grade" really means.
 
-Alongside that work, I completed a Master's degree in Artificial Intelligence and Machine Learning with a 4.0 GPA. Not because I needed the credential, but because I wanted the depth. My coursework wasn't theoretical — I built a retrieval-based chatbot from scratch with TensorFlow, designed a reinforcement learning trading environment for EMini futures, and wrote a portfolio project on using hybrid AI to detect stock accumulation patterns.
+Alongside that work, I completed a Master's degree in Artificial Intelligence and Machine Learning. Not because I needed the credential, but because I wanted the depth. My coursework wasn't theoretical — I built a retrieval-based chatbot from scratch with TensorFlow, designed a reinforcement learning trading environment for EMini futures, and wrote a portfolio project on using hybrid AI to detect stock accumulation patterns.
 
 Now, I'm focused on what I think is the most important shift in software development in a decade: AI-augmented and agentic development. I'm building multi-agent systems that orchestrate coding workflows, rebuilding my own apps using these tools, and documenting what works and what doesn't. I write about all of it here.
 
 **[H2]** Credentials
 
-- **M.S. in Artificial Intelligence & Machine Learning** — Colorado State University Global (4.0 GPA)
-- **B.S. in Computer Science** — Colorado State University Global (Summa Cum Laude, 2021)
+- **M.S. in Artificial Intelligence & Machine Learning** — Colorado State University Global
+- **B.S. in Computer Science** — Colorado State University Global (2021)
 - **Senior Software Engineer** — National Cancer Institute / Connect for Cancer Prevention Study (via Cirrus Lake Solutions)
 - **8 years** as founder and operator of a woodworking and ecommerce business
 

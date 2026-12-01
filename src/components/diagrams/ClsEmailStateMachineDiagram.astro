@@ -10,7 +10,7 @@
 ---
 
 <figure class="diagram diagram--state-machine">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" role="img" aria-labelledby="smTitle smDesc" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" role="img" aria-labelledby="smTitle smDesc" font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">
     <title id="smTitle">CLS email pipeline batch state machine</title>
     <desc id="smDesc">Every batch moves through eight canonical states — prepped, generated, reviewed, merged, approved, sending, sent, reported — with six recoverable error states (suppressed, cooled, parse_failed, rejected, send_failed, bounced). Transitions are triggered by CLI commands or manual Claude sessions. Two transitions are explicit human gates: Opus review and approve. Every state persists to disk as JSON so interrupted workflows resume cleanly.</desc>
     <defs>
