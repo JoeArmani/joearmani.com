@@ -1,6 +1,6 @@
 ---
 title: "Agentic Development System"
-description: "A spec-driven, multi-agent system for test-driven development across production JavaScript codebases. Works with Claude Code, Gemini CLI, and Codex."
+description: "A spec-driven, multi-agent workflow for test-driven development across production JavaScript codebases, built to work with Antigravity, Cursor, Claude Code, Gemini CLI, and Codex."
 status: "Active"
 tags: ["AI/ML", "Agentic", "JavaScript", "TDD"]
 order: 2
@@ -9,19 +9,19 @@ featured: true
 
 ## Overview
 
-A structured development system that enables AI coding agents (Claude Code, Gemini CLI, Codex) to work effectively in production codebases without context rot or regression. Built around the "agent contract" pattern: a single AGENTS.md file that any CLI tool can read and follow.
+A structured development workflow that helps AI coding tools (Antigravity, Cursor, Claude Code, Gemini CLI, and Codex) work reliably in production codebases without context rot or regression. Built around an agent contract pattern: a single `AGENTS.md` file per repository that any coding client can read and follow.
 
 ## The Problem
 
-AI coding tools are powerful but brittle in large codebases. They lose context, introduce regressions, and produce inconsistent results across sessions. The more complex the codebase, the worse these problems get.
+AI coding tools lose context across long sessions, introduce subtle regressions, and drift from repository conventions as codebases grow.
 
 ## The Approach
 
-The system uses three core patterns:
+The workflow uses three core patterns:
 
-**Agent contracts (AGENTS.md):** A single markdown file per repo that specifies exact commands, constraints, and step-by-step workflows. This makes the system CLI-agnostic. Claude Code, Gemini CLI, and Codex all read markdown.
+**Agent contracts (`AGENTS.md`):** A single markdown file per repo that specifies exact commands, constraints, and step-by-step workflows, keeping the setup portable across editors and CLI clients.
 
-**Test-driven development workflow:** Every task starts with a planning phase that produces test specifications before any implementation code. The agent writes failing tests first, then implements until they pass. This prevents the "it compiles but doesn't work" problem that plagues AI-generated code.
+**Test-driven development workflow:** Every task starts with a planning phase that produces test specifications before any implementation code. The agent writes failing tests first, then implements until they pass. Writing tests against the spec first catches misunderstood requirements before implementation drifts.
 
 **Structured review engine:** A local code review system that produces structured JSON + markdown findings, enabling consistent quality checks both pre-PR (self-review) and post-PR (automated review).
 

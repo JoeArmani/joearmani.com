@@ -7,7 +7,7 @@ export async function GET(context) {
 
   return rss({
     title: 'Joe Armani',
-    description: 'I build AI-powered systems and write about what actually works.',
+    description: 'Writing on software engineering, data pipelines, and applied AI workflows.',
     site: context.site,
     items: posts
       .sort((a, b) => compareEditorialDatesDesc(a.data.date, b.data.date))

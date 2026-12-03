@@ -56,6 +56,16 @@ const BANNED_PHRASES = [
   'underscoring',
   "here's the thing",
   "let's be honest",
+  'load-bearing',
+  'ai-powered',
+  "here's where it gets interesting",
+  "but here's what i found",
+  'the reality is',
+  'lessons from the trenches',
+  'writing the manual as i go',
+  'notes from the build',
+  'hype cycle',
+  'responsibility made legible',
 ];
 
 const STAGING_PATTERNS = [

@@ -10,7 +10,7 @@ tags:
 draft: false
 featured: true
 readingTime: 11
-lastModified: "2026-11-23"
+lastModified: "2026-12-03"
 ---
 
 import SharedContextVsBoundedOwnershipDiagram from '../../src/components/diagrams/SharedContextVsBoundedOwnershipDiagram.astro';
@@ -22,7 +22,7 @@ I run a few agents at once. One handles content, one handles code, one handles r
 
 When I let them share too much, the work gets worse, not better. The site builder picks up a phrasing rule that belonged to the email pipeline. The growth agent quotes a stale assumption from a customer thread. Nothing's catastrophically wrong, but the lanes blur, and "more context" stops feeling like coordination.
 
-In [Operator Control for Agentic Systems](/blog/operator-control-for-agentic-systems/), I argued that production-worthy agent systems need visible work, clear ownership, approval points, and intervention paths. The real product layer is operator trust.
+In [Operator Control for Agentic Systems](/blog/operator-control-for-agentic-systems/), I argued that production-worthy agent systems need visible work, clear ownership, approval points, and intervention paths.
 
 That gets harder when more agents are involved. A single agent with too much hidden context is already tricky to trust, and a group of agents sharing everything with everyone makes it worse. More context starts to feel like coordination, but in practice it produces blurry ownership, stale assumptions, and bugs that are hard to trace because the failure came from unrelated context pulled in silently rather than the prompt or tool.
 
@@ -46,13 +46,13 @@ One distinction matters a lot here: context is not memory.
 
 Context is what the model sees during a single run. It's temporary, bounded, and shaped by whatever the system chooses to include this turn. When the run ends, the context goes with it.
 
-Memory is what the system writes down for later. It lives in files, scoped stores, or workspaces the system controls, and it's recalled through explicit tools rather than pulled in by ambient gravity. Useful memory has an owner.
+Memory is what the system writes down for later. It lives in files, scoped stores, or workspaces the system controls, and it's recalled through explicit tools rather than pulled in by ambient gravity. Unlike single-run context, persisted memory needs an explicit owner.
 
 That distinction matters because memory shouldn't turn into a shared dumping ground. Before persisting anything, the system needs clear answers on who owns the record, which agents can read it, whether it belongs only to the current task, whether an operator should approve the write, and when it gets updated or retired. Without a clear owner, persisted notes quietly drift into ambient influence that's tough to inspect or debug later.
 
 <ContextVsMemoryBoundaryDiagram />
 
-**How to read this diagram.** Two stacked sections separated by a violet dashed boundary line. On top, *context* in blue: prompt input, tool call history, retrieved snippets, system instructions. The properties strip on the right names what context is: ephemeral, bounded to one run, composable per turn, opaque to the next run. Below, *memory* in purple and lime: workspace files, scope rules, durable preferences, approved facts. The properties strip on that side names a different set: owned by a lane, reviewable by a human, scoped (recall is explicit), decays explicitly when updated or removed. The boundary line in the middle is labeled as a product choice on purpose. The system can be built either way; this is the choice that makes the memory inspectable.
+**How to read this diagram.** Two stacked sections separated by a violet dashed boundary line. On top, *context* in blue: prompt input, tool call history, retrieved snippets, system instructions. The properties strip on the right names what context is: ephemeral, bounded to one run, composable per turn, opaque to the next run. Below, *memory* in purple and lime: workspace files, scope rules, durable preferences, approved facts. The properties strip on that side names a different set: owned by a lane, reviewable by a human, scoped (recall is explicit), decays explicitly when updated or removed. Keeping that boundary explicit ensures durable notes stay scoped to a lane and reviewable on disk.
 
 ## Product-owned memory
 
@@ -60,7 +60,7 @@ I treat memory as product-owned by default. Depending on what it governs, a dura
 
 A site builder agent needs durable facts about publishing rules, voice, content structure, and approval boundaries. A growth agent needs positioning patterns, distribution preferences, and audience notes. A control-plane agent needs implementation facts, docs paths, and operational caveats.
 
-Keeping those stores separate isn't about secrecy. It's about relevance and reviewability. If a stored note affects public writing, I want to know where it came from and which lane owns it. If it affects tool permissions or operational behavior, that boundary matters even more.
+Keeping those stores separate improves relevance and makes audits straightforward. If a stored note affects public writing, I want to know where it came from and which lane owns it. If it affects tool permissions or operational behavior, that boundary matters even more.
 
 ## Specialist agents need lanes
 
@@ -76,7 +76,7 @@ That lane should include:
 - when it should hand work to someone else
 - what it shouldn't touch
 
-I like the "desk" metaphor for this. A desk has a job. Work comes in. The desk either handles it, routes it, or escalates it. It doesn't pretend to own everything. That makes the system more legible for the operator. If a content draft is weak, I know which lane produced it. If a product claim needs verification, I know which lane should review it. If a workflow is blocked, I can tell whether it's a routing issue, an ownership issue, or a missing approval.
+A desk owns a defined slice of work: when a task arrives, it handles the work, routes it to another lane, or escalates it instead of trying to cover everything. That makes the system more legible for the operator. If a content draft is weak, I know which lane produced it. If a product claim needs verification, I know which lane should review it. If a workflow is blocked, I can tell whether it's a routing issue, an ownership issue, or a missing approval.
 
 Giving agents specialist names only helps once each desk actually owns its files, tools, and escalation rules.
 
@@ -112,7 +112,7 @@ When an agent saves a bad assumption, that mistake keeps showing up in future ru
 
 Low-risk, narrowly scoped updates can happen routinely, while higher-impact durable memory changes should be proposed, reviewed, and approved before they stick.
 
-This connects directly to operator control. The operator doesn't need to approve every token. The operator should have visibility and control around durable context that changes how the system behaves later.
+This connects directly to operator control. That doesn't require approving every token, just keeping visibility and sign-off around durable memory writes that change how future runs behave.
 
 ## The operating model
 

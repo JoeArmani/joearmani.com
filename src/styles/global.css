@@ -526,12 +526,6 @@ section {
   margin: 0;
 }
 
-.hero__title em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent-warm);
-}
-
 .hero__sub {
   font-family: var(--font-body);
   font-size: 1.05rem;

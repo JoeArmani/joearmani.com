@@ -6,7 +6,7 @@ tags: ["AI/ML", "Engineering", "Build in Public", "Python"]
 draft: false
 featured: false
 readingTime: 12
-lastModified: 2026-11-23
+lastModified: 2026-12-03
 ---
 
 import ClsEmailPipelineDiagram from '../../src/components/diagrams/ClsEmailPipelineDiagram.astro';
@@ -18,7 +18,7 @@ That sounds absurdly over-engineered for outreach. It is. It also works better t
 
 ## The Problem
 
-We're a B2B software engineering and cloud consulting firm. We run marketing campaigns through a vendor who handles the initial outreach. When those campaigns generate opens and clicks, we need follow-ups. Personalized ones. Not the "Hi \{FIRST_NAME\}, just circling back" kind. Real emails that reference the recipient's industry, connect to a relevant case study, and offer a specific engagement model.
+We're a B2B software engineering and cloud consulting firm. We run marketing campaigns through a vendor who handles the initial outreach. When those campaigns generate opens and clicks, we need personalized follow-ups rather than generic "Hi \{FIRST_NAME\}, just circling back" templates: real emails that reference the recipient's industry, connect to a relevant case study, and offer a specific engagement model.
 
 The math: roughly 90 recipients per day across multiple campaign themes. Cloud adoption, systems integration, legacy modernization, scaling infrastructure. Each email needs to sound like it came from a person who actually looked at the company, not a mail merge that swapped in a logo.
 
@@ -26,7 +26,7 @@ For a moment, I was writing these by hand. That lasted about twenty minutes befo
 
 ## Why Not Just Automate It?
 
-The obvious move is to wire up the Anthropic API, feed it recipient data, and let it rip. I built that path too. It works. But here's what I found:
+The obvious move is to wire up the Anthropic API, feed it recipient data, and let it rip. I built that path too, and it works. Running that automated version exposed where costs and errors actually pile up:
 
 Full API automation means you're paying for retries. Structured output from an LLM isn't always structured. When the JSON doesn't parse cleanly, you retry. When the tone drifts mid-batch, you don't notice until the emails are already queued. When the model decides to get creative with your greeting format, you're debugging prompt adherence instead of reviewing emails.
 
@@ -76,11 +76,11 @@ This is the same principle I use in my agentic development system for code: dura
 
 ## The Voice Governance Problem
 
-Here's where it gets interesting. Generating 450 emails a week means you need consistency. Not identical emails. Consistent voice, consistent quality, consistent adherence to rules that exist for good reasons.
+Generating 450 emails a week requires strict consistency in voice, structure, and batch-level distribution rules without turning every message into a clone.
 
-The rules aren't arbitrary. Subject lines can't repeat more than 4 times per 20-email batch because email providers flag repetition. No single service offering can appear in more than 40% of a batch because we want to showcase the full range. Every case study needs to appear at least twice per 10 emails because they're all real outcomes worth sharing. Same-institution recipients need different subject lines, service angles, and case studies because two people at the same company comparing notes on identical emails kills credibility instantly.
+The rules aren't arbitrary. Subject lines can't repeat more than 4 times per 20-email batch because email providers flag repetition. No single service offering can appear in more than 40% of a batch because we want to cover our full range. Every case study needs to appear at least twice per 10 emails because they're all real outcomes worth sharing. Same-institution recipients need different subject lines, service angles, and case studies because two people at the same company comparing notes on identical emails kills credibility instantly.
 
-All of this lives in a governance system anchored by a single file: SKILL.md. The core file is around 200 lines, but it references companion files for voice rules, case studies, service descriptions, and structural examples. Together they form the source of truth for every email the pipeline generates. Voice rules, structural patterns, greeting format, personalization tiers, CTA requirements, variation constraints, the parser contract. Everything.
+All of this lives in a governance system anchored by a single file: SKILL.md. The core file is around 200 lines, and it references companion files for voice rules, case studies, service descriptions, and structural examples, forming the single source of truth for every email's structure, greeting format, personalization tier, CTA, and variation constraints.
 
 The architecture matters more than the size. SKILL.md is the entry point, and because it's a single root file, I can read it in one sitting, diff it cleanly, and hand it to a new Claude session as context without tripping over token budgets. The companion files get pulled in as needed.
 
@@ -106,9 +106,9 @@ The generation prompt tells Sonnet which tier to target for each recipient based
 
 That async pattern keeps showing up across the AI systems I build. The real leverage comes from running multiple agents across different projects and stepping in only where a human decision is needed. Shifting from waiting on one agent to letting agents wait on my review is where the time savings actually add up.
 
-**State machines are underrated for AI workflows.** Every AI pipeline I've built ends up with the same pattern: explicit states, persisted transitions, human gates at the critical points. The temptation is always to make it end-to-end. The reality is that end-to-end means you don't notice problems until they've already shipped.
+**State machines are underrated for AI workflows.** Every AI pipeline I've built ends up with the same pattern: explicit states, persisted transitions, human gates at the critical points. Making the whole workflow one unbroken end-to-end script hides bad generations until they've already shipped.
 
-**A single source of truth for AI behavior is non-negotiable.** Whether it's SKILL.md for email generation or AGENTS.md for code generation, having one file that defines how the AI should behave solves an entire category of problems. Prompt drift, inconsistent output, rules that contradict each other across different prompts. One file, one authority.
+**A single source of truth for AI behavior is non-negotiable.** Whether it's SKILL.md for email generation or AGENTS.md for code generation, having one file that defines how the AI should behave solves prompt drift, inconsistent output, and rules that contradict each other across prompts.
 
 **The review step pays for itself.** Opus catches things I miss, and I catch things Opus misses. The combination of LLM review plus human review is meaningfully better than either alone. The errors Opus catches tend to be structural: a CTA that doesn't name an engagement model, a subject line that's been used too many times. The errors I catch tend to be contextual: a company description that's technically correct but feels off, a tone that's too aggressive for a first follow-up.
 

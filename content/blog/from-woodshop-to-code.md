@@ -6,14 +6,14 @@ tags: ["Career", "AI/ML"]
 draft: false
 featured: false
 readingTime: 8
-lastModified: 2026-03-23
+lastModified: 2026-12-03
 ---
 
 Every week for eight years, I solved a bin packing problem by hand.
 
 I didn't know that's what it was called. I just knew I had raw hardwood boards of varying lengths and widths, a stack of customer orders with specific dimensions, and a limited amount of production space to work with. My job was to figure out the most efficient way to cut those boards to fill those orders with minimal waste while maximizing output on a factory floor that never felt big enough.
 
-I was running a woodworking factory. Armani Fine Woodworking. We built hardwood countertops and shipped them direct to customers' doors across the country. And every piece of that operation was a system I'd designed from scratch, years before I'd ever written a line of code.
+I was running Armani Fine Woodworking, a custom hardwood countertop factory shipping direct to customers' doors across the country. Every piece of that operation was a system I'd designed from scratch, years before I'd ever written a line of code.
 
 ## The Factory Years
 
@@ -23,9 +23,9 @@ Running a manufacturing business teaches you that everything is a pipeline. I bu
 
 Orders flowed in from the site, hit the production queue, moved through cutting, sanding, finishing, and QC, then got packaged and shipped. I was scheduling production runs, batching similar orders together, managing queue priority based on deadlines and material availability. That's a scheduling algorithm. I just called it "Tuesday."
 
-A few years in, I had an amazing team of woodworkers. And something I didn't expect happened: each person started optimizing their own subprocess within the larger production flow. Someone found a way to batch ripsaw cuts that saved material. The finisher developed a rotation system that increased throughput. Nobody asked them to do this. They owned their part of the pipeline and made it better on their own. The whole system improved because the people inside it were independently improving their pieces of it. If that sounds like a well-functioning engineering team, it's because it is.
+A few years in, I had an amazing team of woodworkers. And something I didn't expect happened: each person started optimizing their own subprocess within the larger production flow. Someone found a way to batch ripsaw cuts that saved material. The finisher developed a rotation system that increased throughput. Nobody asked them to do this. They owned their part of the pipeline and made it better on their own, so the whole operation kept improving week over week.
 
-It was a grind. Sawdust in everything. Logistics headaches. Shipping damage claims. The margins were tight and the days were long. But I was building an end-to-end system that took raw lumber and turned it into finished countertops on someone's kitchen island, and the team I'd built was making that system better every week.
+It was a physical grind, with sawdust in everything, tight margins, long days, and regular shipping damage claims. Still, I was building an end-to-end process that took raw lumber and turned it into finished countertops on someone's kitchen island, and the team I'd hired made it better every week.
 
 I didn't romanticize it at the time. You don't when you're in it. But looking back, we were doing systems engineering with table saws instead of servers.
 
@@ -35,48 +35,44 @@ After about eight years, two things converged: I was genuinely burnt out on manu
 
 Part of it was watching my brother. He's a talented software engineer, and at the time he was at MongoDB during their high-growth years. Seeing what he was building, and the pace of it, made something click. I'd been solving engineering problems with lumber for nearly a decade. What if I did it with code?
 
-Then I started reading about machine learning and neural networks, and the fit was immediate. Systems. Inputs and outputs. Feedback loops. Optimization under constraints. I'd been doing this work intuitively for years. I wanted to understand the formal version.
+Then I started reading about machine learning and neural networks, and the fit was immediate. Inputs and outputs, feedback loops, and optimization under constraints were problems I'd worked through intuitively for years, and I wanted to learn the formal version.
 
 Selling a woodworking factory isn't a quick process. It took about a year to find a buyer. But I eventually closed the sale and was ready to start the next chapter.
 
 Then COVID hit the US three weeks later.
 
-It was a crazy, challenging, and in some cases tragic time for all of us. I'd just walked away from my entire livelihood with a plan to go back to school, and the world shut down. But it also meant zero distractions. No commute. No temptation to "maybe just consult for a while." The bridge was burned.
+It was a crazy, challenging, and in some cases tragic time for all of us. I'd just walked away from my entire livelihood with a plan to go back to school, and the world shut down. Still, it left zero distractions, no commute, and no temptation to ease back into consulting for a while.
 
 ## The Accelerated Path
 
 I finished my Computer Science degree in 16 months during the pandemic at CSU Global.
 
-I'm not saying that to brag. I'm saying it because when you're changing careers in your thirties and the runway is short, you move differently. There's a specific kind of motivation that comes from having no fallback plan.
+Changing careers in your thirties on a short runway changes your pace. There's a specific kind of focus that comes from having no fallback plan.
 
-After the degree, I spent about a year building Racquet Rivalry from scratch. A mobile app connecting local racquet sports players by skill level and match preferences. Flutter, Firebase, the whole stack. This was pre-ChatGPT, pre-AI-assisted coding. Every line typed by hand, every bug tracked down manually, every deployment pipeline figured out from documentation and Stack Overflow.
+After the degree, I spent about a year building Racquet Rivalry from scratch, a mobile app built with Flutter and Firebase to connect local racquet sports players by skill level and match preferences. This was pre-ChatGPT, pre-AI-assisted coding. Every line typed by hand, every bug tracked down manually, every deployment pipeline figured out from documentation and Stack Overflow.
 
-The app shipped. About 1,900 downloads. And a negative review in the first week, possibly from a competitor, though I'll never know for sure. That one stung more than I expected. You spend a year building something alone, put it in the world, and the first piece of feedback is someone tearing it down. But I learned more about building and shipping a real product from that one app than from any course or tutorial. App store review processes. User feedback loops. The gap between "works on my machine" and "works in production." That year was worth more than the download count suggests.
+The app shipped and reached roughly 1,900 downloads, including a negative review in the first week, possibly from a competitor, though I'll never know for sure. That one stung more than I expected. You spend a year building something alone, put it in the world, and the first piece of feedback is someone tearing it down. Even so, I learned more about shipping from that single launch than from any course or tutorial: app store review processes, user feedback loops, and the gap between working locally and surviving in production.
 
-What I wanted next was to do meaningful work with a team. Solo building taught me a lot, but I wanted collaboration. Code reviews. Shared problem-solving. I found a position as a Senior Software Engineer at the National Cancer Institute, working on the Connect for Cancer Prevention Study, one of the largest prospective cancer studies ever conducted. The study tracks 200,000 participants starting before any cancer diagnosis, collecting specimens over decades, with the goal of finding new early detection markers. The datasets we're building will eventually be anonymized and available to researchers across academia and institutions far beyond the government.
+What I wanted next was to do meaningful work with a team. Solo building taught me a lot, though I wanted code reviews, shared problem-solving, and a larger engineering team. I found a position as a Senior Software Engineer at the National Cancer Institute, working on the Connect for Cancer Prevention Study, one of the largest prospective cancer studies ever conducted. The study tracks 200,000 participants starting before any cancer diagnosis, collecting specimens over decades, with the goal of finding new early detection markers. The datasets we're building will eventually be anonymized and available to researchers across academia and institutions far beyond the government.
 
 Three years in, and it still feels worth showing up for. The tech isn't always the latest and greatest, but knowing that the data infrastructure I build could help a researcher somewhere find an early detection marker ten years from now makes it worthwhile in a way that's hard to quantify.
 
-Once I was settled at NCI, I could finally chase what I'd originally pivoted for. I went back for my Master's in AI/ML, doing the program while working full-time. The coursework gave me solid foundations, though I'll be honest: I've learned more from building things than from any classroom.
+Once I was settled at NCI, I went back for my Master's in AI/ML while working full-time. The coursework gave me solid foundations, and pairing those classes with day-to-day engineering work taught me much faster than classes alone.
 
 ## The AI Chapter
 
-What drew me to AI wasn't the hype. It was the force multiplication.
+What kept pulling me deeper into AI was how directly it maps onto systems thinking.
 
-AI and ML are fundamentally about building systems that learn and adapt. That clicked immediately with how I'd always thought about problems. The factory was a system I optimized by hand over eight years. Machine learning is a system that optimizes itself. The jump from one to the other felt less like a career change and more like a natural progression.
+The factory was a production flow I optimized by hand over eight years, and machine learning applies that same optimization mindset with data and feedback loops. I'm post-masters now and focused on that intersection every day. I'm building a spec-driven, multi-agent workflow for test-driven development across production codebases, running [CourtMix](https://courtmix.net) as a verified web directory, and researching reinforcement learning applied to EMini futures trading, which is humbling since financial markets are far harder than textbook benchmarks. Writing about the concrete systems I'm building is my way of keeping notes useful for other engineers working through the same problems.
 
-I'm post-masters now and fully in it. I'm building a spec-driven, multi-agent development system that uses AI agents for test-driven development across production codebases. I'm researching reinforcement learning applied to EMini futures trading, which, for the record, is humbling. Markets are significantly harder than textbook problems. I'm rebuilding Racquet Rivalry using the agentic development tools I'm building. And I'm writing about all of it, because I think practitioners sharing real experiences is more valuable than another think piece about the future of AI.
+## Where Software Goes Next
 
-## What I Actually Believe About What Comes Next
+I think Jevons' paradox is playing out in software. When steam engines got more efficient, coal consumption didn't drop. It increased, because efficiency made new applications economically viable. The same thing is happening with code. As AI makes software faster and cheaper to produce, we'll build the internal tools, directories, and niche software that previously never cleared the budget bar.
 
-The gap between the AI hype cycle and what actually works in production is enormous. Almost nobody is filling that middle ground honestly. I find that space fascinating.
-
-I think Jevons' paradox is about to play out in software. When steam engines got more efficient, coal consumption didn't drop. It increased, because efficiency made new applications economically viable. The same thing is happening with code. As AI makes software dramatically faster and cheaper to produce, the response won't be "we need fewer developers." It'll be "we can finally build all the software we never had the budget for." There's going to be a lot more software in the world. And most of it will be good.
-
-Agentic development is barely getting started. I run multiple AI agents on different parts of a codebase at the same time now. Two years ago, that wasn't possible. Two years from now, it'll be the baseline. The developers who do well won't be the ones who type the fastest. They'll be the ones who can think in systems, write clear specifications, and direct agents toward the right problems.
+Agentic development is still early. I run multiple AI agents on different parts of a codebase at the same time now, which wasn't practical two years ago and will likely feel routine two years from now. The developers who do well won't just be the ones who type fast; they'll be the ones who can think in systems, write clear specifications, and steer agents toward verifiable outcomes.
 
 Which brings me back to the factory floor.
 
-The skills that matter most in this moment aren't the ones I learned in a CS program. They're the ones I accidentally picked up running a manufacturing operation for eight years. Understanding systems end-to-end. Knowing what customers actually need versus what they ask for. Optimizing a process with real constraints, not just theoretical ones. Thinking about the full pipeline, from first input to final output, and everything that can break in between.
+The skills that matter most right now didn't all come from a CS program. Many of them came from running a manufacturing operation for eight years: understanding systems end-to-end, knowing what customers need versus what they ask for, optimizing a pipeline under real constraints, and accounting for everything that can break between first input and final delivery.
 
-I didn't plan this career arc. Eight years of sawdust wasn't a strategic move toward AI engineering. But it turns out that building real things for real customers, and dealing with all the messy reality that comes with it, teaches you something that no bootcamp covers: how to think about whole systems. And right now, with AI agents that can write code but can't decide what to build or why, that might be the most valuable skill there is.
+Eight years of sawdust wasn't a planned path into AI engineering. Even so, building physical products for real customers taught me how to reason about whole systems, and with AI agents generating code faster than any single developer can review carelessly, knowing how the pieces fit together matters more than ever.
