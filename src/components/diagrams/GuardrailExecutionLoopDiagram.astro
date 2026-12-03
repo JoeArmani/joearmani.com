@@ -21,32 +21,32 @@
     <desc id="detLoopDesc">Top lane shows six left-to-right stages: 1 Messy input, 2 LLM extract or draft, 3 Closed-schema and deterministic rule check, 4 SHA-256 digest binding, 5 Human approval gate, and 6 Narrow allowlisted action wrapper. Red dashed arrows branch downward from stages 3, 4, 5, and 6 into fail-closed refusal states that hold execution instead of silently repairing errors: schema or spec refusal, digest mismatch requiring re-verification, and wrapper refusal blocking unsafe flags or protected targets. A green persisted evidence box records runs, verification claims, and typed refusal codes on disk.</desc>
     <defs>
       <marker id="arDetLoop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #4A453E)"/>
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #464541)"/>
       </marker>
       <marker id="arDetErr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-red-ink, #84291D)"/>
       </marker>
       <style>
-        .lane{fill:var(--dg-lane-bg, #F7F5F0);stroke:var(--dg-lane-stroke, #E2DDD4);stroke-width:1}
-        .laneLabel{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill:var(--dg-muted, #6B655D);font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+        .lane{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .laneLabel{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill:var(--dg-muted, #666560);font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
         .ext{fill:var(--dg-ext-bg, #EDF4F7);stroke:var(--dg-ext-stroke, #2D637A);stroke-width:1.5}
         .gray{fill:var(--dg-amber-bg, #FAF3E3);stroke:var(--dg-amber-stroke, #995F14);stroke-width:1.5}
         .cli{fill:var(--dg-blue-bg, #EEF2F7);stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5}
         .gate{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:2}
         .art{fill:var(--dg-green-bg, #EDF4EC);stroke:var(--dg-green-stroke, #3A6B4C);stroke-width:1.5}
         .err{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.5;stroke-dasharray:5 4}
-        .cardTitle{font-size:17.5px;font-weight:700;fill:var(--dg-ink, #1A1816)}
-        .sub{fill:var(--dg-ink-2, #4A453E);font-size:14.5px}
+        .cardTitle{font-size:17.5px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .sub{fill:var(--dg-ink-2, #464541);font-size:14.5px}
         .mono{fill:var(--dg-blue-stroke, #3B5B82);font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;font-weight:500}
         .errMono{fill:var(--dg-red-ink, #84291D);font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;font-weight:500}
-        .note{fill:var(--dg-muted, #6B655D);font-size:14px;font-style:italic}
-        .dTitle{font-family:'Newsreader',Georgia,serif;font-size:32px;font-weight:600;fill:var(--dg-ink, #1A1816)}
-        .dSubtitle{font-size:16px;fill:var(--dg-muted, #6B655D)}
-        .conn{stroke:var(--dg-ink-2, #4A453E);stroke-width:2;fill:none}
+        .note{fill:var(--dg-muted, #666560);font-size:14px;font-style:italic}
+        .dTitle{font-family:'Newsreader',Georgia,serif;font-size:32px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:16px;fill:var(--dg-muted, #666560)}
+        .conn{stroke:var(--dg-ink-2, #464541);stroke-width:2;fill:none}
         .connErr{stroke:var(--dg-red-ink, #84291D);stroke-width:1.75;fill:none;stroke-dasharray:5 4}
-        .connDash{stroke:var(--dg-muted, #6B655D);stroke-width:1.5;fill:none;stroke-dasharray:4 4}
-        .legendTitle{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:500;fill:var(--dg-ink-2, #4A453E);letter-spacing:.06em;text-transform:uppercase}
-        .legendText{fill:var(--dg-ink-2, #4A453E);font-size:14px}
+        .connDash{stroke:var(--dg-muted, #666560);stroke-width:1.5;fill:none;stroke-dasharray:4 4}
+        .legendTitle{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:500;fill:var(--dg-ink-2, #464541);letter-spacing:.06em;text-transform:uppercase}
+        .legendText{fill:var(--dg-ink-2, #464541);font-size:14px}
       </style>
     </defs>
 
