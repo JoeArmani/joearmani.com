@@ -6,7 +6,7 @@ Personal website and blog built with [Astro](https://astro.build) and deployed o
 
 - **Framework:** Astro 6 (static output, zero runtime JS by default)
 - **Styling:** Vanilla CSS with custom properties (`src/styles/global.css`), light default with dark toggle
-- **Fonts:** Newsreader, IBM Plex Sans, JetBrains Mono (self-hosted WOFF2 + TTF for OG cards)
+- **Fonts:** IBM Plex Serif, IBM Plex Sans, JetBrains Mono (self-hosted WOFF2 + TTF for OG cards)
 - **Diagrams & OG Cards:** Theme-aware inline SVG components (`--dg-*` tokens), Satori + `@resvg/resvg-js` OG cards, and `npm run export:diagrams` for 2x PNG exports
 - **Newsletter:** [Buttondown](https://buttondown.com)
 - **Comments:** [Giscus](https://giscus.app) (GitHub Discussions)

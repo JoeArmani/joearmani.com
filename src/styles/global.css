@@ -2,7 +2,7 @@
  *
  * Minimal Technical Publication: crisp stone paper & charcoal ink in
  * light mode, warm obsidian & parchment in dark mode, paired with one grounded
- * terracotta accent and editorial serif display typography (Newsreader) over
+ * terracotta accent and rational serif display typography (IBM Plex Serif) over
  * technical sans body copy (IBM Plex Sans) and crisp metadata (JetBrains Mono).
  *
  * Tokens live on :root / [data-theme="light"] (default) and [data-theme="dark"].
@@ -12,19 +12,35 @@
 
 /* --- Self-Hosted Fonts --- */
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'IBM Plex Serif';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/newsreader-latin-normal.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-serif-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'IBM Plex Serif';
   font-style: italic;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/newsreader-latin-italic.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-serif-latin-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Serif';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-serif-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Serif';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-serif-latin-600-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -236,8 +252,8 @@
 
 /* Shared tokens */
 :root {
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --font-heading: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
   --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
@@ -518,8 +534,8 @@ section {
   font-optical-sizing: auto;
   font-weight: 500;
   font-size: clamp(2.25rem, 3.85vw, 3.2rem);
-  line-height: 1.09;
-  letter-spacing: -0.028em;
+  line-height: 1.13;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   max-width: 24ch;
   text-wrap: balance;
@@ -978,8 +994,8 @@ section {
   font-optical-sizing: auto;
   font-weight: 500;
   font-size: clamp(2.35rem, 4.8vw, 3.25rem);
-  letter-spacing: -0.028em;
-  line-height: 1.08;
+  letter-spacing: -0.02em;
+  line-height: 1.13;
   margin-bottom: 0.6rem;
 }
 
@@ -1430,8 +1446,8 @@ section {
   font-optical-sizing: auto;
   font-weight: 500;
   font-size: clamp(2.1rem, 4.4vw, 3.1rem);
-  letter-spacing: -0.026em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.13;
   margin-bottom: 1.1rem;
 }
 

@@ -5,7 +5,7 @@ import { join } from 'path';
 
 // Load fonts once at build time
 const fontDir = join(process.cwd(), 'public', 'fonts');
-const newsreaderSemibold = readFileSync(join(fontDir, 'newsreader-600.ttf'));
+const ibmPlexSerifSemibold = readFileSync(join(fontDir, 'ibm-plex-serif-600.ttf'));
 const ibmPlexSansRegular = readFileSync(join(fontDir, 'ibm-plex-sans-400.ttf'));
 
 // Warm obsidian & parchment publication palette
@@ -61,7 +61,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                   type: 'span',
                   props: {
                     style: {
-                      fontFamily: 'Newsreader',
+                      fontFamily: 'IBM Plex Serif',
                       fontSize: '28px',
                       fontWeight: 600,
                       color: COLOR.fg,
@@ -87,7 +87,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
             },
           },
 
-          // Middle: Newsreader title + IBM Plex Sans subtitle
+          // Middle: IBM Plex Serif title + IBM Plex Sans subtitle
           {
             type: 'div',
             props: {
@@ -98,10 +98,10 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                   props: {
                     style: {
                       fontSize: titleSize,
-                      fontFamily: 'Newsreader',
+                      fontFamily: 'IBM Plex Serif',
                       fontWeight: 600,
-                      lineHeight: 1.08,
-                      letterSpacing: '-0.025em',
+                      lineHeight: 1.12,
+                      letterSpacing: '-0.02em',
                       margin: 0,
                       color: COLOR.fg,
                     },
@@ -176,7 +176,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
       width: 1200,
       height: 630,
       fonts: [
-        { name: 'Newsreader', data: newsreaderSemibold, weight: 600, style: 'normal' },
+        { name: 'IBM Plex Serif', data: ibmPlexSerifSemibold, weight: 600, style: 'normal' },
         { name: 'IBM Plex Sans', data: ibmPlexSansRegular, weight: 400, style: 'normal' },
       ],
     }

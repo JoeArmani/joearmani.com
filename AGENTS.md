@@ -15,7 +15,7 @@ Engineering and content contract for automated sessions working in `joearmani.co
 
 - **Astro 6** static output (`output: "static"`) with vanilla CSS in [src/styles/global.css](src/styles/global.css). No Tailwind.
 - **Themes:** Crisp stone paper light mode default (`#F8F8F6`, `#181816` ink, `#B54B1A` terracotta accent) and warm obsidian dark mode (`#141311`, `#EDE9E1` ink, `#E27D4B` terracotta accent).
-- **Fonts:** Self-hosted `Newsreader` (display/headings), `IBM Plex Sans` (body), and `JetBrains Mono` (`400`/`500` weights for metadata and code) in `public/fonts/`. `public/_headers` enforces `font-src 'self'`, so never add external font CDNs.
+- **Fonts:** Self-hosted `IBM Plex Serif` (`400`/`500`/`600` weights for display and headings), `IBM Plex Sans` (body), and `JetBrains Mono` (`400`/`500` weights for metadata and code) in `public/fonts/`. `public/_headers` enforces `font-src 'self'`, so never add external font CDNs.
 - **Diagrams:** Theme-aware inline SVG components under `src/components/diagrams/` using `--dg-*` CSS custom properties, explicit `<title>` + `<desc>`, and `"How to read this diagram."` prose walkthroughs.
 - **OG Images:** Generated at build time via Satori + `@resvg/resvg-js` in `src/utils/og-image.ts` and `src/pages/og/`.
 
