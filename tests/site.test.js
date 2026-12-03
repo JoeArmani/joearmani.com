@@ -259,9 +259,9 @@ test('Dark mode --bg-primary defined (#141311 warm obsidian)', () => {
     'Missing dark mode --bg-primary: #141311 in global.css');
 });
 
-test('Light mode --bg-primary defined (#F7F5F0 warm paper)', () => {
-  assert(has(CSS, '--bg-primary: #F7F5F0'),
-    'Missing light mode --bg-primary: #F7F5F0 in global.css');
+test('Light mode --bg-primary defined (#F8F8F6 stone paper)', () => {
+  assert(has(CSS, '--bg-primary: #F8F8F6'),
+    'Missing light mode --bg-primary: #F8F8F6 in global.css');
 });
 
 test('Tailwind blue accent is retired from global.css', () => {
@@ -409,8 +409,8 @@ test('Theme-color meta tags exist in BaseLayout', () => {
     'BaseLayout should expose a dynamic theme-color meta tag for user-selected themes');
   assert(has(layout, '#141311'),
     'Missing warm dark theme-color value (#141311) in BaseLayout');
-  assert(has(layout, '#F7F5F0'),
-    'Missing warm light theme-color value (#F7F5F0) in BaseLayout');
+  assert(has(layout, '#F8F8F6'),
+    'Missing stone paper light theme-color value (#F8F8F6) in BaseLayout');
 });
 
 test('Section gap matches the intentionally tight layout rhythm', () => {

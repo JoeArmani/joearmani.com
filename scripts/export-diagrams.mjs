@@ -77,23 +77,23 @@ function toKebabCase(name) {
     .toLowerCase();
 }
 
-// Warm-paper Light Mode diagram tokens for standalone PNG export (Resvg does not
+// Crisp stone paper Light Mode diagram tokens for standalone PNG export (Resvg does not
 // inherit external CSS custom properties from global.css).
 const LIGHT_DIAGRAM_TOKENS = {
   '--dg-surface': '#FFFFFF',
-  '--dg-lane-bg': '#F7F5F0',
-  '--dg-lane-stroke': '#E2DDD4',
+  '--dg-lane-bg': '#F8F8F6',
+  '--dg-lane-stroke': '#E4E4DF',
   '--dg-card-bg': '#FFFFFF',
-  '--dg-card-stroke': '#CFC9BE',
-  '--dg-chip-muted-bg': '#EFECE5',
-  '--dg-ink': '#1A1816',
-  '--dg-ink-2': '#4A453E',
-  '--dg-muted': '#6B655D',
-  '--dg-conn-faint': '#A69F95',
+  '--dg-card-stroke': '#D4D4CE',
+  '--dg-chip-muted-bg': '#F1F1EE',
+  '--dg-ink': '#181816',
+  '--dg-ink-2': '#464541',
+  '--dg-muted': '#666560',
+  '--dg-conn-faint': '#A3A19B',
   '--dg-opaque-bg': '#23201C',
   '--dg-opaque-stroke': '#141311',
   '--dg-opaque-inner': '#57524B',
-  '--dg-opaque-ink': '#F7F5F0',
+  '--dg-opaque-ink': '#F8F8F6',
   '--dg-opaque-sub': '#C9C2B6',
   '--dg-blue-bg': '#EEF2F7',
   '--dg-blue-bg-soft': '#F5F7FA',
@@ -125,7 +125,7 @@ const LIGHT_DIAGRAM_TOKENS = {
 
 function resolveCssVars(svg) {
   return svg.replace(/var\(\s*(--[a-z0-9-]+)(?:\s*,\s*([^)]+))?\s*\)/gi, (_, name, fallback) => {
-    return LIGHT_DIAGRAM_TOKENS[name] || (fallback ? fallback.trim() : '#1A1816');
+    return LIGHT_DIAGRAM_TOKENS[name] || (fallback ? fallback.trim() : '#181816');
   });
 }
 
