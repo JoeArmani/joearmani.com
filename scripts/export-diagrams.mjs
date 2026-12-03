@@ -149,7 +149,7 @@ function prepareSvgMarkup(astroSource, componentName) {
     }
   }
 
-  // Normalize web font stacks so Resvg resolves Newsreader 600 TTF from public/fonts
+  // Normalize web font stacks so Resvg resolves IBM Plex Serif 600 TTF from public/fonts
   // alongside full bold/italic sans & mono weights from system fonts.
   svg = svg
     .replace(

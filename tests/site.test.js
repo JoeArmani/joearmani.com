@@ -387,10 +387,14 @@ test('Fonts are self-hosted (no Google Fonts links)', () => {
 });
 
 test('Font files exist in public/fonts/', () => {
-  assert(exists('public/fonts/newsreader-latin-normal.woff2'),
-    'Missing Newsreader normal WOFF2 font file');
-  assert(exists('public/fonts/newsreader-latin-italic.woff2'),
-    'Missing Newsreader italic WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-serif-latin-400-normal.woff2'),
+    'Missing IBM Plex Serif 400 normal WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-serif-latin-400-italic.woff2'),
+    'Missing IBM Plex Serif 400 italic WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-serif-latin-500-normal.woff2'),
+    'Missing IBM Plex Serif 500 normal WOFF2 font file');
+  assert(exists('public/fonts/ibm-plex-serif-latin-600-normal.woff2'),
+    'Missing IBM Plex Serif 600 normal WOFF2 font file');
   assert(exists('public/fonts/ibm-plex-sans-latin-normal.woff2'),
     'Missing IBM Plex Sans normal WOFF2 font file');
   assert(exists('public/fonts/ibm-plex-sans-latin-italic.woff2'),
@@ -803,8 +807,8 @@ test('Blog detail getStaticPaths filters draft posts', () => {
 });
 
 test('TTF font files exist for OG image rendering', () => {
-  assert(exists('public/fonts/newsreader-600.ttf'),
-    'Missing Newsreader 600 TTF for OG image rendering');
+  assert(exists('public/fonts/ibm-plex-serif-600.ttf'),
+    'Missing IBM Plex Serif 600 TTF for OG image rendering');
   assert(exists('public/fonts/ibm-plex-sans-400.ttf'),
     'Missing IBM Plex Sans TTF for OG image rendering');
 });
