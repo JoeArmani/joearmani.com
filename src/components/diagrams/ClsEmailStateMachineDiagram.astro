@@ -15,7 +15,7 @@
     <desc id="smDesc">Every batch moves through eight canonical states: prepped, generated, reviewed, merged, approved, sending, sent, and reported, with six recoverable error states (suppressed, cooled, parse_failed, rejected, send_failed, bounced). Transitions are triggered by CLI commands or manual Claude sessions. Two transitions are explicit human gates: Opus review and approve. Every state persists to disk as JSON so interrupted workflows resume cleanly.</desc>
     <defs>
       <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #4A453E)"/>
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #464541)"/>
       </marker>
       <marker id="arRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
@@ -29,23 +29,23 @@
         .humanGate { fill: var(--dg-red-bg, #FAEDE9); stroke: var(--dg-red-stroke, #AD3A2B); stroke-width: 2.2; }
         .terminalOk { fill: var(--dg-green-bg, #EDF4EC); stroke: var(--dg-green-stroke, #3A6B4C); stroke-width: 2; }
         .errState { fill: var(--dg-red-bg-soft, #FCF4F2); stroke: var(--dg-red-stroke, #AD3A2B); stroke-width: 1.5; stroke-dasharray: 4 3; }
-        .note { fill: var(--dg-muted, #6B655D); font-size: 11px; font-style: italic; }
-        .label { fill: var(--dg-ink, #1A1816); font-weight: 700; font-size: 14px; }
-        .sub { fill: var(--dg-ink-2, #4A453E); font-size: 11.5px; }
+        .note { fill: var(--dg-muted, #666560); font-size: 11px; font-style: italic; }
+        .label { fill: var(--dg-ink, #181816); font-weight: 700; font-size: 14px; }
+        .sub { fill: var(--dg-ink-2, #464541); font-size: 11.5px; }
         .mono { fill: var(--dg-blue-stroke, #3B5B82); font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
         .artMono { fill: var(--dg-green-ink, #2B5239); font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
-        .trans { fill: var(--dg-ink-2, #4A453E); font-size: 12px; font-weight: 600; }
-        .transNote { fill: var(--dg-muted, #6B655D); font-size: 10.5px; font-style: italic; }
+        .trans { fill: var(--dg-ink-2, #464541); font-size: 12px; font-weight: 600; }
+        .transNote { fill: var(--dg-muted, #666560); font-size: 10.5px; font-style: italic; }
         .transErr { fill: var(--dg-red-stroke, #AD3A2B); font-size: 11px; font-weight: 600; }
-        .conn { stroke: var(--dg-ink-2, #4A453E); stroke-width: 1.6; fill: none; }
+        .conn { stroke: var(--dg-ink-2, #464541); stroke-width: 1.6; fill: none; }
         .connErr { stroke: var(--dg-red-stroke, #AD3A2B); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
         .connRetry { stroke: var(--dg-green-stroke, #3A6B4C); stroke-width: 1.4; fill: none; stroke-dasharray: 3 3; }
-        .title {font-family:'Newsreader',Georgia,serif;font-size: 18px; font-weight:600; fill: var(--dg-ink, #1A1816);}
-        .subtitle { font-size: 12px; fill: var(--dg-muted, #6B655D); }
-        .sectionLabel {font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill: var(--dg-muted, #6B655D); font-size: 11px; font-weight:500; letter-spacing: 0.08em; text-transform: uppercase;}
-        .laneBg { fill: var(--dg-lane-bg, #F7F5F0); stroke: var(--dg-lane-stroke, #E2DDD4); }
-        .legendT { fill: var(--dg-ink-2, #4A453E); font-size: 11.5px; }
-        .legendTitle {font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill: var(--dg-ink-2, #4A453E); font-size: 11px; font-weight:500; letter-spacing: 0.06em; text-transform: uppercase;}
+        .title {font-family:'Newsreader',Georgia,serif;font-size: 18px; font-weight:600; fill: var(--dg-ink, #181816);}
+        .subtitle { font-size: 12px; fill: var(--dg-muted, #666560); }
+        .sectionLabel {font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill: var(--dg-muted, #666560); font-size: 11px; font-weight:500; letter-spacing: 0.08em; text-transform: uppercase;}
+        .laneBg { fill: var(--dg-lane-bg, #F8F8F6); stroke: var(--dg-lane-stroke, #E4E4DF); }
+        .legendT { fill: var(--dg-ink-2, #464541); font-size: 11.5px; }
+        .legendTitle {font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill: var(--dg-ink-2, #464541); font-size: 11px; font-weight:500; letter-spacing: 0.06em; text-transform: uppercase;}
       </style>
     </defs>
 
@@ -148,7 +148,7 @@
     <text x="1140" y="232" text-anchor="middle" class="transNote">poll Activity API</text>
 
     <g>
-      <circle cx="12" cy="165" r="5" fill="var(--dg-ink-2, #4A453E)"/>
+      <circle cx="12" cy="165" r="5" fill="var(--dg-ink-2, #464541)"/>
       <path class="conn" d="M12 165 L30 165" marker-end="url(#ar3)"/>
       <text x="22" y="150" class="trans">prep</text>
     </g>

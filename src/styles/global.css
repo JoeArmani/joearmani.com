@@ -1,6 +1,6 @@
 /* ===== Design System — joearmani.com =====
  *
- * Craftsman's Technical Publication: warm archival paper & espresso ink in
+ * Minimal Technical Publication: crisp stone paper & charcoal ink in
  * light mode, warm obsidian & parchment in dark mode, paired with one grounded
  * terracotta accent and editorial serif display typography (Newsreader) over
  * technical sans body copy (IBM Plex Sans) and crisp metadata (JetBrains Mono).
@@ -61,34 +61,34 @@
 
 /* --- Custom Properties --- */
 
-/* Light theme (default — warm uncoated paper & espresso ink) */
+/* Light theme (default — crisp stone paper & charcoal ink) */
 :root,
 [data-theme="light"] {
-  --bg-primary: #F7F5F0;
+  --bg-primary: #F8F8F6;
   --bg-surface: #FFFFFF;
-  --bg-surface-hover: #EFECE5;
-  --bg-code: #EFECE4;
+  --bg-surface-hover: #F1F1EE;
+  --bg-code: #F0F0EC;
 
-  --text-primary: #1A1816;
-  --text-secondary: #57524B;
-  --text-muted: #6B655D;
+  --text-primary: #181816;
+  --text-secondary: #4E4D49;
+  --text-muted: #666560;
 
   --accent-warm: #B54B1A;
   --accent-warm-hover: #963B12;
   --accent-amber: #8F4A0E;
   --accent-green: #2A5D41;
 
-  --border: #E2DDD4;
-  --border-light: #CFC9BE;
-  --border-strong: #C4BDB0;
+  --border: #E4E4DF;
+  --border-light: #D4D4CE;
+  --border-strong: #C5C5BE;
 
-  --shadow-sm: 0 1px 2px rgba(26, 24, 22, 0.05);
-  --shadow-md: 0 4px 12px rgba(26, 24, 22, 0.08);
+  --shadow-sm: 0 1px 2px rgba(24, 24, 22, 0.05);
+  --shadow-md: 0 4px 12px rgba(24, 24, 22, 0.08);
 
-  --nav-bg: rgba(247, 245, 240, 0.96);
+  --nav-bg: rgba(248, 248, 246, 0.96);
 
-  --tag-neutral-bg: rgba(26, 24, 22, 0.045);
-  --tag-neutral-border: rgba(26, 24, 22, 0.14);
+  --tag-neutral-bg: rgba(24, 24, 22, 0.045);
+  --tag-neutral-border: rgba(24, 24, 22, 0.14);
   --tag-warm-bg: rgba(181, 75, 26, 0.085);
   --tag-warm-border: rgba(181, 75, 26, 0.28);
   --tag-amber-bg: rgba(143, 74, 14, 0.09);
@@ -96,27 +96,27 @@
   --tag-green-bg: rgba(42, 93, 65, 0.09);
   --tag-green-border: rgba(42, 93, 65, 0.25);
 
-  --btn-primary-bg: #1A1816;
-  --btn-primary-text: #FAF8F4;
-  --btn-primary-hover: #35302B;
+  --btn-primary-bg: #181816;
+  --btn-primary-text: #FAFAF9;
+  --btn-primary-hover: #2E2E2B;
   --link-underline: rgba(181, 75, 26, 0.38);
   --focus-ring: rgba(181, 75, 26, 0.24);
 
-  /* Editorial diagram tokens (light: warm archival plate) */
+  /* Editorial diagram tokens (light: crisp stone plate) */
   --dg-surface: #FFFFFF;
-  --dg-lane-bg: #F7F5F0;
-  --dg-lane-stroke: #E2DDD4;
+  --dg-lane-bg: #F8F8F6;
+  --dg-lane-stroke: #E4E4DF;
   --dg-card-bg: #FFFFFF;
-  --dg-card-stroke: #CFC9BE;
-  --dg-chip-muted-bg: #EFECE5;
-  --dg-ink: #1A1816;
-  --dg-ink-2: #4A453E;
-  --dg-muted: #6B655D;
-  --dg-conn-faint: #A69F95;
+  --dg-card-stroke: #D4D4CE;
+  --dg-chip-muted-bg: #F1F1EE;
+  --dg-ink: #181816;
+  --dg-ink-2: #464541;
+  --dg-muted: #666560;
+  --dg-conn-faint: #A3A19B;
   --dg-opaque-bg: #23201C;
   --dg-opaque-stroke: #141311;
   --dg-opaque-inner: #57524B;
-  --dg-opaque-ink: #F7F5F0;
+  --dg-opaque-ink: #F8F8F6;
   --dg-opaque-sub: #C9C2B6;
   --dg-blue-bg: #EEF2F7;
   --dg-blue-bg-soft: #F5F7FA;
