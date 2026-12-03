@@ -19,7 +19,7 @@ The site is built on Astro and Cloudflare on top of a Firebase backend. Visitors
 
 Public court data is messy. Municipal park PDFs, city recreation tables, club pages, and open map records regularly disagree on surface types, lighting, public access, or whether a facility is actually free to play.
 
-To keep listings honest at multi-state scale, CourtMix uses an ingestion workflow built around AI extraction + independent verification, with human approval on merges and hard-to-undo changes. Extraction passes normalize raw municipal and web sources into structured candidates, an independent verifier cross-checks key claims against source text, and record merges, ownership claims, and production writes wait for explicit human sign-off.
+To keep directory data accurate across states, CourtMix uses an ingestion workflow built around AI extraction + independent verification, with human approval on merges and hard-to-undo changes. Extraction passes normalize raw municipal and web sources into structured candidates, an independent verifier cross-checks key claims against source text, and record merges, ownership claims, and production writes wait for explicit human sign-off.
 
 ## From Racquet Rivalry to CourtMix
 

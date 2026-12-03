@@ -5,7 +5,7 @@
  * Run: node tests/site.test.js
  */
 
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -87,10 +87,10 @@ group('2. Content Integrity — brand voice rewrites');
 
 test('Hero uses compact editorial headline and proof snapshot (no graph paper)', () => {
   const content = read('src/components/Hero.astro');
-  assert(has(content, 'Building with AI, and writing about'),
-    'Expected editorial hero headline in Hero.astro');
-  assert(has(content, '<em>what actually works.</em>'),
-    'Expected italic accent phrase in Hero.astro');
+  assert(has(content, 'Building production software, live products, and applied AI.'),
+    'Expected plain editorial hero headline in Hero.astro');
+  assert(lacks(content, '<em>'),
+    'Hero headline should not use italic accent split in Hero.astro');
   assert(has(content, 'joe-armani-headshot-web.jpg'),
     'Expected headshot anchor in Hero.astro');
   assert(has(content, '/projects/courtmix/'),
@@ -115,9 +115,9 @@ test('Hero does NOT use removed pre-tagline element', () => {
     'Removed pre-tagline copy should not return in Hero.astro');
 });
 
-test('Home page title is "Joe Armani | Engineer building with AI"', () => {
+test('Home page title is "Joe Armani | Software Engineer & Applied AI"', () => {
   const content = read('src/pages/index.astro');
-  assert(has(content, 'Joe Armani | Engineer building with AI'),
+  assert(has(content, 'Joe Armani | Software Engineer & Applied AI'),
     'Homepage <title> mismatch in index.astro');
 });
 
@@ -446,8 +446,8 @@ test('Footer has brand tagline', () => {
   const content = read('src/components/Footer.astro');
   assert(has(content, 'footer__tagline'),
     'Missing footer tagline element');
-  assert(has(content, 'Building with AI'),
-    'Footer tagline text missing');
+  assert(has(content, 'Production software, live products, and applied AI.'),
+    'Footer tagline text missing or stale');
 });
 
 test('Homepage section order: Subscribe CTA after Writing, Building, and Now', () => {
@@ -852,6 +852,46 @@ test('About page and llms.txt omit GPA and Latin honors resume copy', () => {
     'about.astro should not display GPA or Latin honors');
   assert(lacks(llms, '4.0 GPA'),
     'public/llms.txt should not display GPA');
+});
+
+function walkFiles(relDir) {
+  const out = [];
+  for (const entry of readdirSync(join(ROOT, relDir))) {
+    const rel = `${relDir}/${entry}`;
+    const full = join(ROOT, rel);
+    if (statSync(full).isDirectory()) {
+      out.push(...walkFiles(rel));
+    } else {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+test('Site pages and components are free of retired Claude-ism slogans', () => {
+  const retired = [
+    'writing the manual as I go',
+    'Notes from the build.',
+    'I shipped tables, not APIs.',
+    'what actually works',
+    'AI-powered',
+    'load-bearing',
+  ];
+  const files = [...walkFiles('src/pages'), ...walkFiles('src/components')];
+  for (const rel of files) {
+    const content = read(rel);
+    for (const phrase of retired) {
+      assert(!content.toLowerCase().includes(phrase.toLowerCase()),
+        `Retired phrase "${phrase}" found in ${rel}`);
+    }
+  }
+});
+
+test('AGENTS.md exists and obsolete Claude planning docs are retired', () => {
+  assert(exists('AGENTS.md'), 'Missing root AGENTS.md engineering contract');
+  assert(!exists('WEBSITE-BUILD.md'), 'Legacy WEBSITE-BUILD.md should be retired');
+  assert(!exists('SITE-DIRECTION-PLAYBOOK.md'), 'Legacy SITE-DIRECTION-PLAYBOOK.md should be retired');
+  assert(!exists('TODO.md'), 'Legacy TODO.md should be retired');
 });
 
 // ─── Summary ──────────────────────────────────────────────────────────────────

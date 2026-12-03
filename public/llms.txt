@@ -6,7 +6,7 @@
 
 - [Home](https://joearmani.com/): Overview of current writing, featured projects, and current focus.
 - [About](https://joearmani.com/about/): Background, credentials, NCI work, and career transition from manufacturing to software.
-- [Blog](https://joearmani.com/blog/): Technical writing on production AI systems, agentic workflows, and engineering judgment.
+- [Blog](https://joearmani.com/blog/): Technical writing on production AI systems, agentic workflows, and software engineering.
 - [Projects](https://joearmani.com/projects/): Active products, developer tooling, and engineering case studies.
 - [Now](https://joearmani.com/now/): Monthly snapshot of current focus and projects.
 - [Uses](https://joearmani.com/uses/): Tools, languages, infrastructure, and daily workflows.

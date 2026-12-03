@@ -1,6 +1,6 @@
 ---
 title: "Connect for Cancer Prevention Study"
-description: "Building data tools for cancer researchers at NCI. Three years as a Senior Engineer on a production system where the work matters."
+description: "Full-stack data infrastructure and researcher tooling for the 200,000-participant Connect for Cancer Prevention Study at NCI."
 status: "Ongoing"
 tags: ["JavaScript", "GCP", "Firestore", "Cloud Functions"]
 order: 4
@@ -17,4 +17,4 @@ Full-stack development including feature work, API design and implementation, da
 
 ## What I Can Share
 
-Due to the nature of federal research work, I can't share proprietary details. What I can say is that this work has given me deep experience in building and maintaining production systems where a data integrity bug doesn't mean a user sees an error screen. It means a researcher's dataset is wrong. It's shaped how I think about software quality, testing, and operational stability in everything I build.
+Due to the nature of federal research work, I can't share proprietary details. Working on longitudinal research systems means treating schema changes, validation, and data integrity carefully, since downstream bugs affect multi-decade study datasets rather than just UI state. That discipline shapes how I approach testing and operational stability across everything I build.

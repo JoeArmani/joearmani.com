@@ -163,7 +163,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                       flexShrink: 0,
                       marginLeft: '24px',
                     },
-                    children: date || 'Building with AI',
+                    children: date || 'Denver, CO',
                   },
                 },
               ],

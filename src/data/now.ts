@@ -22,7 +22,7 @@ export interface NowSection {
 }
 
 /** Human-readable last-updated label, shown on both the homepage and /now. */
-export const nowUpdated = 'November 2026';
+export const nowUpdated = 'December 2026';
 
 export const nowSections: NowSection[] = [
   {
@@ -30,7 +30,7 @@ export const nowSections: NowSection[] = [
     summary: 'CourtMix (5,000+ verified places across four states), multi-agent workflows, and writing more regularly.',
     items: [
       { lead: 'CourtMix', body: 'Live web directory at courtmix.net with 5,000+ verified places across four states, powered by AI extraction and independent verification with human approval on merges and hard-to-undo changes.' },
-      { lead: 'Multi-agent workflows', body: 'Running Claude Code, Codex, and my personal OpenClaw setup across product builds, content workflows, and ops.' },
+      { lead: 'Multi-agent workflows', body: 'Running Antigravity, CLI coding agents, and my personal OpenClaw setup across product builds, content workflows, and ops.' },
       { lead: 'Private systematic trading tooling', body: 'Continuing quiet work on ES futures execution and early options-selling tools.' },
       { lead: 'This website', body: 'Refreshing joearmani.com and tightening my publishing pipeline so writing ships alongside product work.' },
     ],
@@ -54,7 +54,7 @@ export const nowSections: NowSection[] = [
     kind: 'Training',
     summary: "CorePower yoga and sculpt, plus early prep for Colorado's Triple Bypass next summer.",
     items: [
-      { lead: 'Hot yoga and sculpt', body: 'Regular classes at CorePower. Still a non-negotiable part of the week.' },
+      { lead: 'Hot yoga and sculpt', body: 'Regular classes at CorePower several times a week to balance out desk hours and long rides.' },
       { lead: 'Triple Bypass prep', body: "Finished the full Enchanted Circle century ride in Taos this past summer, and now planning and training for Colorado's Triple Bypass next summer." },
     ],
   },

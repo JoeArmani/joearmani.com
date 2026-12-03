@@ -10,8 +10,8 @@ const { variant = 'compact' } = Astro.props;
   <div class="subscribe subscribe--full">
     <div class="subscribe__copy">
       <p class="subscribe__kicker">Newsletter · Every two weeks</p>
-      <p class="subscribe__title">Notes from the build.</p>
-      <p class="subscribe__value">One workflow, one failure mode, or one architecture breakdown from real systems. No filler, unsubscribe anytime.</p>
+      <p class="subscribe__title">New posts by email.</p>
+      <p class="subscribe__value">Essays and technical write-ups on multi-agent workflows, verification pipelines, and shipping software. Unsubscribe anytime.</p>
     </div>
     <div class="subscribe__controls">
       <form class="subscribe__form" action="https://buttondown.com/api/emails/embed-subscribe/joearmani" method="post" target="_blank">
@@ -27,8 +27,8 @@ const { variant = 'compact' } = Astro.props;
 ) : (
   <div class="subscribe subscribe--compact">
     <p class="subscribe__kicker">Newsletter · Every two weeks</p>
-    <p class="subscribe__title">Notes from the build.</p>
-    <p class="subscribe__text">Multi-agent workflows, AI tooling, and what holds up in production.</p>
+    <p class="subscribe__title">New posts by email.</p>
+    <p class="subscribe__text">Occasional essays on multi-agent workflows, verification pipelines, and building software. Sent via Buttondown.</p>
     <form class="subscribe__form" action="https://buttondown.com/api/emails/embed-subscribe/joearmani" method="post" target="_blank">
       <div style="position: absolute; left: -5000px;" aria-hidden="true">
         <input type="text" name="url" tabindex="-1" autocomplete="off" />

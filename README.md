@@ -1,43 +1,46 @@
 # joearmani.com
 
-Personal website and blog. Built with [Astro](https://astro.build), deployed on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with static assets.
+Personal website and blog built with [Astro](https://astro.build) and deployed on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with static assets.
 
 ## Stack
 
-- **Framework:** Astro 6 (static output, zero runtime JS)
-- **Styling:** Vanilla CSS with custom properties, dark/light themes
-- **Fonts:** Plus Jakarta Sans, DM Sans, JetBrains Mono (self-hosted)
+- **Framework:** Astro 6 (static output, zero runtime JS by default)
+- **Styling:** Vanilla CSS with custom properties (`src/styles/global.css`), light default with dark toggle
+- **Fonts:** Newsreader, IBM Plex Sans, JetBrains Mono (self-hosted WOFF2 + TTF for OG cards)
+- **Diagrams & OG Cards:** Theme-aware inline SVG components (`--dg-*` tokens), Satori + `@resvg/resvg-js` OG cards, and `npm run export:diagrams` for 2x PNG exports
 - **Newsletter:** [Buttondown](https://buttondown.com)
 - **Comments:** [Giscus](https://giscus.app) (GitHub Discussions)
-- **Content:** Markdown via Astro Content Collections
+- **Content:** Markdown / MDX via Astro Content Collections
 - **Deployment:** Cloudflare Worker custom domains with a `www -> apex` redirect
 
 ## Development
 
 ```bash
 npm install
-npm run dev        # localhost:4321
-npm run build      # static build to dist/
-npm run check      # Astro type/content checks
-npm test           # source + link validation
+npm run dev            # localhost:4321
+npm run build          # static build to dist/
+npm run check          # Astro type and content checks
+npm run lint:content   # editorial and voice lint checks (--strict)
+npm test               # source + internal link validation
 ```
 
 ## Project Structure
 
 ```
+content/
+  blog/          # Published and draft blog posts (.md / .mdx)
+  projects/      # Project case studies (.md)
 src/
-  components/    # Nav, Hero, PostCard, ProjectCard, Subscribe, etc.
-  content/       # Blog posts and project entries (Markdown)
+  components/    # Nav, Hero, PostCard, ProjectCard, Subscribe, inline-SVG diagrams, etc.
+  data/          # Structured data (e.g. src/data/now.ts)
   layouts/       # BaseLayout, PostLayout
-  pages/         # Routes: /, /blog, /projects, /uses, /about, /subscribe, /now
-  styles/        # global.css (design system, both themes)
-public/
-  fonts/         # Self-hosted WOFF2 files
-  favicon.svg
-tests/
-  site.test.js   # Structural, content, design system, and regression tests
-worker/
-  index.js       # Cloudflare Worker entry for www -> apex host normalization
+  pages/         # Routes: /, /blog, /projects, /uses, /about, /subscribe, /now, /og/*
+  styles/        # global.css (design system, both themes, diagram tokens)
+  utils/         # Dates and OG image generation
+scripts/         # lint-content.mjs, export-diagrams.mjs
+public/          # Fonts, images, security _headers, llms.txt, robots.txt, favicon.svg
+tests/           # site.test.js and links.test.js
+worker/          # Cloudflare Worker entry for www -> apex host normalization
 ```
 
 ## Deployment

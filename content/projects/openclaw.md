@@ -13,7 +13,7 @@ This is my personal, source-controlled OpenClaw setup for running multi-agent op
 
 ## The Problem
 
-Most agent demos hide the middle. A prompt goes in, an answer comes out, and the intermediate tool calls, blocks, and side effects stay buried in scrollback until something goes wrong. That gets harder to manage when multiple agents run across different projects, content drafts, and routine operations with one person responsible for what ships.
+Background agent runs get hard to manage when tool calls, blocks, and side effects stay buried in chat scrollback until something fails. That gets even harder when multiple agents run across different projects, content drafts, and routine operations with one person responsible for what ships.
 
 ## What's in My Setup
 
