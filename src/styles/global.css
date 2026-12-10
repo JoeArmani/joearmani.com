@@ -598,7 +598,7 @@ section {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center;
   flex-shrink: 0;
 }
 
@@ -1621,7 +1621,7 @@ section {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center;
   shape-margin: 1rem;
 }
 

@@ -158,6 +158,20 @@ test('About page has "Outside Work" section heading', () => {
     '"Outside Work" heading missing from about.astro');
 });
 
+test('Headshot asset exists and About page uses 1:1 dimensions and Person image schema', () => {
+  assert(exists('public/images/joe-armani-headshot-web.jpg'),
+    'Missing public/images/joe-armani-headshot-web.jpg');
+  const content = read('src/pages/about.astro');
+  assert(has(content, '/images/joe-armani-headshot-web.jpg'),
+    'Expected headshot image path in about.astro');
+  assert(has(content, 'https://joearmani.com/images/joe-armani-headshot-web.jpg'),
+    'Expected Person JSON-LD image URL in about.astro');
+  assert(has(content, 'width="200"') && has(content, 'height="200"'),
+    'Expected 1:1 intrinsic dimensions (200x200) on about-headshot in about.astro');
+  assert(lacks(content, 'height="483"'),
+    'Stale 600x483 landscape height should not remain in about.astro');
+});
+
 test('Blog subtitle describes AI development writing (not old "trenches" copy)', () => {
   const content = read('src/pages/blog/index.astro');
   assert(has(content, 'Writing on AI development, agentic tools, and building software products.'),
