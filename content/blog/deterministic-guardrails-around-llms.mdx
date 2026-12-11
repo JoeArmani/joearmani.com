@@ -1,13 +1,13 @@
 ---
 title: "Deterministic Guardrails Around Probabilistic LLMs"
 description: "Where LLMs should parse and draft, and where plain deterministic code needs to own schemas, math, verification, and external side effects."
-date: "2026-11-23"
+date: "2026-12-10"
 tags:
-  - AI Engineering
-  - Guardrails
+  - AI/ML
+  - Agentic Development
   - Multi-Agent Systems
   - Engineering
-draft: true
+draft: false
 featured: false
 readingTime: 9
 ---
@@ -27,7 +27,7 @@ When people try to fix those bugs by adding stricter instructions to one giant p
 
 ## Why quoting breaks when the model owns the math
 
-Take a straightforward small-business workflow: turning messy inbound project requests into structured quotes. A prospect writes in saying they need 14 custom units bundled with rush turnaround, shipped to Denver, while leaving out a finish specification or required compliance requirement.
+Take a straightforward small-business workflow: turning messy inbound project requests into structured quotes. A prospect writes in saying they need 14 custom units bundled with rush turnaround, shipped to Denver, while leaving out a finish specification or required compliance detail.
 
 If you hand that email and a Markdown rate card to one prompt and ask for a ready-to-send quote reply, three quiet failures show up right away:
 
