@@ -14,6 +14,7 @@
 
 ## Published Writing
 
+- [Deterministic Guardrails Around Probabilistic LLMs](https://joearmani.com/blog/deterministic-guardrails-around-llms/) (2026-12-10): Where LLMs should parse messy inputs and draft prose, and where plain deterministic code needs to own closed schemas, arithmetic, SHA-256 verification digests, and allowlisted action wrappers.
 - [Memory, Routing, and Bounded Ownership in Agent Teams](https://joearmani.com/blog/memory-routing-and-bounded-ownership-in-agent-teams/) (2026-05-02): Why multi-agent systems scale through scoped memory, specialist lanes, explicit routing, and operator-visible handoffs rather than shared global context.
 - [Operator Control for Agentic Systems](https://joearmani.com/blog/operator-control-for-agentic-systems/) (2026-04-30): Designing agent workflows around visible task state, clear ownership, approval guardrails, and human intervention paths.
 - [I Built an AI Email Pipeline That Sends 450 Emails a Week. It's Manual on Purpose.](https://joearmani.com/blog/ai-email-pipeline-manual-on-purpose/) (2026-04-13, updated 2026-11-22): Architecture walkthrough of a B2B consulting outreach pipeline sending ~450 personalized follow-up emails per week (~90/day) with ~15 minutes of daily operator review, JSON state persistence, and `SKILL.md` voice governance.

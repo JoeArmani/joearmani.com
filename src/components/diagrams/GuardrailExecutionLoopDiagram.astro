@@ -1,0 +1,186 @@
+---
+/**
+ * Fail-closed execution loop for LLM workflows.
+ *
+ * Shows the 6-step happy path on top and aligned fail-closed refusal branches
+ * below, plus persisted disk artifacts/ledgers on the bottom-left.
+ *
+ * Inline SVG with accessible <title> and <desc>, so text content is
+ * indexable by search engines and readable by assistive tech.
+ *
+ * Used in: content/blog/deterministic-guardrails-around-llms.mdx
+ */
+---
+
+<figure class="diagram diagram--pipeline">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 740" role="img"
+       aria-labelledby="detLoopTitle detLoopDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="detLoopTitle">Fail-closed execution loop with schema validation, digest binding, and narrow wrappers</title>
+    <desc id="detLoopDesc">Top lane shows six left-to-right stages: 1 Messy input, 2 LLM extract or draft, 3 Closed-schema and deterministic rule check, 4 SHA-256 digest binding, 5 Human approval gate, and 6 Narrow allowlisted action wrapper. Red dashed arrows branch downward from stages 3, 4, 5, and 6 into fail-closed refusal states that hold execution instead of silently repairing errors: schema or spec refusal, digest mismatch requiring re-verification, and wrapper refusal blocking unsafe flags or protected targets. A green persisted evidence box records runs, verification claims, and typed refusal codes on disk.</desc>
+    <defs>
+      <marker id="arDetLoop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arDetErr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-red-ink, #84291D)"/>
+      </marker>
+      <style>
+        .lane{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .laneLabel{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill:var(--dg-muted, #666560);font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+        .ext{fill:var(--dg-ext-bg, #EDF4F7);stroke:var(--dg-ext-stroke, #2D637A);stroke-width:1.5}
+        .gray{fill:var(--dg-amber-bg, #FAF3E3);stroke:var(--dg-amber-stroke, #995F14);stroke-width:1.5}
+        .cli{fill:var(--dg-blue-bg, #EEF2F7);stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5}
+        .gate{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:2}
+        .art{fill:var(--dg-green-bg, #EDF4EC);stroke:var(--dg-green-stroke, #3A6B4C);stroke-width:1.5}
+        .err{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.5;stroke-dasharray:5 4}
+        .cardTitle{font-size:17.5px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .sub{fill:var(--dg-ink-2, #464541);font-size:14.5px}
+        .mono{fill:var(--dg-blue-stroke, #3B5B82);font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;font-weight:500}
+        .errMono{fill:var(--dg-red-ink, #84291D);font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;font-weight:500}
+        .note{fill:var(--dg-muted, #666560);font-size:14px;font-style:italic}
+        .dTitle{font-family:'IBM Plex Serif',Georgia,serif;font-size:32px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:16px;fill:var(--dg-muted, #666560)}
+        .conn{stroke:var(--dg-ink-2, #464541);stroke-width:2;fill:none}
+        .connErr{stroke:var(--dg-red-ink, #84291D);stroke-width:1.75;fill:none;stroke-dasharray:5 4}
+        .connDash{stroke:var(--dg-muted, #666560);stroke-width:1.5;fill:none;stroke-dasharray:4 4}
+        .legendTitle{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:500;fill:var(--dg-ink-2, #464541);letter-spacing:.06em;text-transform:uppercase}
+        .legendText{fill:var(--dg-ink-2, #464541);font-size:14px}
+      </style>
+    </defs>
+
+    <!-- Header -->
+    <text x="660" y="42" text-anchor="middle" class="dTitle">Fail-Closed Execution Loop for LLM Workflows</text>
+    <text x="660" y="70" text-anchor="middle" class="dSubtitle">Deterministic checks, SHA-256 digest binding, and narrow wrappers guard every external side effect</text>
+
+    <!-- TOP LANE: Happy path -->
+    <rect class="lane" x="20" y="96" width="1280" height="254" rx="10"/>
+    <text x="44" y="124" class="laneLabel">Happy path · left to right</text>
+
+    <g>
+      <rect class="ext" x="44" y="148" width="182" height="176" rx="8"/>
+      <text x="135" y="176" text-anchor="middle" class="mono">STEP 1</text>
+      <text x="135" y="204" text-anchor="middle" class="cardTitle">Messy input</text>
+      <text x="135" y="232" text-anchor="middle" class="sub">Inbound email,</text>
+      <text x="135" y="252" text-anchor="middle" class="sub">repo diff, or</text>
+      <text x="135" y="272" text-anchor="middle" class="sub">raw draft</text>
+      <text x="135" y="304" text-anchor="middle" class="note">untrusted input</text>
+
+      <rect class="gray" x="254" y="148" width="182" height="176" rx="8"/>
+      <text x="345" y="176" text-anchor="middle" class="mono">STEP 2</text>
+      <text x="345" y="204" text-anchor="middle" class="cardTitle">LLM extract</text>
+      <text x="345" y="232" text-anchor="middle" class="sub">Candidate JSON</text>
+      <text x="345" y="252" text-anchor="middle" class="sub">or drafted prose</text>
+      <text x="345" y="272" text-anchor="middle" class="sub">with null gaps</text>
+      <text x="345" y="304" text-anchor="middle" class="note">probabilistic</text>
+
+      <rect class="cli" x="464" y="148" width="182" height="176" rx="8"/>
+      <text x="555" y="176" text-anchor="middle" class="mono">STEP 3</text>
+      <text x="555" y="204" text-anchor="middle" class="cardTitle">Schema + rules</text>
+      <text x="555" y="232" text-anchor="middle" class="sub">Closed keys,</text>
+      <text x="555" y="252" text-anchor="middle" class="sub">math tables, and</text>
+      <text x="555" y="272" text-anchor="middle" class="sub">lint / link checks</text>
+      <text x="555" y="304" text-anchor="middle" class="note">deterministic</text>
+
+      <rect class="cli" x="674" y="148" width="182" height="176" rx="8"/>
+      <text x="765" y="176" text-anchor="middle" class="mono">STEP 4</text>
+      <text x="765" y="204" text-anchor="middle" class="cardTitle">Bind digest</text>
+      <text x="765" y="232" text-anchor="middle" class="sub">Persist state and</text>
+      <text x="765" y="252" text-anchor="middle" class="sub">record SHA-256</text>
+      <text x="765" y="272" text-anchor="middle" class="sub">of checked bytes</text>
+      <text x="765" y="304" text-anchor="middle" class="note">tamper-evident</text>
+
+      <rect class="gate" x="884" y="148" width="182" height="176" rx="8"/>
+      <text x="975" y="176" text-anchor="middle" class="errMono">STEP 5</text>
+      <text x="975" y="204" text-anchor="middle" class="cardTitle">Human gate</text>
+      <text x="975" y="232" text-anchor="middle" class="sub">Review context,</text>
+      <text x="975" y="252" text-anchor="middle" class="sub">risk, and delta;</text>
+      <text x="975" y="272" text-anchor="middle" class="sub">approve or hold</text>
+      <text x="975" y="304" text-anchor="middle" class="note">explicit sign-off</text>
+
+      <rect class="cli" x="1094" y="148" width="182" height="176" rx="8"/>
+      <text x="1185" y="176" text-anchor="middle" class="mono">STEP 6</text>
+      <text x="1185" y="204" text-anchor="middle" class="cardTitle">Narrow wrapper</text>
+      <text x="1185" y="232" text-anchor="middle" class="sub">Validate flags,</text>
+      <text x="1185" y="252" text-anchor="middle" class="sub">recheck digest,</text>
+      <text x="1185" y="272" text-anchor="middle" class="sub">run side effect</text>
+      <text x="1185" y="304" text-anchor="middle" class="note">allowlisted only</text>
+    </g>
+
+    <!-- Happy-path horizontal arrows -->
+    <path class="conn" d="M226 236 L252 236" marker-end="url(#arDetLoop)"/>
+    <path class="conn" d="M436 236 L462 236" marker-end="url(#arDetLoop)"/>
+    <path class="conn" d="M646 236 L672 236" marker-end="url(#arDetLoop)"/>
+    <path class="conn" d="M856 236 L882 236" marker-end="url(#arDetLoop)"/>
+    <path class="conn" d="M1066 236 L1092 236" marker-end="url(#arDetLoop)"/>
+
+    <!-- BOTTOM LANE: Fail-closed branches & disk ledger -->
+    <rect class="lane" x="20" y="396" width="1280" height="244" rx="10"/>
+    <text x="44" y="424" class="laneLabel">Fail-closed refusal paths (stop on drift)</text>
+
+    <g>
+      <rect class="art" x="44" y="444" width="212" height="172" rx="8"/>
+      <text x="150" y="476" text-anchor="middle" class="cardTitle">Disk state + ledger</text>
+      <text x="150" y="506" text-anchor="middle" class="sub">Records runs, claims,</text>
+      <text x="150" y="528" text-anchor="middle" class="sub">verifications, and</text>
+      <text x="150" y="550" text-anchor="middle" class="sub">idempotency receipts</text>
+      <text x="150" y="586" text-anchor="middle" class="note">no silent retries</text>
+
+      <rect class="err" x="282" y="444" width="316" height="172" rx="8"/>
+      <text x="440" y="476" text-anchor="middle" class="cardTitle">Schema or spec refusal</text>
+      <text x="440" y="504" text-anchor="middle" class="errMono">unknown_key · missing_spec</text>
+      <text x="440" y="532" text-anchor="middle" class="sub">Reject malformed keys or missing</text>
+      <text x="440" y="554" text-anchor="middle" class="sub">inputs cleanly; fall back to a</text>
+      <text x="440" y="576" text-anchor="middle" class="sub">hold or deterministic floor</text>
+
+      <rect class="err" x="624" y="444" width="332" height="172" rx="8"/>
+      <text x="790" y="476" text-anchor="middle" class="cardTitle">Digest mismatch or hold</text>
+      <text x="790" y="504" text-anchor="middle" class="errMono">stale_digest · unapproved</text>
+      <text x="790" y="532" text-anchor="middle" class="sub">Any post-check edit invalidates prior</text>
+      <text x="790" y="554" text-anchor="middle" class="sub">verification and blocks approval</text>
+      <text x="790" y="576" text-anchor="middle" class="sub">until checks run on current bytes</text>
+
+      <rect class="err" x="982" y="444" width="294" height="172" rx="8"/>
+      <text x="1129" y="476" text-anchor="middle" class="cardTitle">Wrapper refusal</text>
+      <text x="1129" y="504" text-anchor="middle" class="errMono">protected_branch · bad_flag</text>
+      <text x="1129" y="532" text-anchor="middle" class="sub">Blocks raw shell, out-of-scope</text>
+      <text x="1129" y="554" text-anchor="middle" class="sub">flags, and protected targets</text>
+      <text x="1129" y="576" text-anchor="middle" class="sub">before any external mutation</text>
+    </g>
+
+    <!-- Downward refusal arrows (straight vertical lines) -->
+    <path class="connErr" d="M555 324 L555 442" marker-end="url(#arDetErr)"/>
+    <text x="546" y="382" text-anchor="end" class="note">invalid JSON / missing field</text>
+
+    <path class="connErr" d="M765 324 L765 442" marker-end="url(#arDetErr)"/>
+    <text x="774" y="382" class="note">bytes changed</text>
+
+    <path class="connErr" d="M915 324 L915 442" marker-end="url(#arDetErr)"/>
+    <text x="924" y="382" class="note">rejected / held</text>
+
+    <path class="connErr" d="M1185 324 L1185 442" marker-end="url(#arDetErr)"/>
+    <text x="1176" y="382" text-anchor="end" class="note">unsafe args</text>
+
+    <!-- Legend -->
+    <g transform="translate(44,668)">
+      <text x="0" y="13" class="legendTitle">Legend:</text>
+      <rect class="ext" x="78" y="1" width="16" height="14" rx="3"/>
+      <text x="102" y="13" class="legendText">Untrusted input</text>
+      <rect class="gray" x="236" y="1" width="16" height="14" rx="3"/>
+      <text x="260" y="13" class="legendText">Probabilistic LLM step</text>
+      <rect class="cli" x="438" y="1" width="16" height="14" rx="3"/>
+      <text x="462" y="13" class="legendText">Deterministic check / wrapper</text>
+      <rect class="gate" x="688" y="1" width="16" height="14" rx="3"/>
+      <text x="712" y="13" class="legendText">Human gate</text>
+      <rect class="art" x="818" y="1" width="16" height="14" rx="3"/>
+      <text x="842" y="13" class="legendText">Persisted ledger</text>
+      <rect class="err" x="984" y="1" width="16" height="14" rx="3"/>
+      <text x="1008" y="13" class="legendText">Fail-closed refusal</text>
+    </g>
+    <text x="44" y="710" class="note">Solid arrows advance valid state left to right; red dashed arrows stop execution cleanly instead of silently coercing bad outputs.</text>
+  </svg>
+  <figcaption>
+    Figure 2. Fail-closed execution loop for LLM workflows. <strong>Forward steps</strong> (top) move validated artifacts toward an allowlisted action wrapper, while <strong>refusal branches</strong> (bottom) halt bad schemas, stale digests, and out-of-scope flags before any external write.
+  </figcaption>
+</figure>

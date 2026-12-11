@@ -1,0 +1,159 @@
+---
+/**
+ * Deterministic guardrails: Probabilistic vs. deterministic responsibility split.
+ *
+ * Stacked two-layer boundary diagram plus bottom consequence-control strip.
+ *
+ * Inline SVG with accessible <title> and <desc>, so text content is
+ * indexable by search engines and readable by assistive tech.
+ *
+ * Used in: content/blog/deterministic-guardrails-around-llms.mdx
+ */
+---
+
+<figure class="diagram diagram--boundary">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 920" role="img"
+       aria-labelledby="detSplitTitle detSplitDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="detSplitTitle">Probabilistic vs. deterministic responsibilities in LLM workflows</title>
+    <desc id="detSplitDesc">Three stacked layers separating LLM work from deterministic code. Top amber zone shows what probabilistic models handle well: parsing unstructured inputs with null for missing values, classifying and routing intent, and drafting human prose from verified figures. A violet dashed contract boundary marks the handoff into the blue deterministic layer below: closed-schema parsing, rules and arithmetic calculation, pre-checks with SHA-256 digest binding, and narrow allowlisted action wrappers. A bottom strip pairs a red human approval gate, green persisted state and digest records, and dashed red fail-closed fallbacks.</desc>
+    <defs>
+      <marker id="arDetSplit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <style>
+        .lane{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .laneLabel{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;fill:var(--dg-muted, #666560);font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+        .cli{fill:var(--dg-blue-bg, #EEF2F7);stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5}
+        .gate{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:2}
+        .gray{fill:var(--dg-amber-bg, #FAF3E3);stroke:var(--dg-amber-stroke, #995F14);stroke-width:1.5}
+        .art{fill:var(--dg-green-bg, #EDF4EC);stroke:var(--dg-green-stroke, #3A6B4C);stroke-width:1.5}
+        .err{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.5;stroke-dasharray:5 4}
+        .cardTitle{font-size:18px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .sub{fill:var(--dg-ink-2, #464541);font-size:15.5px}
+        .mono{fill:var(--dg-blue-stroke, #3B5B82);font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:14px}
+        .cardNote{fill:var(--dg-muted, #666560);font-size:14px;font-style:italic}
+        .note{fill:var(--dg-muted, #666560);font-size:15px;font-style:italic}
+        .dTitle{font-family:'IBM Plex Serif',Georgia,serif;font-size:32px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:16px;fill:var(--dg-muted, #666560)}
+        .colTitle{font-size:22px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+        .colTitleAuto{fill:var(--dg-blue-ink, #264163)}
+        .colTitleGray{fill:var(--dg-orange-ink, #863510)}
+        .boundary{stroke:var(--dg-purple-stroke, #6D4C8C);stroke-width:2.5;fill:none;stroke-dasharray:8 5}
+        .boundaryLabel{fill:var(--dg-purple-stroke, #6D4C8C);font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+        .legendTitle{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:500;fill:var(--dg-ink-2, #464541);letter-spacing:.06em;text-transform:uppercase}
+        .legendText{fill:var(--dg-ink-2, #464541);font-size:14px}
+      </style>
+    </defs>
+
+    <!-- Header -->
+    <text x="660" y="42" text-anchor="middle" class="dTitle">Probabilistic vs. Deterministic Responsibilities</text>
+    <text x="660" y="70" text-anchor="middle" class="dSubtitle">Let the model parse messy inputs and draft text · keep schemas, math, checks, and side effects in plain code</text>
+
+    <!-- TOP ZONE: Probabilistic / LLM -->
+    <rect class="lane" x="20" y="96" width="1280" height="240" rx="10"/>
+    <text x="44" y="130" class="colTitle colTitleGray">Probabilistic layer · LLM strengths</text>
+    <text x="44" y="156" class="sub">Strong at unstructured language and first drafts. Unreliable for exact arithmetic, closed keys, or permission enforcement.</text>
+
+    <g>
+      <rect class="gray" x="44" y="176" width="392" height="136" rx="8"/>
+      <text x="240" y="206" text-anchor="middle" class="cardTitle">Parse messy input</text>
+      <text x="240" y="234" text-anchor="middle" class="sub">Extract candidate fields from</text>
+      <text x="240" y="256" text-anchor="middle" class="sub">emails, PDFs, or human notes</text>
+      <text x="240" y="288" text-anchor="middle" class="cardNote">emit null for anything unstated</text>
+
+      <rect class="gray" x="464" y="176" width="392" height="136" rx="8"/>
+      <text x="660" y="206" text-anchor="middle" class="cardTitle">Classify &amp; route intent</text>
+      <text x="660" y="234" text-anchor="middle" class="sub">Identify request type, urgency,</text>
+      <text x="660" y="256" text-anchor="middle" class="sub">and relevant policy bucket</text>
+      <text x="660" y="288" text-anchor="middle" class="cardNote">proposal only, verified downstream</text>
+
+      <rect class="gray" x="884" y="176" width="392" height="136" rx="8"/>
+      <text x="1080" y="206" text-anchor="middle" class="cardTitle">Draft human prose</text>
+      <text x="1080" y="234" text-anchor="middle" class="sub">Turn verified totals and hold</text>
+      <text x="1080" y="256" text-anchor="middle" class="sub">reasons into clear replies</text>
+      <text x="1080" y="288" text-anchor="middle" class="cardNote">reads computed values, never invents them</text>
+    </g>
+
+    <!-- BOUNDARY -->
+    <line class="boundary" x1="44" y1="364" x2="1276" y2="364"/>
+    <rect x="420" y="349" width="480" height="30" rx="15" fill="var(--dg-purple-bg, #F4EFF8)" stroke="var(--dg-purple-stroke, #6D4C8C)" stroke-width="1.5"/>
+    <text x="660" y="369" text-anchor="middle" class="boundaryLabel">Closed contract boundary · fail loud on drift</text>
+
+    <!-- MIDDLE ZONE: Deterministic / Plain code -->
+    <rect class="lane" x="20" y="394" width="1280" height="270" rx="10"/>
+    <text x="44" y="428" class="colTitle colTitleAuto">Deterministic layer · plain code owns correctness</text>
+    <text x="44" y="454" class="sub">Closed schemas, repeatable math, static verification, and allowlisted execution stay out of the prompt.</text>
+
+    <g>
+      <rect class="cli" x="44" y="474" width="293" height="164" rx="8"/>
+      <text x="190" y="504" text-anchor="middle" class="cardTitle">Closed-schema parser</text>
+      <text x="190" y="532" text-anchor="middle" class="sub">Enforce exact keys, types,</text>
+      <text x="190" y="554" text-anchor="middle" class="sub">enums, and size bounds</text>
+      <text x="190" y="586" text-anchor="middle" class="mono">refuse unknown_key</text>
+      <text x="190" y="616" text-anchor="middle" class="cardNote">no silent key stripping</text>
+
+      <rect class="cli" x="357" y="474" width="293" height="164" rx="8"/>
+      <text x="503" y="504" text-anchor="middle" class="cardTitle">Rules &amp; arithmetic</text>
+      <text x="503" y="532" text-anchor="middle" class="sub">Price tables, freight math,</text>
+      <text x="503" y="554" text-anchor="middle" class="sub">cooldowns, and missing specs</text>
+      <text x="503" y="586" text-anchor="middle" class="mono">validateAndPrice(spec)</text>
+      <text x="503" y="616" text-anchor="middle" class="cardNote">arithmetic stays in code</text>
+
+      <rect class="cli" x="670" y="474" width="293" height="164" rx="8"/>
+      <text x="816" y="504" text-anchor="middle" class="cardTitle">Pre-checks &amp; digests</text>
+      <text x="816" y="532" text-anchor="middle" class="sub">File, link, lint, and build</text>
+      <text x="816" y="554" text-anchor="middle" class="sub">checks before review spend</text>
+      <text x="816" y="586" text-anchor="middle" class="mono">sha256: verified_bytes</text>
+      <text x="816" y="616" text-anchor="middle" class="cardNote">cheap gates run first</text>
+
+      <rect class="cli" x="983" y="474" width="293" height="164" rx="8"/>
+      <text x="1129" y="504" text-anchor="middle" class="cardTitle">Narrow action wrappers</text>
+      <text x="1129" y="532" text-anchor="middle" class="sub">Expose typed scripts with</text>
+      <text x="1129" y="554" text-anchor="middle" class="sub">allowlisted verbs and flags</text>
+      <text x="1129" y="586" text-anchor="middle" class="mono">no raw git / gh / shell</text>
+      <text x="1129" y="616" text-anchor="middle" class="cardNote">refuse protected targets</text>
+    </g>
+
+    <!-- BOTTOM STRIP: Consequence controls -->
+    <rect class="lane" x="20" y="688" width="1280" height="152" rx="10"/>
+    <text x="44" y="712" class="laneLabel">Consequence controls before any external write</text>
+
+    <g>
+      <rect class="gate" x="44" y="726" width="392" height="96" rx="8"/>
+      <text x="240" y="754" text-anchor="middle" class="cardTitle">Human approval gate</text>
+      <text x="240" y="780" text-anchor="middle" class="sub">Holds incomplete specs, merges,</text>
+      <text x="240" y="802" text-anchor="middle" class="sub">customer sends, and publishes</text>
+
+      <rect class="art" x="464" y="726" width="392" height="96" rx="8"/>
+      <text x="660" y="754" text-anchor="middle" class="cardTitle">Persisted state + SHA-256</text>
+      <text x="660" y="780" text-anchor="middle" class="sub">Disk state survives crashes.</text>
+      <text x="660" y="802" text-anchor="middle" class="sub">Any edit voids prior approval.</text>
+
+      <rect class="err" x="884" y="726" width="392" height="96" rx="8"/>
+      <text x="1080" y="754" text-anchor="middle" class="cardTitle">Fail-closed fallback</text>
+      <text x="1080" y="780" text-anchor="middle" class="sub">Emits typed refusal reason or</text>
+      <text x="1080" y="802" text-anchor="middle" class="sub">deterministic floor on error</text>
+    </g>
+
+    <!-- Legend -->
+    <g transform="translate(44,864)">
+      <text x="0" y="13" class="legendTitle">Legend:</text>
+      <rect class="gray" x="78" y="1" width="16" height="14" rx="3"/>
+      <text x="102" y="13" class="legendText">Probabilistic (LLM)</text>
+      <rect class="cli" x="258" y="1" width="16" height="14" rx="3"/>
+      <text x="282" y="13" class="legendText">Deterministic code</text>
+      <rect class="gate" x="438" y="1" width="16" height="14" rx="3"/>
+      <text x="462" y="13" class="legendText">Human approval gate</text>
+      <rect class="art" x="634" y="1" width="16" height="14" rx="3"/>
+      <text x="658" y="13" class="legendText">Persisted state / digest</text>
+      <rect class="err" x="844" y="1" width="16" height="14" rx="3"/>
+      <text x="868" y="13" class="legendText">Fail-closed refusal</text>
+    </g>
+    <text x="44" y="904" class="note">Use probabilistic steps to structure ambiguity; use deterministic code for contracts, arithmetic, verification, and outward effects.</text>
+  </svg>
+  <figcaption>
+    Figure 1. Responsibility split in reliable LLM workflows. <strong>Probabilistic steps</strong> (top) parse ambiguous inputs and draft prose, while <strong>deterministic code</strong> (middle and bottom) owns schemas, math, verification digests, and external side effects.
+  </figcaption>
+</figure>
