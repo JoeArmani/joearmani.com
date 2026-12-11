@@ -17,7 +17,7 @@ import GuardrailExecutionLoopDiagram from '../../src/components/diagrams/Guardra
 
 Chatting with an LLM is forgiving. If a model skips a line, rounds a number slightly differently, or invents a column in a summary, you spot it in the window and ask it to try again.
 
-Wiring an LLM into a workflow that outputs quotes, updates structured records, or calls external APIs changes the failure mode completely. In [my earlier write-up on a manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/), the hardest bugs didn't come from bad phrasing. They came from the gap between probabilistic generation and the hard contracts downstream systems expect: exact JSON fields, cooldown windows, uniqueness limits, and verified inputs.
+Wiring an LLM into a workflow that outputs quotes, updates structured records, or calls external APIs changes the failure mode completely. In [my earlier write-up on a manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/), the hardest bugs lived in the gap between probabilistic generation and the hard contracts downstream systems expect: exact JSON fields, cooldown windows, uniqueness limits, and verified inputs.
 
 When people try to fix those bugs by adding stricter instructions to one giant prompt, reliability gets worse before it gets better. Every workflow I've kept running in production splits the job along a strict line. Let the LLM parse ambiguity and draft human prose, then put plain deterministic code in charge of schemas, rules, arithmetic, verification digests, and outward side effects.
 
@@ -31,7 +31,7 @@ Take a straightforward small-business workflow: turning messy inbound project re
 
 If you hand that email and a Markdown rate card to one prompt and ask for a ready-to-send quote reply, three quiet failures show up right away:
 
-- **Silent assumption filling.** When a required dimension or spec is missing, helpful models hate returning nothing, so they pick a plausible default instead of stopping the quote.
+- **Silent assumption filling.** When a required dimension or spec is missing, helpful models hate returning nothing, so they pick a plausible default and keep going.
 - **Unrepeatable math.** Tax rules, volume discounts, packaging thresholds, and freight surcharges interact in edge cases. Ask a token predictor to multiply tiered tables in prose and two identical emails can receive two slightly different totals.
 - **Policy leaks.** If the prompt mentions internal rush limits or discretionary discounts, that reasoning tends to bleed into customer-facing drafts under edge phrasing.
 
@@ -67,15 +67,15 @@ function validateAndPrice(spec: CandidateSpec, rates: RateTable): QuoteResult {
 }
 ```
 
-The model only extracts candidates from the thread (`null` whenever anything is unstated) and later writes plain English around either `hold` or `ready`. It never invents a price, guesses a missing field, or decides whether an incomplete request gets quoted. Once pricing math and validation live in plain functions, you can test twenty edge cases in five milliseconds and inspect the exact inputs behind every dollar figure.
+The model extracts candidate fields from the thread (`null` whenever anything is unstated) and later writes plain English around the `hold` or `ready` result returned by `validateAndPrice`. Pricing rules, missing-field holds, and line-item totals stay inside TypeScript. Once pricing math and validation live in plain functions, you can test twenty edge cases in five milliseconds and inspect the exact inputs behind every dollar figure.
 
 Across the multi-agent and publishing tooling in my personal OpenClaw setup and this site, the same separation shows up as three repeatable patterns.
 
-## Guardrail 1: Closed schemas that fail loud, not clever
+## Guardrail 1: Closed schemas that fail loud on drift
 
 Most LLM JSON parsers fail because teams make them too accommodating. They strip unknown keys silently, coerce strings to numbers on the fly, or accept partial objects so the batch finishes without throwing. That keeps a cron job green on paper while corrupted fields slide downstream.
 
-In the review and intake parsers I run in my own tooling, schema checks take the opposite stance. A parser rejects any response that contains extra keys, omits a required key, uses an out-of-vocabulary enum, duplicates an identity key, or cites an index outside the input bounds. There is no fuzzy key cleanup or silent truncation inside the validator.
+In the review and intake parsers I run in my own tooling, the validator rejects any response that contains extra keys, omits a required key, uses an out-of-vocabulary enum, duplicates an identity key, or cites an index outside the input bounds. Every field either matches the contract on the first read or fails validation immediately.
 
 When validation fails, the code returns a typed refusal reason such as `unknown_key`, `wrong_schema`, or `segment_out_of_range`. Only then can a bounded caller decide whether to spend one clean retry with the exact error reason attached or drop to a deterministic floor. In high-consequence paths, even an optional free-text explanation returned by the model stays isolated from structured verdicts and passes through a separate egress filter that blocks unexpected URLs, mentions, and formatting markup before any human sees it.
 
@@ -97,23 +97,23 @@ Only after deterministic checks pass does a cold model verifier inspect claims o
 
 <GuardrailExecutionLoopDiagram />
 
-**How to read this diagram.** Solid dark arrows along the top lane trace a clean workflow run from messy input on the left, through candidate LLM extraction, deterministic schema and rule validation, SHA-256 digest binding, human sign-off, and execution through a narrow wrapper. Below it, red dashed lines branch downward into fail-closed refusal states whenever a check rejects input instead of repairing it quietly: invalid schemas or missing specs hold at step three, byte changes or rejected reviews invalidate the digest across steps four and five, and disallowed arguments or targets stop the action wrapper at step six. The green box at bottom left stores run state, verification receipts, and idempotency keys on disk so crashed runs resume cleanly and already-sent actions aren't replayed.
+**How to read this diagram.** Solid dark arrows along the top lane trace a clean workflow run from messy input on the left, through candidate LLM extraction, deterministic schema and rule validation, SHA-256 digest binding, human sign-off, and execution through a narrow wrapper. Below it, red dashed lines branch downward into fail-closed refusal states whenever a check fails: invalid schemas or missing specs hold at step three, byte changes or rejected reviews invalidate the digest across steps four and five, and disallowed arguments or targets stop the action wrapper at step six. The green box at bottom left stores run state, verification receipts, and idempotency keys on disk so crashed runs resume cleanly and already-sent actions aren't replayed.
 
-## Guardrail 3: Narrow action wrappers instead of raw tool access
+## Guardrail 3: Narrow action wrappers for external tools
 
 Even with clean schemas and verified digests, giving an agent broad access to raw `git`, `gh`, `bash`, `curl`, or cloud CLIs invites flag drift and accidental writes. As I wrote in [my post on operator control](/blog/operator-control-for-agentic-systems/), agent safety falls apart when permissions live only in prompt rules that say "never push to `main`."
 
 In my OpenClaw runtime policy configuration (`founder-os.json`), blanket auto-approval rules explicitly forbid raw shells, deploy CLIs, `git push`, `gh pr merge`, and `curl`. Instead, agents get narrow, source-controlled wrapper scripts tailored to specific tasks: a read-only Git inspector, a branch-push script that inspects remote `main` first and refuses protected branches or shallow histories in code, and a narrow PR helper that allows only `--base`, `--head`, `--title`, and `--body` while blocking merge/admin flags and leaking zero long-lived tokens into the agent environment.
 
-The exact same architecture works for small-business automation. Don't hand an LLM raw SMTP credentials or full database write access and hope the prompt keeps it polite. Hand it a validated payload object, bind an approval flag and idempotency key in a local state file, and invoke a small application handler that refuses duplicate sends, missing approvals, or unverified recipients in deterministic code.
+The same pattern applies to small-business automation. Keep SMTP credentials and database write permissions inside application code, pass the handler a validated payload object with a persisted approval flag and idempotency key, and let deterministic checks refuse duplicate sends, missing approvals, or unverified recipients.
 
 ## Drawing the line in your own workflows
 
 Before wiring an LLM into a recurring workflow, four plain rules keep most surprises contained:
 
-1. **Extract into `null` instead of defaults.** Make the model label unknowns explicitly and enforce missing-field holds in deterministic validation code.
-2. **Keep every calculation outside the prompt.** Put pricing tables, tax rules, cooldowns, caps, and calendar conflict math in unit-tested functions, then hand computed results to the drafting prompt.
-3. **Bind checks and approvals to hashes, not memory.** Run cheap structural checks before LLM reviewers, and require exact-byte digest matching so edits always re-trigger verification.
-4. **Wrap every external mutation.** Expose typed, flag-restricted handlers backed by persisted idempotency keys rather than raw API keys or open shell commands.
+1. **Extract unknowns as explicit `null` values.** Require the model to mark missing fields as `null` and enforce missing-spec holds in deterministic validation code.
+2. **Keep every calculation outside the prompt.** Put pricing tables, tax rules, cooldowns, caps, and calendar conflict math in unit-tested functions, then pass computed results into the drafting step.
+3. **Bind checks and approvals to SHA-256 digests.** Run cheap structural checks before model reviewers, and require exact-byte hash matching so post-review edits trigger fresh verification.
+4. **Wrap every external mutation.** Expose typed, flag-restricted handlers backed by persisted idempotency keys so credentials and target checks stay in code.
 
-Adding closed parsers, digest checks, and narrow wrappers takes more glue code upfront than piping one chat completion straight into an email or webhook. The payoff is knowing that when an LLM guesses, drifts, or gets creative with formatting, the workflow stops loudly at a boundary you control instead of quietly mailing a bad number to a customer or pushing an unverified commit to production.
+Adding closed parsers, digest checks, and narrow wrappers takes more glue code upfront than piping one chat completion straight into an email or webhook. When a model guesses a field or drifts on formatting, that boundary catches the failure cleanly before a bad quote reaches a customer or an unverified commit lands on `main`.

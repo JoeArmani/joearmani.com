@@ -12,7 +12,7 @@
  * Voice / Claude-ism warnings (exit 1 only with --strict):
  *   - Banned buzzwords / cliches from brand-voice.md
  *   - Excessive em dashes in prose
- *   - Stacked negative parallelism ("It is not X. It is Y.")
+ *   - "This, not that" contrasts and stacked negative parallelism ("It is not X. It is Y.")
  *   - Staccato 1-sentence paragraph streaks (3+ consecutive)
  *   - Rhetorical question chains (3+ questions in one paragraph)
  *   - Trailing "-ing" fake-analysis tails (", highlighting...", ", ensuring that...")
@@ -242,13 +242,48 @@ function lintFile(absPath) {
     warnings.push(`Too many em dashes in prose (${emDashCount}; limit ${maxEmDashes})`);
   }
 
-  // 8. Voice warning: Stacked negative parallelism
+  // 8. Voice warning: "This, not that" contrasts and negative-parallelism reframes
+  const isLongForm = isBlog || data.type === 'medium';
+  const headingContrast =
+    prose.match(/^#{1,6}\s+[^\n]*,\s*(?:not|never)\s+[^\n]+/gim) || [];
+  const boldContrast =
+    prose.match(/\*\*[^*\s][^*\n]{0,80},\s*(?:not|never)\s+[^*\n]{1,60}[^*\s]\*\*/gi) || [];
+  if (headingContrast.length + boldContrast.length > 0) {
+    warnings.push(
+      `"This, not that" contrast in heading or bold callout (${headingContrast.length + boldContrast.length}x; state positively)`
+    );
+  }
+
+  const imperativeReframe =
+    prose.match(
+      /\b(?:don't|do not)\s+[^.!?\n]{3,160}[.!?;]\s*(?:hand|expose|reject|put|use|keep|pass|wrap|bind|make|require)\b/gi
+    ) || [];
+  if (imperativeReframe.length > 0) {
+    warnings.push(
+      `"Don't X. Do Y." negative-reframe pair (${imperativeReframe.length}x; state positively)`
+    );
+  }
+
   const negParallelA =
-    prose.match(/(?:it(?:'s| is)|that(?:'s| is)|this)\s+not\s+[^.!?\n]{2,60}[.!?;]\s*(?:it(?:'s| is)|that(?:'s| is)|this)/gi) || [];
+    prose.match(
+      /(?:(?:it(?:'s| is)|that(?:'s| is)|this(?:\s+is)?)\s+not|\b(?:aren't|isn't|didn't|don't|doesn't|do not|did not)\b)\s+[^.!?\n]{2,160}[.!?;]\s*(?:it(?:'s|\s+is)?|they|that(?:'s|\s+is)?|this|hand|expose|reject|put|use|keep)\b/gi
+    ) || [];
   const negParallelB = prose.match(/\bisn't (?:just|only)\b/gi) || [];
   const negTotal = negParallelA.length + negParallelB.length;
-  if (negTotal >= 3) {
-    warnings.push(`Stacked "not X / it is Y" antithesis pattern (${negTotal}x)`);
+  const maxNegParallel = isLongForm ? 2 : 0;
+  if (negTotal > maxNegParallel) {
+    warnings.push(
+      `Stacked "not X / it is Y" antithesis pattern (${negTotal}x; limit ${maxNegParallel})`
+    );
+  }
+
+  const inlineCommaNot =
+    prose.match(/\b[a-z0-9"`'-]+\s*,\s+(?:not|never)\s+[a-z0-9"`'-]+/gi) || [];
+  const maxCommaNot = isLongForm ? 3 : 0;
+  if (inlineCommaNot.length > maxCommaNot) {
+    warnings.push(
+      `Inline "X, not Y" contrast phrases (${inlineCommaNot.length}x; limit ${maxCommaNot})`
+    );
   }
 
   // 9. Voice warning: Staccato 1-sentence paragraph streaks & question chains
