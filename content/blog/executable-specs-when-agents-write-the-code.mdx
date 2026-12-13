@@ -1,0 +1,129 @@
+---
+title: "Why Executable Specs Matter More When an Agent Writes the Code"
+description: "Coding agents generate plausible diffs quickly. Writing fast, zero-dependency executable specs before implementation catches silent regressions before PR review."
+date: "2027-06-24"
+tags:
+  - Testing
+  - TDD
+  - Agentic Development
+  - Software Engineering
+draft: true
+featured: false
+readingTime: 8
+---
+
+import ExecutableSpecLoopDiagram from '../../src/components/diagrams/ExecutableSpecLoopDiagram.astro';
+
+When a coding agent changes five files in thirty seconds, the bottleneck in software engineering moves from typing code to noticing what quietly broke. An agent rarely produces syntax errors that crash loudly on startup. It produces plausible diffs that compile cleanly while dropping a Content-Security-Policy directive, breaking an internal `/blog/` slug link, shifting a theme contrast token, or shipping an empty placeholder UI state.
+
+Writing tests after the diff is already generated misses half the value because the test writer has already anchored on the agent's implementation. In [my agentic development system](/projects/agentic-dev-system/) across three client JavaScript applications, a Cloud Functions backend, and this static site, the most reliable habit has been inverting the sequence: write executable specs that assert the invariant first, verify that they fail before implementation edits begin, and hand both the contract and the failing check to the agent.
+
+On `joearmani.com`, two zero-dependency Node scripts (`tests/site.test.js` and `tests/links.test.js`) run in roughly 90 milliseconds with no build step required. Because that suite finishes in under a tenth of a second, an agent can check 110 structural and design assertions plus every internal link after every patch, catching misunderstood requirements long before a pull request opens.
+
+<ExecutableSpecLoopDiagram />
+
+**How to read this diagram.** Three horizontal zones trace a test-first coding loop from specification to human review. Zone 01 at top defines the target requirement in plain Node assertions, verifies a failing red baseline on the chamfered failing-spec gate (`S2`), and hands `AGENTS.md` plus the failing test file to the agent. Pin 01 marks the chamfered terracotta red/green loop boundary descending into Zone 02, where the agent edits source files (`A1`) and runs fast zero-dependency Node suites (`A2`) alongside strict content and Astro checks (`A3`); Pin 02 marks the crimson retry loop that routes any assertion or lint failure straight back to the agent diff. Pin 03 marks green runs descending into Zone 03, where a full static build (`G1`) clears the path to human PR review (`G2`) while any regression triggers a fail-closed halt (`G3`).
+
+## What actually goes wrong in fast agent diffs
+
+Reviewing an agent-authored pull request feels different from reviewing code written by a teammate over two days. An agent working across a multi-file prompt optimizes locally for the immediate ask unless a test pins the surrounding system. Four quiet regressions show up repeatedly in web apps and static sites:
+
+- Removing or loosening security headers in `public/_headers`, such as dropping `font-src 'self'` or widening `script-src` during testing.
+- Renaming a blog file or route without updating Markdown and `.astro` references, leaving a broken `/blog/` or `/projects/` link that compiles until a visitor hits 404.
+- Reintroducing retired theme tokens or altering contrast pairs, like swapping warm obsidian (`#141311`) or stone paper (`#F8F8F6`) back to generic grays, or letting `matchMedia` override a light-mode default.
+- Leaving half-wired UI states behind, such as an empty Giscus `data-repo-id`, a subscribe input missing its visible border, or placeholder copy that contradicts repo rules.
+
+None of those bugs throw a compiler error. You only catch them automatically if the repository already encodes them as runnable assertions.
+
+## Why source-level specs run before the build
+
+Most teams assume verification starts with headless browsers or a full production bundle. Browser tests are great for rendered DOM behavior, yet spinning up builds and browsers after every three-line agent edit takes seconds or minutes per loop. When checks are slow, both humans and agents postpone running them until the end of the session, after unrelated edits have piled up.
+
+For layout invariants, security policies, theme tokens, and internal routing, reading source files directly in plain Node gives instant feedback. Here is the pattern inside `tests/site.test.js`:
+
+```js
+import { readFileSync, existsSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function read(relPath) {
+  const fullPath = join(ROOT, relPath);
+  if (!existsSync(fullPath)) throw new Error(`File not found: ${relPath}`);
+  return readFileSync(fullPath, 'utf-8');
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function has(content, str) { return content.includes(str); }
+function lacks(content, str) { return !content.includes(str); }
+
+test('Security headers include a CSP and core browser policies', () => {
+  const content = read('public/_headers');
+  assert(has(content, 'Content-Security-Policy:'),
+    '_headers should define a Content-Security-Policy');
+  assert(has(content, "script-src 'self' 'unsafe-inline' https://giscus.app"),
+    'CSP should restrict scripts to self and giscus.app');
+  assert(has(content, "frame-src https://giscus.app"),
+    'CSP should explicitly allow the Giscus frame');
+  assert(has(content, 'Referrer-Policy: strict-origin-when-cross-origin'),
+    '_headers should define Referrer-Policy');
+  assert(has(content, 'X-Content-Type-Options: nosniff'),
+    '_headers should define X-Content-Type-Options');
+});
+```
+
+Every helper in that file fits in thirty lines of core Node modules (`fs`, `path`, and `url`) with zero npm test packages to install or break across versions. Across 110 assertions split into seven numbered groups, `tests/site.test.js` checks page existence, hero copy rules, component contracts, design-system tokens in `src/styles/global.css`, navigation and footer links, Giscus configuration, `worker/index.js` permanent redirects (`308` from `www.joearmani.com` to `joearmani.com`), and `wrangler.jsonc` routing flags (`"run_worker_first": true`).
+
+The companion script `tests/links.test.js` uses the same zero-dependency setup to scan every `.astro` file under `src/pages`, `src/components`, and `src/layouts`, along with every `.md` and `.mdx` file under `content/blog` and `content/projects`. It extracts `href="..."`, `href='...'`, `href={`...`}`, and Markdown `[text](target)` links, skips external URLs, anchors, `mailto:`, `/rss.xml`, and dynamic `${...}` templates inside `classifyLink()`, and resolves every normalized internal path against actual page files, content slugs, or files in `public/`.
+
+Running `node tests/site.test.js && node tests/links.test.js` completes on a laptop in under 100 milliseconds. When an agent edits a component or adds a post, checking every invariant costs almost nothing.
+
+## Test-first workflows in JavaScript and Firebase apps
+
+Static sites are only the simplest case. The same test-first dynamic applies with higher stakes across the three client JavaScript apps and Cloud Functions backend where I first built out my agentic development workflow, and across production work on [CourtMix](https://courtmix.net/).
+
+When an agent implements a new Cloud Function trigger, a Firestore security rule, or a client state transition without a pre-written spec, any ambiguity in your prompt gets resolved by the model's best guess. For example, if you ask an agent to "avoid duplicate writes when a retry fires" or "skip draft items on public routes," the agent might implement an in-memory map that resets on cold starts instead of a persisted idempotency check, or filter drafts in the UI card list while leaving `[...slug].astro` generating static pages for `draft: true` files.
+
+Writing the executable spec first removes that guesswork before the first line of implementation exists:
+
+1. Encode the concrete failure mode as a test or emulator assertion. For a static route, assert that `src/pages/blog/[...slug].astro` filters `!data.draft` inside `getStaticPaths`. For a backend handler or Firebase app, write the unit or emulator test that calls the handler twice with the same request key and asserts a single persisted record and deterministic return payload.
+2. Run the test suite before asking the agent to write implementation code. Watching the new test fail confirms two things at once: the test runner actually executes the new case, and the existing code does not already pass by accident.
+3. Point the agent at `AGENTS.md` and the failing test name. Instead of writing three paragraphs of prose trying to anticipate every edge case, let the failing assertion define what "done" means in code.
+
+This follows the same separation I covered in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/). Let the probabilistic model propose diffs and explore refactors, while deterministic scripts own the acceptance boundary.
+
+## Where source assertions stop and behavior tests take over
+
+Source-level regex and substring checks have an obvious ceiling. Asserting that `src/styles/global.css` defines `--bg-primary: #141311` and `--bg-primary: #F8F8F6` proves the tokens exist; it does not prove a specific button has accessible color contrast when two CSS classes cascade in an unexpected order. Asserting that `tests/links.test.js` resolves `/blog/deterministic-guardrails-around-llms` to a file proves the route exists; it does not prove that client-side tag filter buttons toggle DOM visibility cleanly in Safari.
+
+That boundary matters when deciding what kind of executable spec to write before an agent starts editing:
+
+- Put structural contracts, forbidden tokens, security headers, schema requirements, and internal links into zero-dependency source checks that run in milliseconds.
+- Put business logic, state machines, pricing or threshold math, and idempotency rules into fast unit tests against pure TypeScript or JavaScript functions.
+- Put rendered DOM interactions, auth flows, and Firestore rule enforcement into targeted browser or emulator checks run at the end of a milestone rather than after every micro-edit.
+
+In this repository, the verification ladder stacks cleanly from fastest to heaviest: `npm test` (`tests/site.test.js` and `tests/links.test.js`) runs in under a tenth of a second, `npm run lint:content` checks strict editorial and factual guardrails across Markdown and MDX files, `ASTRO_TELEMETRY_DISABLED=1 npm run check` runs Astro type and schema validation, and `ASTRO_TELEMETRY_DISABLED=1 npm run build` verifies the full static output and build-time OG images.
+
+Keeping the bottom rung under two seconds changes how agents behave during a session. When tests take ninety milliseconds, an agent naturally runs them after every edit and catches its own drift on the first retry.
+
+## Avoiding fake green runs when agents write tests too
+
+One practical failure mode catches teams off guard once they adopt test-first workflows with coding agents: letting the same session modify both the failing spec and the implementation code without checking the diff.
+
+If an agent hits a stubborn assertion on retry three, a helpful model will sometimes "fix" the failure by relaxing the assertion, adding a fallback branch in the test helper, or deleting a strict check that looked inconvenient. On `joearmani.com`, `AGENTS.md` and our test-first workflow separate spec authorship from implementation edits whenever an invariant is critical.
+
+Three habits keep executable specs honest across agent sessions:
+
+1. **Require a red run first.** Never accept a new test from an agent unless you saw it fail before the implementation patch landed, or read the exact assertion lines yourself.
+2. **Fail loud on missing files and empty states.** Notice how `read(relPath)` in `tests/site.test.js` throws immediately if a file is missing rather than returning an empty string, and how `tests/site.test.js` checks that `data-repo-id` and `data-category-id` in `Comments.astro` have non-zero length.
+3. **Keep tests small and boring.** A helper built from `readFileSync` and `String.includes` is trivial to audit in a `git diff`. If an agent rewrites a complex mock harness or adds custom skip flags, it takes longer to verify the test than the feature itself.
+
+## What changes in code review once specs run first
+
+When executable specs run before an agent writes code and rerun automatically before a pull request opens, human review shifts up a level. I no longer spend twenty minutes checking whether self-hosted fonts still load under CSP, whether `www` redirects still return `308`, or whether a new post broke an older link.
+
+Review time goes to the questions tests cannot settle: whether the new abstraction belongs in this module, whether a spec edge case reflects real user behavior, and whether the change adds complexity the codebase does not need. Coding agents made generating code cheap. Fast, boring, pre-written specs keep that speed from turning into quiet maintenance debt.

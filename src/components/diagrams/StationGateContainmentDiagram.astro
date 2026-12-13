@@ -1,0 +1,367 @@
+---
+/**
+ * Station-gate containment (v3 Machined Blueprint Editorial Plate).
+ *
+ * Maps physical woodshop go/no-go station checks (milling, joinery, finishing
+ * and crating) onto deterministic software pipeline gates: schema validation
+ * between parsing and math, SHA-256 verification before review, and human
+ * sign-off before external writes.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--station-containment">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="stationGateTitle stationGateDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="stationGateTitle">Factory QC Gates in Software Pipelines</title>
+    <desc id="stationGateDesc">Three architectural zones rendered as a technical blueprint plate mapping woodshop station containment onto software pipelines. Zone 01 on top shows physical woodshop stages across milling, joinery, and finishing and crating separated by go/no-go tolerance checks. Zone 02 in the middle renders software pipeline stations in slate blue: Pin 01 marks the closed-schema extraction gate between LLM parsing and deterministic computation, and Pin 02 marks the SHA-256 digest verification gate before review. Zone 03 at the bottom holds a fail-closed crimson station hold for defects, Pin 03 marking the chamfered terracotta human sign-off gate before external writes, and a slate station receipt ledger on disk.</desc>
+    <defs>
+      <pattern id="dgDotGridStation" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arStationInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arStationOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arStationBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arStationRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .gateBar{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:2.5;stroke-linecap:round}
+        .gateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // STATION-GATE CONTAINMENT</text>
+    <text x="32" y="68" class="dTitle">Factory QC Gates in Software Pipelines</text>
+    <text x="32" y="91" class="dSubtitle">Go/no-go checks between stations stop defects before glue cures, models drift, or writes fire.</text>
+
+    <!-- Top-right restrained 4-role key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Shop / parser stage</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Deterministic gate</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Human sign-off</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Station hold</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: WOODSHOP FLOOR BASELINE (Neutral Stone Paper)           -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="188" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Shop Floor</text>
+    <text x="32" y="189" class="railTitle">Baseline</text>
+    <text x="32" y="216" class="railDesc">Go/no-go jigs keep</text>
+    <text x="32" y="234" class="railDesc">tolerance drift inside</text>
+    <text x="32" y="252" class="railDesc">its originating station.</text>
+    <rect x="32" y="272" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="288" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">PHYSICAL ANALOGY</text>
+
+    <rect class="bay" x="224" y="120" width="1064" height="188" rx="3"/>
+    <rect x="225" y="121" width="1062" height="186" rx="2" fill="url(#dgDotGridStation)"/>
+
+    <!-- Card W1 -->
+    <rect class="cardShadow" x="257" y="137" width="308" height="158" rx="3"/>
+    <rect class="card" x="254" y="134" width="308" height="158" rx="3"/>
+    <rect x="256" y="136" width="304" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph W1: caliper / dimension gauge -->
+    <path class="glyph" d="M 270 151 L 281 151 M 270 151 L 270 162 M 276 151 L 276 159 M 270 157 L 281 157"/>
+    <text x="290" y="161" class="stepMono" fill="var(--dg-ink, #181816)">W1</text>
+    <text x="546" y="161" text-anchor="end" class="roleMono">MILLING</text>
+    <text x="270" y="189" class="cardTitle">Dimension &amp; square check</text>
+    <text x="270" y="210" class="cardSub">Verify thickness, rip width, and flat</text>
+    <text x="270" y="227" class="cardSub">edges before panels enter glue-up.</text>
+    <rect class="stripNeutral" x="268" y="242" width="280" height="36" rx="2"/>
+    <text x="278" y="264" class="codeMono">jig: thickness +/-0.015 in</text>
+
+    <!-- Card W2 -->
+    <rect class="cardShadow" x="609" y="137" width="308" height="158" rx="3"/>
+    <rect class="card" x="606" y="134" width="308" height="158" rx="3"/>
+    <rect x="608" y="136" width="304" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph W2: right-angle square -->
+    <path class="glyph" d="M 622 151 L 622 162 L 633 162 M 622 156 L 627 156 L 627 162"/>
+    <text x="642" y="161" class="stepMono" fill="var(--dg-ink, #181816)">W2</text>
+    <text x="898" y="161" text-anchor="end" class="roleMono">JOINERY</text>
+    <text x="622" y="189" class="cardTitle">Dry-fit before glue cures</text>
+    <text x="622" y="210" class="cardSub">Test seams and diagonals while every</text>
+    <text x="622" y="227" class="cardSub">board can still be re-cut cleanly.</text>
+    <rect class="stripNeutral" x="620" y="242" width="280" height="36" rx="2"/>
+    <text x="630" y="264" class="codeMono">gate: dry_fit == true -&gt; clamp</text>
+
+    <!-- Card W3 -->
+    <rect class="cardShadow" x="961" y="137" width="308" height="158" rx="3"/>
+    <rect class="card" x="958" y="134" width="308" height="158" rx="3"/>
+    <rect x="960" y="136" width="304" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph W3: crate box -->
+    <rect class="glyph" x="974" y="151" width="11" height="11" rx="1"/>
+    <path class="glyph" d="M 974 156 L 985 156 M 979.5 151 L 979.5 162"/>
+    <text x="994" y="161" class="stepMono" fill="var(--dg-ink, #181816)">W3</text>
+    <text x="1250" y="161" text-anchor="end" class="roleMono">FINISH + CRATE</text>
+    <text x="974" y="189" class="cardTitle">Finish &amp; crate sign-off</text>
+    <text x="974" y="210" class="cardSub">Inspect surface, corner wrap, and</text>
+    <text x="974" y="227" class="cardSub">crate bracing before freight pickup.</text>
+    <rect class="stripNeutral" x="972" y="242" width="280" height="36" rx="2"/>
+    <text x="982" y="264" class="codeMono">ship: inspected_crate -&gt; carrier</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: CONTAINMENT PRINCIPLE                            -->
+    <!-- ================================================================ -->
+    <text x="32" y="344" class="railCode" fill="var(--dg-orange-ink, #863510)">CONTAINMENT</text>
+    <line class="boundaryLine" x1="224" y1="340" x2="1288" y2="340"/>
+    <polygon class="boundaryChamfer" points="434,324 910,324 922,336 922,356 434,356"/>
+    <text x="678" y="345" text-anchor="middle" class="boundaryText">SAME CONTAINMENT RULE · STOP DEFECTS AT THE STATION</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: SOFTWARE PIPELINE STATIONS (15% Structural Slate)       -->
+    <!-- ================================================================ -->
+    <rect x="206" y="372" width="3" height="204" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="392" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="418" class="railTitle">Software</text>
+    <text x="32" y="441" class="railTitle">Stations</text>
+    <text x="32" y="468" class="railDesc">Deterministic gates sit</text>
+    <text x="32" y="486" class="railDesc">between parsing, math,</text>
+    <text x="32" y="504" class="railDesc">review, and tool calls.</text>
+    <rect x="32" y="528" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="544" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">GO / NO-GO GATES</text>
+
+    <rect class="bay" x="224" y="372" width="1064" height="204" rx="3"/>
+    <rect x="225" y="373" width="1062" height="202" rx="2" fill="url(#dgDotGridStation)"/>
+
+    <!-- Card S1 -->
+    <rect class="cardShadow" x="257" y="391" width="308" height="168" rx="3"/>
+    <rect class="card" x="254" y="388" width="308" height="168" rx="3"/>
+    <rect x="256" y="390" width="304" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S1: funnel/extract -->
+    <path class="glyph" d="M 270 405 L 282 405 L 278 411 L 278 417 L 274 417 L 274 411 Z"/>
+    <text x="292" y="415" class="stepMono" fill="var(--dg-ink, #181816)">S1</text>
+    <text x="546" y="415" text-anchor="end" class="roleMono">PARSE + EXTRACT</text>
+    <text x="270" y="443" class="cardTitle">LLM parse &amp; schema check</text>
+    <text x="270" y="465" class="cardSub">Extracts candidate fields with explicit</text>
+    <text x="270" y="483" class="cardSub">nulls; rejects bad keys before math.</text>
+    <rect class="stripBlue" x="268" y="498" width="280" height="44" rx="2"/>
+    <text x="278" y="516" class="codeBlue">strictParse(raw) -&gt; spec</text>
+    <text x="278" y="533" class="codeRed">missing_spec -&gt; hold S1</text>
+
+    <!-- Card S2 -->
+    <rect class="cardShadow" x="609" y="391" width="308" height="168" rx="3"/>
+    <rect class="card" x="606" y="388" width="308" height="168" rx="3"/>
+    <rect x="608" y="390" width="304" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph S2: braces / deterministic code -->
+    <path class="glyphBlue" d="M 625 404 Q 622 404 622 407 L 622 409 L 620 411 L 622 413 L 622 415 Q 622 418 625 418 M 631 404 Q 634 404 634 407 L 634 409 L 636 411 L 634 413 L 634 415 Q 634 418 631 418"/>
+    <text x="644" y="415" class="stepMono" fill="var(--dg-blue-ink, #264163)">S2</text>
+    <text x="898" y="415" text-anchor="end" class="roleMono">COMPUTE + LINT</text>
+    <text x="622" y="443" class="cardTitle">Rules, math &amp; static checks</text>
+    <text x="622" y="465" class="cardSub">Runs unit-tested arithmetic, lint,</text>
+    <text x="622" y="483" class="cardSub">and build checks before review spend.</text>
+    <rect class="stripBlue" x="620" y="498" width="280" height="44" rx="2"/>
+    <text x="630" y="516" class="codeBlue">validateAndPrice(spec)</text>
+    <text x="630" y="533" class="codeBlue">sha256(bytes) -&gt; 8f4c...e9</text>
+
+    <!-- Card S3 -->
+    <rect class="cardShadow" x="961" y="391" width="308" height="168" rx="3"/>
+    <rect class="card" x="958" y="388" width="308" height="168" rx="3"/>
+    <rect x="960" y="390" width="304" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph S3: digest lock -->
+    <rect class="glyphBlue" x="974" y="410" width="10" height="7" rx="1"/>
+    <path class="glyphBlue" d="M 976 410 L 976 407 Q 979 404 982 407 L 982 410"/>
+    <text x="992" y="415" class="stepMono" fill="var(--dg-blue-ink, #264163)">S3</text>
+    <text x="1250" y="415" text-anchor="end" class="roleMono">HASH + REVIEW</text>
+    <text x="974" y="443" class="cardTitle">SHA-256 verify &amp; pre-flight</text>
+    <text x="974" y="465" class="cardSub">Matches disk bytes to the checked</text>
+    <text x="974" y="483" class="cardSub">hash so edits void prior clearance.</text>
+    <rect class="stripBlue" x="972" y="498" width="280" height="44" rx="2"/>
+    <text x="982" y="516" class="codeBlue">disk_hash == receipt_hash</text>
+    <text x="982" y="533" class="codeOrange">mismatch -&gt; re-verify S2</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: CONTAINMENT OUTCOMES (5% Terracotta / Crimson)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="608" width="3" height="166" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="628" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="654" class="railTitle">Containment</text>
+    <text x="32" y="677" class="railTitle">&amp; Sign-Off</text>
+    <text x="32" y="704" class="railDesc">Defects stop at the</text>
+    <text x="32" y="722" class="railDesc">station; external writes</text>
+    <text x="32" y="740" class="railDesc">require human sign-off.</text>
+    <polygon points="32,748 136,748 146,758 146,772 32,772" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="764" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">FAIL-CLOSED</text>
+
+    <rect class="bay" x="224" y="608" width="1064" height="166" rx="3"/>
+    <rect x="225" y="609" width="1062" height="164" rx="2" fill="url(#dgDotGridStation)"/>
+
+    <!-- Card G1 (45-deg chamfered Crimson Fail-Closed Station Hold) -->
+    <polygon class="cardShadow" points="257,625 551,625 565,639 565,763 257,763"/>
+    <polygon class="cardChamferErr" points="254,622 548,622 562,636 562,760 254,760"/>
+    <rect x="256" y="624" width="291" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph G1: halt octagon -->
+    <polygon class="glyphRed" points="273,637 279,637 282,640 282,646 279,649 273,649 270,646 270,640"/>
+    <text x="290" y="647" class="stepMono" fill="var(--dg-red-ink, #84291D)">G1</text>
+    <text x="540" y="647" text-anchor="end" class="roleMono">CONTAINED HALT</text>
+    <text x="270" y="673" class="cardTitle">Local station hold</text>
+    <text x="270" y="693" class="cardSub">Stops bad schemas, failed rules,</text>
+    <text x="270" y="710" class="cardSub">and stale hashes before next bay.</text>
+    <rect class="stripRed" x="268" y="724" width="280" height="28" rx="2"/>
+    <text x="278" y="742" class="codeRed">halt: bad_schema | stale_hash</text>
+
+    <!-- Card G2 (45-deg chamfered Terracotta Human Sign-Off Gate) -->
+    <polygon class="cardShadow" points="609,625 903,625 917,639 917,763 609,763"/>
+    <polygon class="cardChamferGate" points="606,622 900,622 914,636 914,760 606,760"/>
+    <rect x="608" y="624" width="291" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G2: gate interlock -->
+    <path class="glyphOrange" d="M 622 637 L 622 649 M 627 643 L 634 643 M 631 640 L 634 643 L 631 646"/>
+    <text x="642" y="647" class="stepMono" fill="var(--dg-orange-ink, #863510)">G2</text>
+    <text x="892" y="647" text-anchor="end" class="roleMono">HUMAN GATE</text>
+    <text x="622" y="673" class="cardTitle">Sign-off before writes</text>
+    <text x="622" y="693" class="cardSub">Approves outbound sends, merges,</text>
+    <text x="622" y="710" class="cardSub">and deploys on current SHA-256.</text>
+    <rect class="stripOrange" x="620" y="724" width="280" height="28" rx="2"/>
+    <text x="630" y="742" class="codeOrange">require: signoff &amp;&amp; hash_match</text>
+
+    <!-- Card G3 (Slate Station Receipt Ledger) -->
+    <rect class="cardShadow" x="961" y="625" width="308" height="138" rx="3"/>
+    <rect class="card" x="958" y="622" width="308" height="138" rx="3"/>
+    <rect x="960" y="624" width="304" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G3: ledger stack -->
+    <path class="glyphBlue" d="M 974 639 L 986 639 M 974 643 L 986 643 M 974 647 L 986 647"/>
+    <text x="994" y="647" class="stepMono" fill="var(--dg-blue-ink, #264163)">G3</text>
+    <text x="1250" y="647" text-anchor="end" class="roleMono">DISK LEDGER</text>
+    <text x="974" y="673" class="cardTitle">Station receipt ledger</text>
+    <text x="974" y="693" class="cardSub">Persists station verdicts, byte</text>
+    <text x="974" y="710" class="cardSub">hashes, and sign-off state on disk.</text>
+    <rect class="stripBlue" x="972" y="724" width="280" height="28" rx="2"/>
+    <text x="982" y="742" class="codeBlue">receipt: station, sha256, ok</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsStation">
+      <!-- Zone 01 shop flow: W1 -> W2 -> W3 with go/no-go jig gate bars -->
+      <circle cx="562" cy="213" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="565" y1="213" x2="599" y2="213" marker-end="url(#arStationInk)"/>
+      <line class="gateBar" x1="584" y1="201" x2="584" y2="225"/>
+      <text x="584" y="194" text-anchor="middle" class="gateTag">JIG</text>
+
+      <circle cx="914" cy="213" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="917" y1="213" x2="951" y2="213" marker-end="url(#arStationInk)"/>
+      <line class="gateBar" x1="936" y1="201" x2="936" y2="225"/>
+      <text x="936" y="194" text-anchor="middle" class="gateTag">DRY</text>
+
+      <!-- Zone 02 software flow: S1 -> S2 (Pin 01) and S2 -> S3 (Pin 02) -->
+      <circle cx="562" cy="472" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="565" y1="472" x2="599" y2="472" marker-end="url(#arStationBlue)"/>
+      <line class="gateBar" x1="584" y1="460" x2="584" y2="484"/>
+      <circle class="pinCircle" cx="584" cy="442" r="10"/>
+      <text class="pinNum" x="584" y="446" text-anchor="middle">01</text>
+
+      <circle cx="914" cy="472" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="917" y1="472" x2="951" y2="472" marker-end="url(#arStationBlue)"/>
+      <line class="gateBar" x1="936" y1="460" x2="936" y2="484"/>
+      <circle class="pinCircle" cx="936" cy="442" r="10"/>
+      <text class="pinNum" x="936" y="446" text-anchor="middle">02</text>
+
+      <!-- Station failure paths into G1 (fail-closed red dashed) -->
+      <circle cx="408" cy="556" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="408" y1="560" x2="408" y2="615" marker-end="url(#arStationRed)"/>
+      <circle cx="408" cy="622" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <circle cx="716" cy="556" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 716 560 L 716 578 Q 716 584 710 584 L 460 584 Q 454 584 454 590 L 454 615" marker-end="url(#arStationRed)"/>
+      <circle cx="454" cy="622" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <!-- S3 verified pass descending to G2 Human Gate (Pin 03) -->
+      <circle cx="1046" cy="556" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1046 560 L 1046 588 Q 1046 594 1040 594 L 766 594 Q 760 594 760 600 L 760 615" marker-end="url(#arStationOrange)"/>
+      <circle cx="760" cy="622" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle class="pinCircle" cx="892" cy="594" r="10"/>
+      <text class="pinNum" x="892" y="598" text-anchor="middle">03</text>
+
+      <!-- S3 digest logging straight to G3 + G2 sign-off commit to G3 -->
+      <circle cx="1146" cy="556" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="1146" y1="560" x2="1146" y2="615" marker-end="url(#arStationBlue)"/>
+      <circle cx="1146" cy="622" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <circle cx="914" cy="691" r="3" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="917" y1="691" x2="951" y2="691" marker-end="url(#arStationOrange)"/>
+      <circle cx="958" cy="691" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: place deterministic go/no-go checks between pipeline stations so errors stay contained where they happen.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Physical woodshop station containment mapped onto multi-stage software pipelines. Pin 01 marks the closed-schema extraction gate between parsing and math, Pin 02 marks SHA-256 verification before review, and Pin 03 marks human sign-off before external writes.
+  </figcaption>
+</figure>

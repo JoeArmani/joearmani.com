@@ -1,0 +1,168 @@
+---
+title: "Measuring Search and Product Growth Without Tracking Cookies"
+description: "How a weekly engineering growth loop combines Search Console telemetry, cookie-free edge analytics, deterministic tagged links, and inbound correction queues without consent banners or third-party trackers."
+date: "2027-06-10"
+tags:
+  - Web Engineering
+  - Analytics
+  - Privacy
+  - Performance
+draft: true
+featured: false
+readingTime: 8
+---
+
+import CookieFreeAttributionLoopDiagram from '../../src/components/diagrams/CookieFreeAttributionLoopDiagram.astro';
+
+Open a typical content site or local directory on a phone and the first thing that greets you is a full-width cookie consent modal sitting on top of the headline. Behind that banner, three or four third-party tag managers fire JavaScript payloads, set cross-site identifiers, and compete for main-thread time before the page finishes painting.
+
+Those scripts degrade Largest Contentful Paint, add layout shift when banners inject late into the DOM, and still miss a large slice of traffic because Safari, Firefox, Brave, and content blockers strip cross-site cookies by default. You end up paying a Core Web Vitals penalty and annoying first-time visitors for attribution data that is incomplete anyway.
+
+Across `joearmani.com` and [CourtMix](/projects/courtmix/), which now lists 5,000+ verified tennis and pickleball places across Colorado, Kansas, Michigan, and Arizona, I run a weekly growth loop that skips tracking cookies altogether. Instead of stitching per-user browser profiles, I combine four first-party signals into a single Monday engineering review: Search Console query and click-through telemetry, cookie-free edge analytics, deterministic tagged link conventions, and inbound correction or claim queues.
+
+<CookieFreeAttributionLoopDiagram />
+
+**How to read this diagram.** Three zones trace a closed weekly engineering loop that measures growth without setting cross-site cookies. Zone 01 across the top handles live visitor entry on `joearmani.com` and `courtmix.net`: organic search clicks and deterministic tagged links (`S1`) pass through deferred, cookie-free Cloudflare Web Analytics (`S2`), while `public/_headers` blocks unlisted third-party pixels and tracking scripts at a chamfered crimson CSP refusal node (`S3`). Pin 01 marks the chamfered terracotta privacy boundary where only aggregate counts cross into Zone 02 slate telemetry: Search Console query and click-through exports (`T1`), edge Core Web Vitals, HTTP error logs, and tagged campaign counts (`T2`), and inbound correction or ownership claim tickets (`T3`). Pin 02 hands prioritized weekly findings down into Zone 03 engineering pull requests covering title, meta, and UX clarity (`A1`) alongside Core Web Vitals and record fixes (`A2`). Pin 03 marks approved changes leaving the chamfered terracotta human PR merge gate (`A3`) to update the live site for the next weekly cycle.
+
+## Why tracking cookies hurt the numbers you care about
+
+Years ago, when I built a custom countertop quote calculator for the ecommerce site I wrote about in [my post on moving from woodworking to software](/blog/from-woodshop-to-code/), the metrics that mattered were concrete operational numbers: how many shoppers finished entering dimensions, where they abandoned the quote form, and which shipping zones caused surprises. Most web products still need that same ground-level feedback, and heavy client analytics suites get in the way of getting it.
+
+Dropping a third-party tag manager onto a fast Astro page creates three immediate problems:
+
+- Blocking scripts delay interactive readiness and push Core Web Vitals in the wrong direction, especially on mid-range mobile connections.
+- Cookie consent dialogs occupy first-screen real estate on directory pages where someone just wants to check court hours or read an essay.
+- Privacy-hardened browsers block third-party beacons silently, skewing conversion ratios toward whatever browser segment happens to allow tracking.
+
+On [courtmix.net](https://courtmix.net), visitors can search and browse local courts immediately with no account wall or paywall. Throwing a consent popup across that first visit works directly against the point of a fast utility directory. Keeping the client surface clean preserves page speed and puts measurement work where it belongs: on search demand, edge responses, and explicit user feedback.
+
+## Locking the telemetry surface in headers and layouts
+
+Keeping third-party trackers off a site takes more than good intentions during initial setup. One hurried script embed six months later can undo your page speed and privacy posture quietly. On `joearmani.com`, that boundary lives directly in `public/_headers` and `src/layouts/BaseLayout.astro`.
+
+In `src/layouts/BaseLayout.astro`, the only analytics script on the site loads Cloudflare Web Analytics with `defer` and no tracking cookies:
+
+```html
+<script
+  is:inline
+  defer
+  src="https://static.cloudflareinsights.com/beacon.min.js"
+  data-cf-beacon={`{"token": "${cfWebAnalyticsToken}"}`}
+></script>
+```
+
+That script tag is paired with an explicit allowlist in `public/_headers`:
+
+```text
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self' https://buttondown.com; frame-ancestors 'self'; img-src 'self' data: https:; font-src 'self'; script-src 'self' 'unsafe-inline' https://giscus.app https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; frame-src https://giscus.app; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; upgrade-insecure-requests
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+```
+
+Because `script-src` allows only `'self'`, `'unsafe-inline'`, `https://giscus.app`, and `https://static.cloudflareinsights.com`, and `connect-src` allows only `'self'` and `https://cloudflareinsights.com`, any stray marketing pixel or third-party tracker fails at the browser boundary. `Referrer-Policy: strict-origin-when-cross-origin` shares full paths on same-origin navigation while trimming cross-origin referrers to the origin. Meanwhile, `Permissions-Policy` disables camera, microphone, geolocation, payment, and USB APIs outright.
+
+For a static or edge-rendered Astro property on Cloudflare Workers, that policy keeps the browser footprint predictable while still giving you aggregate page views, referrer hosts, and real-user Core Web Vitals (`LCP`, `INP`, and `CLS`).
+
+## Four cookie-free signals that drive weekly fixes
+
+Once per-user tracking is off the table, you still need clear answers every Monday morning: what people searched for, whether snippets earned clicks, whether pages stayed fast, which distribution channels sent readers, and where users hit wrong or missing data. Four independent signals answer those questions cleanly.
+
+### 1. Search Console queries, position, and CTR gaps
+
+Google Search Console already records what happened before a visitor ever touched your site, using zero client cookies. Every week, I look for two specific shapes in query and landing-page exports: high-impression pages ranking on page one with below-average click-through rates, and queries rising in impressions where the page title or opening summary misses what the searcher wanted.
+
+Low CTR on a high-impression page almost always points to an editorial or product clarity problem you can fix in fifteen minutes. On a blog post, the title might read like an internal journal entry instead of stating the engineering problem. On a local directory page, the meta description might bury whether courts have lights or public access. Those findings turn straight into title, heading, and description PRs.
+
+### 2. Cookie-free edge analytics and Core Web Vitals
+
+Cloudflare Web Analytics and edge worker status logs capture what happens when the request hits the CDN. Real-user Web Vitals tell you whether mobile visitors are actually seeing fast `LCP` and near-zero `CLS`, while edge status logs surface `404` spikes, unexpected redirect hops, or slow upstream responses.
+
+Pairing Search Console landing pages with edge logs catches blind spots that neither tool spots alone. Search Console might show healthy impressions on an older route while edge logs reveal a renamed path returning `404` from external bookmarks, or mobile `LCP` drifting up after adding an unoptimized image or blocking script.
+
+### 3. Deterministic tagged links without user IDs
+
+When I share an article or directory guide in my newsletter, on LinkedIn, on X, or on Medium, I still want to know which channel drove visits. Setting a persistent cookie or appending per-recipient tracking hashes is overkill for that job and breaks the moment someone opens links in a clean container or RSS reader.
+
+Instead, every outbound distribution link follows a closed JSON schema for deterministic `utm_*` parameters. Channel names, mediums, and campaign slugs come from fixed enums, and user-identifying parameters are forbidden:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DeterministicTaggedLink",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["targetPath", "utmSource", "utmMedium", "utmCampaign", "allowPiiParams"],
+  "properties": {
+    "targetPath": {
+      "type": "string",
+      "pattern": "^/[a-z0-9-/]*$"
+    },
+    "utmSource": {
+      "type": "string",
+      "enum": ["newsletter", "linkedin", "x", "medium", "rss"]
+    },
+    "utmMedium": {
+      "type": "string",
+      "enum": ["email", "social", "syndication", "feed"]
+    },
+    "utmCampaign": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-[0-9]{4}-[0-9]{2}$"
+    },
+    "allowPiiParams": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}
+```
+
+At the edge, aggregate request counts grouped by `targetPath` and `utmSource` tell me whether a LinkedIn diagram plate or a newsletter summary brought readers to the post. No cross-site cookie is stored, and stripping unknown query keys prevents random tracking suffixes from fragmenting page URLs in reports.
+
+### 4. Inbound correction and claim queues as product telemetry
+
+On a data product like `courtmix.net`, the sharpest telemetry often comes from users who tried to use a page and hit friction. CourtMix runs on AI extraction + independent verification, with human approval on merges and hard-to-undo changes, so routine parsing is already cross-checked against source text. Even so, real-world parks change schedules, resurface courts, or convert tennis lines to pickleball faster than municipal websites update PDFs.
+
+When players submit facility corrections, report broken links, or request ownership claims, those inbound tickets accumulate in a structured queue. Treating that queue as product telemetry alongside Search Console and Core Web Vitals changes how weekly work gets prioritized. A spike in correction tickets around access hours or gate policies on specific pages tells you the template copy or verification badge wording is confusing, even if traffic numbers look fine on a dashboard.
+
+## The Monday triage loop and human PR merge gate
+
+Telemetry only pays off if it turns into small, verified changes quickly. Rather than staring at real-time dashboards all week, I batch all four inputs into one structured weekly triage checklist:
+
+```text
+WEEKLY COOKIE-FREE GROWTH TRIAGE CHECKLIST
+1. Search Console delta (last 7d vs prior 7d)
+   [ ] List top pages where impressions grew but CTR dropped
+   [ ] Check queries on positions 4 to 12 with vague titles or meta descriptions
+2. Edge status & Core Web Vitals check
+   [ ] Inspect real-user p75 LCP, INP, and CLS by device class
+   [ ] Review top 404/5xx paths and add 308 redirects or route fixes
+3. Tagged link rollup (aggregate only)
+   [ ] Compare utm_source counts across newsletter, linkedin, x, and medium
+   [ ] Verify zero unknown query params or PII fragments in edge logs
+4. Inbound correction & claim queue
+   [ ] Bucket pending user corrections by root cause (stale hours, bad URL, unclear label)
+   [ ] Route record merges and ownership claims to explicit human sign-off
+5. Scoped engineering PRs
+   [ ] Open small copy, UX, CWV, or data-fix PRs (never autonomous pushes to main)
+   [ ] Run lint-content, astro check, and site tests before human merge approval
+```
+
+Keeping automated brief generation strictly separate from production writes follows the same principle I described in [my post on operator control for agentic systems](/blog/operator-control-for-agentic-systems/). An agent or script can pull Search Console exports, summarize edge `404` counts, and group inbound queue tickets into a Monday brief, while every copy rewrite, redirect rule, or record merge still waits at a human PR merge gate with CI checks green before shipping.
+
+## What you give up without tracking cookies
+
+Choosing a cookie-free telemetry stack comes with real tradeoffs that are worth stating plainly.
+
+First, you lose multi-week cross-device path stitching. If someone reads a blog post from LinkedIn on their phone on Tuesday, thinks about it for ten days, and subscribes from a desktop browser the following Thursday, aggregate edge counts record two separate visits without tying them to one person. For a solo engineering publication or an account-free local directory, knowing which posts and channels bring steady traffic matters far more than building a personal dossier across weeks.
+
+Second, content blockers and strict privacy browsers still block client-side beacons like `beacon.min.js` for a portion of visitors. That is why relying solely on a JavaScript analytics snippet gives a distorted picture in either direction. Combining client-side Web Vitals from Cloudflare Web Analytics with server-side edge status logs, Search Console impression counts, and first-party inbound correction queues covers the gaps without compromising visitor privacy.
+
+Third, you give up session replay recordings tied to user identities. Catching UI confusion takes reading inbound user tickets, checking `404` logs, and testing mobile layouts directly instead of watching recorded mouse movements. In practice, three specific user correction notes usually tell you more about a broken page flow than hours of session replay footage.
+
+## Keeping measurement fast and inspectable
+
+Analytics should clarify what to fix next without slowing down the product you built. When `public/_headers` blocks stray third-party scripts, `BaseLayout.astro` defers one lightweight cookie-free beacon, outbound links follow a closed JSON schema, and Search Console plus inbound queues feed a disciplined Monday PR checklist, measurement stops competing with user experience. Every week's improvements ship as ordinary, reviewable commits that keep the site fast for the next reader.

@@ -1,0 +1,129 @@
+---
+title: "Retiring Most of My Custom Agentic Dev System"
+description: "Moving daily engineering work into modern coding harnesses made 80% of my custom outer-loop plumbing redundant, leaving a thin contract, skills, and fast checks."
+date: "2026-12-24"
+tags:
+  - AI/ML
+  - Agentic Development
+  - Software Engineering
+  - Workflows
+draft: true
+featured: false
+readingTime: 8
+---
+
+import HarnessAbsorptionDiagram from '../../src/components/diagrams/HarnessAbsorptionDiagram.astro';
+
+When I first built [my agentic development system](/projects/agentic-dev-system/) in 2025, coding models needed heavy scaffolding just to finish a multi-file change cleanly. Across 3 client JavaScript apps and 1 Cloud Functions backend, I maintained `.task/` working-memory folders, prompt-file-per-task templates, manual model-budget rules, and custom CLI wrappers for branching and code review.
+
+Moving daily engineering work into modern coding harnesses, primarily Antigravity alongside Claude Code and Codex, made roughly 80% of that custom plumbing redundant. Native Plan/Execute model splitting, subagent workspace isolation, automatic context compaction, and sandboxed browser and terminal checks now handle those generic mechanics directly.
+
+Keeping custom glue around after the runtime absorbs it creates extra friction without improving patch quality. Today I strip each repository down to the thin 20% a harness cannot infer on its own: a concise `AGENTS.md` contract, on-demand `SKILL.md` playbooks, and fast deterministic repo checks.
+
+<HarnessAbsorptionDiagram />
+
+**How to read this diagram.** Three stacked zones trace how custom 2025 agent scaffolding collapsed into modern harnesses and a thin repo layer. Zone 01 on top shows the retired outer-loop plumbing across 3 client JavaScript apps and 1 Cloud Functions backend: `.task/` state folders, manual model-budget files, and custom CLI review wrappers. Pin 01 marks the terracotta absorption boundary where native Plan/Execute splitting, subagent workspace isolation, context compaction, and sandboxed browser and shell verification in Zone 02 replaced that generic code. Below, Pin 02 marks the harness loading repo-local `AGENTS.md` contracts and on-demand `SKILL.md` playbooks in Zone 03, and Pin 03 marks the chamfered deterministic check gate where content linters, link suites, and fast specs fail loud before merge.
+
+## What I retired from the 2025 outer loop
+
+In 2025, single-turn chat windows dropped context as soon as a task crossed three files or two test runs. To bridge those resets, my outer-loop setup wrote task state to `.task/` directories inside the repository. Every feature got a hand-formatted markdown folder tracking objectives, open questions, file lists, and handoff notes between planning and implementation sessions.
+
+That scaffolding solved a real gap at the time, yet it aged poorly once harnesses added native session state. Keeping `.task/` folders inside active branches meant agents spent tokens reading stale task notes and updating markdown checklists alongside actual code edits. When I interrupted a session or pivoted mid-branch, the task folder drifted out of sync with `git diff` within ten minutes.
+
+Model-budget rules and custom CLI wrappers broke in a similar way. I used to maintain explicit threshold rules splitting architecture prompts from routine edits, plus shell wrappers that spun up temporary worktrees, gathered diffs, and piped them into a standalone review script. Every time model pricing, context limits, or provider flags changed, those wrappers required manual maintenance across the 3 client JS apps and the Cloud Functions backend.
+
+Retiring `.task/` scaffolding, prompt-per-task templates, model-budget configs, and custom review wrappers removed hundreds of lines of brittle bash and JavaScript glue per repo. Deleting them also eliminated a quiet bug: agents arguing with stale outer-loop instructions that contradicted what the current harness was already doing natively.
+
+## What modern harnesses absorbed natively
+
+Modern coding clients absorbed the generic orchestration loop because every engineering team needed the same four primitives. Whether I'm working in Antigravity, Claude Code, or Codex, those capabilities now sit inside the tool runtime:
+
+- Native Plan/Execute splitting routes architecture analysis, multi-file editing, and lightweight verification without repo-level budget tables.
+- Subagent workspace isolation lets a coordinator spin up worker sessions on branched or shared repo copies without hand-rolled `git worktree` lock scripts.
+- Context compaction summarizes long tool histories automatically so multi-hour refactors survive without manual `.task/` handoff files.
+- Sandboxed terminal and browser checks run builds, test suites, and live UI inspections directly inside the loop with explicit permission boundaries.
+
+This shift also clarified where custom orchestration still belongs in my stack. For interactive coding inside a repository, modern harnesses own the execution loop. Outside interactive development, my personal OpenClaw setup handles scheduled operational workflows and publishing checks where I want source-controlled profiles and cron-driven visibility. Separating interactive coding from scheduled background automation keeps both layers much simpler.
+
+## The thin 20% every repo still owns
+
+Once the harness owns planning, isolation, and sandboxes, the repository needs to supply only the facts and checks unique to that codebase. Every repo I actively maintain now keeps that surface to three explicit pieces.
+
+### 1. A concise `AGENTS.md` contract
+
+Antigravity, Claude Code, and Codex all read `AGENTS.md` directly from the repository root without translation layers. Keeping it short and concrete makes it portable across tools and cheap to load on every turn.
+
+Here is the shape I use on `joearmani.com`, trimmed to commands, design invariants, and hard factual boundaries:
+
+```markdown
+# AGENTS.md - joearmani.com
+
+## Commands
+- Site & link tests: `npm test` (`tests/site.test.js` + `tests/links.test.js`)
+- Content linter (strict): `npm run lint:content`
+- Astro type & content checks: `ASTRO_TELEMETRY_DISABLED=1 npm run check`
+- Static build: `ASTRO_TELEMETRY_DISABLED=1 npm run build`
+
+## Stack & Design System
+- Astro 6 static output (`output: "static"`) with vanilla CSS in `src/styles/global.css`. No Tailwind.
+- Self-hosted fonts in `public/fonts/`. Never add external font CDNs.
+
+## Editorial & Privacy Boundaries
+- Keep unpublished posts at `draft: true`.
+- Em-dash limit: `0` in frontmatter descriptions and UI copy.
+- Never link staging URLs until launched on `main`.
+```
+
+Notice what's missing from `AGENTS.md`. There are no instructions explaining how to write a git commit, when to spawn a subagent, or how to manage context limits. The harness already knows how to run git and manage its own context window, while it has zero way to guess that `public/_headers` blocks external font CDNs or that unpublished posts must keep `draft: true`.
+
+### 2. On-demand `SKILL.md` playbooks
+
+Putting every specialized workflow inside `AGENTS.md` bloats every routine coding session. If I'm fixing a CSS spacing bug or updating a test assertion, the model has no reason to carry 200 lines of SVG diagram rules or LinkedIn formatting guidelines in its base context.
+
+Instead, specialized procedures live in `SKILL.md` files with narrow triggers in their YAML frontmatter. The harness keeps only the short description in view and reads the full file when a task actually matches:
+
+```markdown
+---
+name: joearmani-diagram
+description: Author or export inline-SVG diagram components for joearmani.com blog posts using the 1320px viewBox palette, accessibility tags, and 2x PNG export.
+---
+
+# joearmani-diagram
+
+1. Use `viewBox="0 0 1320 H"` with `--dg-*` CSS custom properties so light and dark themes stay consistent.
+2. Include `<title>`, `<desc>`, and `"How to read this diagram."` prose referencing numbered pins.
+3. Export 2x PNGs with `node scripts/export-diagrams.mjs --post <slug>` and inspect the rendered image before finishing.
+```
+
+Keeping domain playbooks in `SKILL.md` works well across both site publishing and application work. A diagram export rule, a prose polish pass, or a batch enrichment audit loads on demand and disappears during normal feature work.
+
+### 3. Fast deterministic repo checks
+
+Prompts and contracts guide an agent at the start of a task, yet deterministic code has to verify the output at the end. As I wrote in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), plain scripts catch drift faster and more reliably than asking a second prompt to double-check formatting by eye.
+
+In this repository, three fast checks form the verification gate before any change lands:
+
+```bash
+npm run lint:content
+npm test
+ASTRO_TELEMETRY_DISABLED=1 npm run check && ASTRO_TELEMETRY_DISABLED=1 npm run build
+```
+
+Each layer catches a distinct failure mode in seconds:
+
+- `scripts/lint-content.mjs` parses Markdown and MDX files locally, rejecting staging URL leaks, em dashes in frontmatter descriptions, missing metadata, and stale numbers before any build runs.
+- `tests/site.test.js` and `tests/links.test.js` check layout contracts, theme tokens, CSP headers, and internal route resolution across the source tree.
+- `astro check` and `astro build` catch TypeScript errors, broken diagram imports, and invalid frontmatter schemas across all collections.
+
+Across the client JavaScript apps and Cloud Functions backend, the same pattern relies on fast unit tests and Firebase emulator specs written before implementation edits. When a harness runs inside a sandboxed shell, a test suite that finishes in two seconds gives the agent tight feedback on every edit without burning review tokens.
+
+## How to prune your own repo setup
+
+If you built custom agent plumbing over the last year or two, most of it is probably ready for retirement. You can clean up a repository in one afternoon by walking through four concrete edits:
+
+1. **Archive duplicate task-state folders.** Remove `.task/` directories and prompt-per-task generators once your primary harness tracks multi-step plans and isolated subagent workspaces natively.
+2. **Delete manual model-routing configs.** Drop static token-threshold files and let the harness handle Plan/Execute splitting and context compaction.
+3. **Shrink `AGENTS.md` to invariants.** Keep build/test commands, architecture constraints, and privacy or domain rules in one short root file, then move specialized workflows into `SKILL.md` playbooks.
+4. **Move quality rules into scripts and tests.** Every rule you find yourself repeating in prompts, such as forbidden strings, schema keys, or route checks, belongs in a deterministic linter or fast unit test that fails exit code `1`.
+
+Harnesses will keep absorbing generic orchestration mechanics as client tooling matures. Keeping your repository footprint focused on clear invariants, lazy skills, and fast deterministic checks makes every harness upgrade an immediate win instead of another wrapper to rewrite.

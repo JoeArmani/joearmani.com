@@ -1,0 +1,390 @@
+---
+/**
+ * Marathon Agent Session vs. Stateless Stage Handoffs (v3 Machined Blueprint Editorial Plate).
+ *
+ * Contrasts long-running single-thread agent sessions that degrade past 100k+ tokens
+ * against bounded stateless stage groups connected by pre-flight checks, exit gates,
+ * and schema-validated JSON/Markdown handoff receipts on disk.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ *
+ * Used in: content/blog/stateless-stage-handoffs-in-long-agent-pipelines.mdx
+ */
+---
+
+<figure class="diagram diagram--pipeline">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="statelessStageTitle statelessStageDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="statelessStageTitle">Marathon Agent Sessions vs. Stateless Stage Handoffs</title>
+    <desc id="statelessStageDesc">Three architectural zones rendered as a blueprint plate comparing marathon single-thread agent sessions against stateless bounded stages connected by disk receipts. Zone 01 on top shows how 100k+ token marathon threads accumulate noisy tool transcripts, superseded hypotheses, and dropped constraints. Pin 01 marks the chamfered terracotta stage-reset boundary where work splits into bounded cold stage sessions in Zone 02 covering intake normalization, scoped execution, and cold audit verification. Below, Pin 03 marks stages exiting through a chamfered deterministic exit gate that writes schema-validated JSON and Markdown receipts on disk before Pin 02 feeds verified pre-flight inputs into the next fresh stage.</desc>
+    <defs>
+      <pattern id="dgDotGridSS" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arSSInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arSSOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arSSBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arSSRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardDrift{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1.25;stroke-dasharray:5 3.5}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.65;fill:none;stroke-dasharray:5 3}
+        .stageDivider{stroke:var(--dg-conn-faint, #A3A19B);stroke-width:1.35;stroke-dasharray:4 4}
+        .noteTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .noteTagOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // STATELESS STAGE HANDOFFS</text>
+    <text x="32" y="68" class="dTitle">Marathon Sessions vs. Stateless Stage Handoffs</text>
+    <text x="32" y="91" class="dSubtitle">Clean fresh stage sessions bounded by pre-flight checks, exit gates, and schema-validated disk receipts.</text>
+
+    <!-- Top-right restrained 4-role key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Cold stage session</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Schema receipt &amp; check</text>
+    <rect x="904" y="63" width="12" height="12" rx="2" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="924" y="73" class="keyLabel">Marathon drift</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Reset &amp; exit gate</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: MARATHON SESSION DRIFT (100k+ Token Degradation)        -->
+    <!-- ================================================================ -->
+    <rect x="206" y="118" width="3" height="178" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <text x="32" y="138" class="railCode" fill="var(--dg-red-ink, #84291D)">ZONE 01</text>
+    <text x="32" y="164" class="railTitle">Marathon</text>
+    <text x="32" y="187" class="railTitle">Thread</text>
+    <text x="32" y="212" class="railDesc">One continuous session</text>
+    <text x="32" y="229" class="railDesc">piles tool logs, retries,</text>
+    <text x="32" y="246" class="railDesc">and superseded guesses.</text>
+    <polygon points="32,262 146,262 156,272 156,286 32,286" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="91" y="278" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">100K+ TOKENS</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="118" width="1064" height="178" rx="3"/>
+    <rect x="225" y="119" width="1062" height="176" rx="2" fill="url(#dgDotGridSS)"/>
+
+    <!-- Card M1 -->
+    <rect class="cardShadow" x="249" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="246" y="130" width="322" height="150" rx="3"/>
+    <rect x="248" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph M1: stacked log bars -->
+    <path class="glyphRed" d="M 262 148 L 274 148 M 262 152 L 271 152 M 262 156 L 274 156"/>
+    <text x="284" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">M1</text>
+    <text x="552" y="157" text-anchor="end" class="roleMono">LOG BLOAT</text>
+    <text x="262" y="182" class="cardTitle">Noisy command transcripts</text>
+    <text x="262" y="203" class="cardSub">Multi-hour stdout, stack traces,</text>
+    <text x="262" y="220" class="cardSub">and failed retries crowd the window.</text>
+    <rect class="stripRed" x="260" y="234" width="294" height="35" rx="2"/>
+    <text x="272" y="256" class="codeRed">context: &gt;100k -&gt; noise &gt; signal</text>
+
+    <!-- Card M2 -->
+    <rect class="cardShadow" x="598" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="595" y="130" width="322" height="150" rx="3"/>
+    <rect x="597" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph M2: split/cross -->
+    <path class="glyphRed" d="M 611 148 L 621 158 M 621 148 L 611 158"/>
+    <text x="633" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">M2</text>
+    <text x="901" y="157" text-anchor="end" class="roleMono">STALE STATE</text>
+    <text x="611" y="182" class="cardTitle">Superseded hypotheses</text>
+    <text x="611" y="203" class="cardSub">Rolled-back edits and dead plans</text>
+    <text x="611" y="220" class="cardSub">compete with current files on disk.</text>
+    <rect class="stripRed" x="609" y="234" width="294" height="35" rx="2"/>
+    <text x="621" y="256" class="codeRed">thread_plan != current_disk</text>
+
+    <!-- Card M3 -->
+    <rect class="cardShadow" x="947" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="944" y="130" width="322" height="150" rx="3"/>
+    <rect x="946" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph M3: warning triangle -->
+    <polygon class="glyphRed" points="966,147 972,158 960,158"/>
+    <text x="982" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">M3</text>
+    <text x="1250" y="157" text-anchor="end" class="roleMono">RULE FADE</text>
+    <text x="960" y="182" class="cardTitle">Constraint adherence drops</text>
+    <text x="960" y="203" class="cardSub">Late turns forget turn-one rules</text>
+    <text x="960" y="220" class="cardSub">or skip required verification steps.</text>
+    <rect class="stripRed" x="958" y="234" width="294" height="35" rx="2"/>
+    <text x="970" y="256" class="codeRed">missed: schema &amp; check rules</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: STATELESS RESET BOUNDARY (Pin 01)               -->
+    <!-- ================================================================ -->
+    <text x="32" y="335" class="railCode" fill="var(--dg-orange-ink, #863510)">STAGE RESET</text>
+    <line class="boundaryLine" x1="224" y1="331" x2="1288" y2="331"/>
+    <polygon class="boundaryChamfer" points="438,315 954,315 966,327 966,347 438,347"/>
+    <text x="702" y="335" text-anchor="middle" class="boundaryText">STATELESS STAGE SPLIT · DROP CHAT HISTORY · KEEP RECEIPT ONLY</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: BOUNDED STATELESS STAGE SESSIONS (Neutral Stone Paper)  -->
+    <!-- ================================================================ -->
+    <rect x="206" y="364" width="3" height="178" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="384" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 02</text>
+    <text x="32" y="410" class="railTitle">Bounded</text>
+    <text x="32" y="433" class="railTitle">Stage Groups</text>
+    <text x="32" y="458" class="railDesc">Each worker starts cold,</text>
+    <text x="32" y="475" class="railDesc">owns one scoped step,</text>
+    <text x="32" y="492" class="railDesc">and exits on artifact write.</text>
+    <rect x="32" y="508" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="524" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">COLD RESTART</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="364" width="1064" height="178" rx="3"/>
+    <rect x="225" y="365" width="1062" height="176" rx="2" fill="url(#dgDotGridSS)"/>
+
+    <!-- Card S1 -->
+    <rect class="cardShadow" x="249" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="246" y="376" width="322" height="150" rx="3"/>
+    <rect x="248" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S1: funnel/intake -->
+    <path class="glyph" d="M 262 393 L 274 393 L 270 399 L 270 404 L 266 404 L 266 399 Z"/>
+    <text x="284" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S1</text>
+    <text x="552" y="403" text-anchor="end" class="roleMono">STAGE 01 · INTAKE</text>
+    <text x="262" y="428" class="cardTitle">Normalize &amp; scope inputs</text>
+    <text x="262" y="449" class="cardSub">Parse raw sources or target files</text>
+    <text x="262" y="466" class="cardSub">into clean candidate records.</text>
+    <rect class="stripNeutral" x="260" y="480" width="294" height="35" rx="2"/>
+    <text x="272" y="502" class="codeMono">in: raw -&gt; out: candidates.json</text>
+
+    <!-- Card S2 -->
+    <rect class="cardShadow" x="598" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="595" y="376" width="322" height="150" rx="3"/>
+    <rect x="597" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S2: transform block -->
+    <rect class="glyph" x="611" y="393" width="11" height="11" rx="1"/>
+    <path class="glyph" d="M 614 398 L 619 398"/>
+    <text x="633" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S2</text>
+    <text x="901" y="403" text-anchor="end" class="roleMono">STAGE 02 · EXECUTE</text>
+    <text x="611" y="428" class="cardTitle">Scoped edit or enrichment</text>
+    <text x="611" y="449" class="cardSub">Fresh session loads S1 receipt</text>
+    <text x="611" y="466" class="cardSub">only; writes within owned paths.</text>
+    <rect class="stripNeutral" x="609" y="480" width="294" height="35" rx="2"/>
+    <text x="621" y="502" class="codeMono">in: receipt_01 -&gt; out: draft_set</text>
+
+    <!-- Card S3 -->
+    <rect class="cardShadow" x="947" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="944" y="376" width="322" height="150" rx="3"/>
+    <rect x="946" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S3: check lens -->
+    <circle class="glyph" cx="965" cy="398" r="5"/>
+    <path class="glyph" d="M 969 402 L 973 406"/>
+    <text x="982" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S3</text>
+    <text x="1250" y="403" text-anchor="end" class="roleMono">STAGE 03 · VERIFY</text>
+    <text x="960" y="428" class="cardTitle">Cold verification pass</text>
+    <text x="960" y="449" class="cardSub">Reviews output against source</text>
+    <text x="960" y="466" class="cardSub">without S2 reasoning history.</text>
+    <rect class="stripNeutral" x="958" y="480" width="294" height="35" rx="2"/>
+    <text x="970" y="502" class="codeMono">in: receipt_02 -&gt; out: verdict</text>
+
+    <!-- Dashed stage separators inside Zone 02 (no sideways chat carryover) -->
+    <line class="stageDivider" x1="581.5" y1="386" x2="581.5" y2="516"/>
+    <line class="stageDivider" x1="930.5" y1="386" x2="930.5" y2="516"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: SCHEMA RECEIPTS & GATES (15% Slate + 5% Terracotta)     -->
+    <!-- ================================================================ -->
+    <rect x="206" y="596" width="3" height="180" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="616" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 03</text>
+    <text x="32" y="642" class="railTitle">Receipts &amp;</text>
+    <text x="32" y="665" class="railTitle">Stage Gates</text>
+    <text x="32" y="690" class="railDesc">Deterministic code owns</text>
+    <text x="32" y="707" class="railDesc">pre-flight locks, exit</text>
+    <text x="32" y="724" class="railDesc">checks, and disk hashes.</text>
+    <rect x="32" y="740" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="756" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">FAIL-CLOSED</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="596" width="1064" height="180" rx="3"/>
+    <rect x="225" y="597" width="1062" height="178" rx="2" fill="url(#dgDotGridSS)"/>
+
+    <!-- Card G1 (Slate: Pre-flight input gate) -->
+    <rect class="cardShadow" x="249" y="612" width="322" height="150" rx="3"/>
+    <rect class="card" x="246" y="609" width="322" height="150" rx="3"/>
+    <rect x="248" y="611" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G1: shield check -->
+    <path class="glyphBlue" d="M 262 625 L 273 625 L 273 632 Q 267.5 638 262 632 Z"/>
+    <text x="282" y="636" class="stepMono" fill="var(--dg-blue-ink, #264163)">G1</text>
+    <text x="552" y="636" text-anchor="end" class="roleMono">PRE-FLIGHT GATE</text>
+    <text x="262" y="661" class="cardTitle">Verify prior receipt &amp; lock</text>
+    <text x="262" y="682" class="cardSub">Confirms schema, clean branch,</text>
+    <text x="262" y="699" class="cardSub">and SHA-256 match before start.</text>
+    <rect class="stripBlue" x="260" y="713" width="294" height="35" rx="2"/>
+    <text x="272" y="735" class="codeBlue">verifyPreFlight(receipt) -&gt; OK</text>
+
+    <!-- Card G2 (Slate: JSON + Markdown handoff receipt) -->
+    <rect class="cardShadow" x="598" y="612" width="322" height="150" rx="3"/>
+    <rect class="card" x="595" y="609" width="322" height="150" rx="3"/>
+    <rect x="597" y="611" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G2: braces -->
+    <path class="glyphBlue" d="M 614 624 Q 611 624 611 627 L 611 629 L 609 631 L 611 633 L 611 635 Q 611 638 614 638 M 620 624 Q 623 624 623 627 L 623 629 L 625 631 L 623 633 L 623 635 Q 623 638 620 638"/>
+    <text x="633" y="636" class="stepMono" fill="var(--dg-blue-ink, #264163)">G2</text>
+    <text x="901" y="636" text-anchor="end" class="roleMono">DISK RECEIPT</text>
+    <text x="611" y="661" class="cardTitle">JSON + Markdown manifest</text>
+    <text x="611" y="682" class="cardSub">Persists artifact paths, sha256,</text>
+    <text x="611" y="699" class="cardSub">check verdicts, and open holds.</text>
+    <rect class="stripBlue" x="609" y="713" width="294" height="35" rx="2"/>
+    <text x="621" y="735" class="codeBlue">&#123; stage, sha256, status &#125;</text>
+
+    <!-- Card G3 (45-deg Chamfered Terracotta Exit Gate) -->
+    <polygon class="cardShadow" points="947,612 1255,612 1269,626 1269,762 947,762"/>
+    <polygon class="cardChamferGate" points="944,609 1252,609 1266,623 1266,759 944,759"/>
+    <rect x="946" y="611" width="305" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G3: gate interlock -->
+    <path class="glyphOrange" d="M 960 626 L 960 638 M 965 632 L 972 632 M 969 629 L 972 632 L 969 635"/>
+    <text x="980" y="636" class="stepMono" fill="var(--dg-orange-ink, #863510)">G3</text>
+    <text x="1244" y="636" text-anchor="end" class="roleMono">EXIT GATE</text>
+    <text x="960" y="661" class="cardTitle">Deterministic exit &amp; hold</text>
+    <text x="960" y="682" class="cardSub">Runs lint, tests, and schema</text>
+    <text x="960" y="699" class="cardSub">checks before advancing stage.</text>
+    <rect class="stripOrange" x="958" y="713" width="294" height="35" rx="2"/>
+    <text x="970" y="735" class="codeOrange">exit: PASS | halt: blocked</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsStage">
+      <!-- Zone 01 horizontal marathon drift wires -->
+      <circle cx="568" cy="205" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="571" y1="205" x2="589" y2="205" marker-end="url(#arSSRed)"/>
+      <circle cx="917" cy="205" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="920" y1="205" x2="938" y2="205" marker-end="url(#arSSRed)"/>
+
+      <!-- Marathon Zone 01 split across reset boundary into Zone 02 stages -->
+      <circle cx="407" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="756" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="1105" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+
+      <path class="wireRed" d="M 1105 284 L 1105 296 Q 1105 302 1099 302 L 413 302 Q 407 302 407 308 L 407 356"/>
+      <path class="wireRed" d="M 756 284 L 756 302"/>
+      <path class="wireRed" d="M 407 284 L 407 308"/>
+
+      <path class="wireOrange" d="M 407 356 L 1099 356 Q 1105 356 1105 362 L 1105 370" marker-end="url(#arSSOrange)"/>
+      <path class="wireOrange" d="M 407 356 L 407 370" marker-end="url(#arSSOrange)"/>
+      <path class="wireOrange" d="M 756 356 L 756 370" marker-end="url(#arSSOrange)"/>
+
+      <circle cx="407" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="756" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="1105" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at reset boundary crossing -->
+      <circle class="pinCircle" cx="407" cy="331" r="10"/>
+      <text class="pinNum" x="407" y="335" text-anchor="middle">01</text>
+
+      <!-- Zone 02 -> Zone 03 Exit Gate bus (bottom orange bus at y=576) -->
+      <circle cx="445" cy="526" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="790" cy="526" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="1105" cy="526" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <path class="wireOrange" d="M 445 530 L 445 570 Q 445 576 451 576 L 1105 576"/>
+      <path class="wireOrange" d="M 790 530 L 790 576"/>
+      <path class="wireOrange" d="M 1105 530 L 1105 603" marker-end="url(#arSSOrange)"/>
+      <circle cx="1105" cy="609" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <rect x="850" y="566" width="144" height="20" rx="2" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1"/>
+      <text x="922" y="580" text-anchor="middle" class="noteTagOrange">runs exit gate</text>
+
+      <!-- Datum Pin 03 on orange exit gate descent -->
+      <circle class="pinCircle" cx="1105" cy="576" r="10"/>
+      <text class="pinNum" x="1105" y="580" text-anchor="middle">03</text>
+
+      <!-- Zone 03 horizontal receipt flow (G3 -> G2 -> G1) -->
+      <circle cx="944" cy="684" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="941" y1="684" x2="923" y2="684" marker-end="url(#arSSBlue)"/>
+      <circle cx="595" cy="684" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="592" y1="684" x2="574" y2="684" marker-end="url(#arSSBlue)"/>
+
+      <!-- Zone 03 G1 -> Zone 02 Pre-flight bus (top blue bus at y=552) -->
+      <circle cx="340" cy="609" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <path class="wireBlue" d="M 340 605 L 340 532" marker-end="url(#arSSBlue)"/>
+      <path class="wireBlue" d="M 340 552 L 1024 552 Q 1030 552 1030 546 L 1030 532" marker-end="url(#arSSBlue)"/>
+      <path class="wireBlue" d="M 720 552 L 720 532" marker-end="url(#arSSBlue)"/>
+
+      <circle cx="340" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="720" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="1030" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <rect x="505" y="542" width="164" height="20" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+      <text x="587" y="556" text-anchor="middle" class="noteTag">pre-flight verified</text>
+
+      <!-- Datum Pin 02 on pre-flight return bus -->
+      <circle class="pinCircle" cx="340" cy="576" r="10"/>
+      <text class="pinNum" x="340" y="580" text-anchor="middle">02</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: drop the chat transcript between stages; carry state forward only through verified disk receipts.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Marathon agent sessions vs. stateless stage handoffs. Pin 01 marks the reset boundary replacing 100k+ token threads with cold stage workers (Zone 02). Pin 03 marks each stage passing through a deterministic exit gate before writing a schema-validated JSON and Markdown receipt on disk (Zone 03), and Pin 02 marks pre-flight verification loading that receipt into the next fresh session.
+  </figcaption>
+</figure>

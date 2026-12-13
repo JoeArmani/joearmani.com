@@ -1,0 +1,123 @@
+---
+title: "Data Integrity Lessons From Supporting a 200,000-Participant Study"
+description: "Three data-engineering principles from supporting a multi-decade 200,000-participant study that directly shaped how I build AI extraction pipelines."
+date: "2027-02-18"
+tags:
+  - Data Engineering
+  - AI/ML
+  - Systems
+  - Reliability
+draft: true
+featured: false
+readingTime: 8
+---
+
+import LongHorizonDataIntegrityDiagram from '../../src/components/diagrams/LongHorizonDataIntegrityDiagram.astro';
+
+Most application databases are built with a short memory. If a nightly script formats a column slightly differently or overwrites a stale value in place, nobody notices as long as the UI loads cleanly tomorrow morning.
+
+Supporting a multi-decade research dataset changes your sense of time. After moving into software engineering, as I wrote about in [my post on transitioning from woodworking to code](/blog/from-woodshop-to-code/), I joined the engineering work supporting the National Cancer Institute's Connect for Cancer Prevention Study via Cirrus Lake Solutions. The study is a multi-decade cohort recruiting up to 200,000 participants, where records collected today still need to be unambiguous to researchers querying them ten or twenty years from now.
+
+One scope note upfront: this post shares general data-engineering principles rather than internal study architecture, schemas, cloud infrastructure, or participant information. Those details stay private. What travels cleanly into public engineering work is the habit of designing records for someone who wasn't in the room when the pipeline ran.
+
+That habit directly shaped how I build everyday AI extraction pipelines now, including the verified racquet-sports directory at [CourtMix](https://courtmix.net) and the typed candidate contracts I covered in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/). Three rules keep showing up regardless of whether the input is a structured form or a messy municipal PDF: preserve source provenance, separate `null` from `false` and `0`, and keep an append-only audit trail.
+
+<LongHorizonDataIntegrityDiagram />
+
+**How to read this diagram.** Three horizontal bands trace how raw records move into a queryable 20-year state. In Zone 01, source snapshots, separated `null`/`false`/`0` values, and typed candidate JSON collect before hitting Pin `01`, where a chamfered provenance and type gate hands inputs into deterministic slate validation in Zone 02. Plain code verifies source digests, stores explicit missingness reason codes, and appends immutable events instead of overwriting rows. Across Zone 03, bad casts or missing provenance fail closed into quarantine on the left, Pin `02` routes merges and hard-to-undo writes through a chamfered human approval gate in the center, and Pin `03` carries verified event history into a 20-year traceable analyst read view on the right.
+
+## Why short-lived apps tolerate silent overwrites
+
+In a typical product backend, `UPDATE places SET courts = 6` feels normal. If a background job runs on Tuesday and finds a different number on Wednesday, the database reflects the latest write and moves on. When something looks off three months later, an engineer opens the table, sees `6`, and has no straightforward way to tell whether `6` came from an original source, a migration script, or a manual fix.
+
+LLM extraction workflows make silent overwrites much worse because models re-interpret messy text every time they run. Suppose a scraper fetches a city parks page in January, extracts `lights: true`, and then re-runs in March after the city redesigns its website and puts lighting hours inside a separate PDF. If the March run overwrites the column with `false` or leaves no trace of which document it read, two downstream problems happen at once: you lose the original evidence, and you quietly turn an unanswered question into a negative fact.
+
+When you expect analysts or engineers to trust a dataset years later, silent in-place mutation stops being a harmless shortcut. Every downstream query depends on knowing where a value came from, what absence actually means, and how the current state was reached.
+
+## Principle 1: Preserve source provenance before touching a field
+
+The first rule is keeping raw source evidence tied to every extracted value rather than letting cleanup scripts overwrite fields in place. If you discard the source URL, timestamp, and exact snippet that justified a number, the extracted column becomes an ungrounded assertion the moment the upstream page changes.
+
+On CourtMix (`courtmix.net`), which tracks 5,000+ tennis and pickleball places across Colorado, Kansas, Michigan, and Arizona, the core verification loop is AI extraction + independent verification, with human approval on merges and hard-to-undo changes. Routine parsing extracts candidate attributes from messy public pages and PDFs, and a second verification pass checks those candidate fields against the source text before anything settles into the live directory.
+
+That second pass only works if the pipeline keeps provenance intact before normalization begins:
+
+- Store the source identifier or URL alongside the fetch timestamp and a SHA-256 digest of the raw bytes or normalized text snapshot.
+- Keep the exact short text excerpt or field reference that produced a candidate claim instead of discarding it after JSON parsing.
+- Quarantine any candidate record that arrives without a valid source reference or digest rather than letting an ungrounded edit land in the canonical table.
+
+Six months later, when a municipal site reorganizes its recreation pages or a park renovates two courts, having the prior source snapshot and digest lets you tell the difference between a real facility change and a parser regression on the same underlying text.
+
+## Principle 2: Separate null, false, and zero
+
+The second rule is keeping unasked or missing unknowns strictly separate from measured zero or negative values. Collapsing `null`, `false`, and `0` into one default value is one of the quietest ways to poison long-term analytics.
+
+Consider a simple facility attribute like court lighting or entry fees. If a city website explicitly states "no lighting available," then `lights` is `false`. If the same city website never mentions lighting at all, `lights` is `null`. Turn both cases into `false` during cleanup, and any future query counting unlit parks mixes confirmed unlit facilities together with parks nobody ever documented. The same distortion happens when a missing fee becomes `0` and gets lumped in with confirmed free public courts.
+
+In [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), I wrote about forcing extraction prompts to emit `null` whenever a spec is unstated so deterministic TypeScript functions hold incomplete quotes instead of inventing defaults. For datasets meant to survive years of reuse, `null` by itself still isn't quite enough. An analyst looking at a blank cell years later needs to know *why* it's `null`: was the question never asked in that source format, was the source ambiguous, or is the field simply not applicable to that record type?
+
+Here is a principles-level TypeScript and JSON structure showing how typed candidate fields, explicit missingness reason codes, source provenance, and an append-only audit event fit together in a generic directory extraction pipeline:
+
+```ts
+type MissingReason =
+  | "unstated_in_source"
+  | "not_applicable"
+  | "ambiguous_source"
+  | "pending_verification";
+
+type FieldValue<T> = {
+  value: T | null;
+  missingReason: MissingReason | null;
+};
+
+type SourceProvenance = {
+  sourceId: string;
+  sourceUrl: string;
+  fetchedAt: string;
+  contentSha256: string;
+  excerpt: string;
+};
+
+type PlaceCandidate = {
+  placeId: string;
+  courtCount: FieldValue<number>;
+  hasLights: FieldValue<boolean>;
+  feeUsd: FieldValue<number>;
+  provenance: SourceProvenance;
+};
+
+type AuditEvent = {
+  eventId: string;
+  placeId: string;
+  schemaVersion: string;
+  actor: "extractor" | "verifier" | "human_operator";
+  action: "proposed" | "verified" | "quarantined" | "approved_merge";
+  recordedAt: string;
+  sourceSha256: string;
+  payload: PlaceCandidate;
+};
+```
+
+Deterministic validation code checks one strict invariant before any `PlaceCandidate` moves past the gate: if `value === null`, `missingReason` must be a valid non-null enum, and if `value !== null`, `missingReason` must be `null`. A parser that silently turns a missing `feeUsd` into `0` or leaves a bare `null` without a reason code fails validation immediately and lands in quarantine with `null_coerced_to_zero` or `missing_reason_code`.
+
+Five years from now, someone writing a SQL or aggregation query against that schema doesn't have to guess what a blank column meant in 2027. They can filter `WHERE has_lights.value IS FALSE` for confirmed unlit courts and inspect `has_lights.missing_reason = 'unstated_in_source'` separately.
+
+## Principle 3: Keep append-only audit trails for future verification
+
+The third rule is appending immutable state events instead of overwriting history in place. Once provenance and missingness are typed, the remaining question is how records change over time without erasing the path that produced them.
+
+If an extractor proposes `courtCount: 4` in February, a verification run flags a discrepancy in April, and a human operator approves a merge or correction in May, storing only the final row throws away the audit context. When you keep an append-only event stream (`AuditEvent`) and treat the current canonical table as a projection of verified events, future engineers can trace every state transition back to a timestamp, actor, schema version, and source digest.
+
+Append-only logs also make human review practical without slowing down routine ingestion. Automated extractors and second-pass verifiers can append `proposed` and `verified` events continuously on high-volume reads, while merges, identity changes, and hard-to-undo mutations stay behind an explicit human approval gate (`approved_merge`). If a buggy extractor rule ships on Friday afternoon, you don't restore an entire database backup and lose unrelated updates; you query the events tagged with that `schemaVersion` or actor, quarantine the bad batch, and recompute the projection from verified predecessors.
+
+## Designing today's pipelines for someone who isn't in the room
+
+Building software for a multi-decade dataset teaches a straightforward lesson: every shortcut you take during ingestion turns into detective work for an analyst years later. When nobody who wrote the script is around to explain a weird column, the data itself has to carry the proof.
+
+Even if your current AI workflow only summarizes documents, extracts directory listings, or parses customer requests, applying those three habits early pays off quickly:
+
+1. Attach a source identifier, timestamp, SHA-256 digest, and short excerpt to extracted claims before running normalization.
+2. Enforce explicit `null` values paired with typed missingness reason codes so unstated facts never collapse into `false` or `0`.
+3. Write state changes to an append-only log with actor and rule-version metadata, and gate merges or destructive writes behind human approval.
+
+None of those steps require heavy infrastructure. They turn fragile one-off scripts into records that hold up when an independent verifier checks them tonight or when another engineer queries them years down the line.

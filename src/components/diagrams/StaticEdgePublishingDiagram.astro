@@ -1,0 +1,365 @@
+---
+/**
+ * Static edge publishing architecture (v3 Machined Blueprint Editorial Plate).
+ *
+ * Applies joearmani.com's 5 signature diagram moves:
+ *   1. Terracotta L-shaped corner datum ticks + bottom-right colophon stamp
+ *   2. 80 / 15 / 5 color restraint (stone/ink build, slate edge, terracotta/crimson CSP gates)
+ *   3. Crisp rx="3" cards + 45-degree chamfered <polygon> silhouettes on gates & CSP block
+ *   4. Bespoke 16x16 geometric stroke glyphs in card headers
+ *   5. Inline wire-tape state transitions + numbered terracotta datum pins (01, 02, 03)
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ * Used in: content/blog/fast-static-publishing-with-astro-and-strict-csp.mdx
+ */
+---
+
+<figure class="diagram diagram--boundary">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="sepPlateTitle sepPlateDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="sepPlateTitle">Static Build, Worker Routing, and Strict CSP</title>
+    <desc id="sepPlateDesc">Three architectural zones rendered as a technical blueprint plate for static web publishing on Astro 6 and Cloudflare Workers. Zone 01 at build time compiles MDX posts, vanilla CSS, and self-hosted WOFF2 fonts into zero-framework static HTML, RSS, sitemap, llms.txt, and build-time Satori plus Resvg Open Graph PNGs. Pin 01 marks build artifacts crossing the chamfered Wrangler run_worker_first edge boundary into Zone 02 slate edge infrastructure: worker/index.js issues permanent 308 redirects from www to the apex domain, env.ASSETS.fetch serves cached files, and public/_headers attaches strict security policies. In Zone 03 at browser runtime, public/_headers enforces a chamfered crimson CSP block against unapproved font or script CDNs, Pin 02 marks the chamfered terracotta allowlist for Buttondown, Giscus, and Cloudflare Web Analytics, and Pin 03 marks native browser scripts running without client framework hydration.</desc>
+    <defs>
+      <pattern id="dgDotGridSep" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arSepInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arSepOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arSepBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arSepRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardSlate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.35}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // STATIC EDGE PUBLISHING</text>
+    <text x="32" y="68" class="dTitle">Static Build, Worker Routing, and Strict CSP</text>
+    <text x="32" y="91" class="dSubtitle">Zero client hydration frameworks, pre-rendered OG cards, Worker apex canonicalization, and response header policies.</text>
+
+    <!-- Top-right restrained key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Static build output</text>
+    <rect x="1088" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1108" y="49" class="keyLabel">Cloudflare edge &amp; JS</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Policy boundary</text>
+    <polygon points="1088,63 1096,63 1100,67 1100,75 1088,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1108" y="73" class="keyLabel">CSP refusal</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: BUILD TIME // ASTRO 6 STATIC (Neutral Stone Paper)      -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="180" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="165" class="railTitle">Build Time</text>
+    <text x="32" y="188" class="railTitle">Astro 6 Static</text>
+    <text x="32" y="214" class="railDesc">Compiles content, CSS,</text>
+    <text x="32" y="232" class="railDesc">fonts, and OG PNGs</text>
+    <text x="32" y="250" class="railDesc">into dist/ before deploy.</text>
+    <rect x="32" y="268" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="284" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">NO SSR SERVER</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="120" width="1064" height="180" rx="3"/>
+    <rect x="225" y="121" width="1062" height="178" rx="2" fill="url(#dgDotGridSep)"/>
+
+    <!-- Card B1 -->
+    <rect class="cardShadow" x="249" y="137" width="322" height="148" rx="3"/>
+    <rect class="card" x="246" y="134" width="322" height="148" rx="3"/>
+    <rect x="248" y="136" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B1: layered sheets -->
+    <path class="glyph" d="M 262 152 L 270 152 L 274 156 L 274 164 L 262 164 Z M 270 152 L 270 156 L 274 156"/>
+    <text x="284" y="162" class="stepMono" fill="var(--dg-ink, #181816)">B1</text>
+    <text x="552" y="162" text-anchor="end" class="roleMono">SOURCES</text>
+    <text x="262" y="189" class="cardTitle">Content, CSS, &amp; fonts</text>
+    <text x="262" y="210" class="cardSub">MDX schemas, vanilla global.css,</text>
+    <text x="262" y="227" class="cardSub">and 8 self-hosted WOFF2 files.</text>
+    <rect class="stripNeutral" x="260" y="238" width="294" height="34" rx="2"/>
+    <text x="272" y="259" class="codeMono">lint-content &amp;&amp; check &amp;&amp; test</text>
+
+    <!-- Card B2 -->
+    <rect class="cardShadow" x="598" y="137" width="322" height="148" rx="3"/>
+    <rect class="card" x="595" y="134" width="322" height="148" rx="3"/>
+    <rect x="597" y="136" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B2: static output tags -->
+    <path class="glyph" d="M 615 153 L 610 158 L 615 163 M 620 153 L 625 158 L 620 163"/>
+    <text x="633" y="162" class="stepMono" fill="var(--dg-ink, #181816)">B2</text>
+    <text x="901" y="162" text-anchor="end" class="roleMono">STATIC HTML</text>
+    <text x="611" y="189" class="cardTitle">HTML, RSS, &amp; discovery</text>
+    <text x="611" y="210" class="cardSub">Emits static HTML, /rss.xml,</text>
+    <text x="611" y="227" class="cardSub">/sitemap-index.xml, and llms.txt.</text>
+    <rect class="stripNeutral" x="609" y="238" width="294" height="34" rx="2"/>
+    <text x="621" y="259" class="codeMono">astro build -&gt; dist/ (0 React)</text>
+
+    <!-- Card B3 -->
+    <rect class="cardShadow" x="947" y="137" width="322" height="148" rx="3"/>
+    <rect class="card" x="944" y="134" width="322" height="148" rx="3"/>
+    <rect x="946" y="136" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B3: image frame -->
+    <rect class="glyph" x="959" y="152" width="14" height="11" rx="1"/>
+    <path class="glyph" d="M 961 161 L 965 157 L 968 160 L 971 158 L 973 161"/>
+    <text x="982" y="162" class="stepMono" fill="var(--dg-ink, #181816)">B3</text>
+    <text x="1250" y="162" text-anchor="end" class="roleMono">OG CARDS</text>
+    <text x="960" y="189" class="cardTitle">Build-time Satori PNGs</text>
+    <text x="960" y="210" class="cardSub">Renders 1200x630 /og/[slug].png</text>
+    <text x="960" y="227" class="cardSub">via Satori + Resvg from local TTF.</text>
+    <rect class="stripNeutral" x="958" y="238" width="294" height="34" rx="2"/>
+    <text x="970" y="259" class="codeMono">Cache-Control: max-age=31536000</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: CHAMFERED TERRACOTTA EDGE GATE (Pin 01)          -->
+    <!-- ================================================================ -->
+    <text x="32" y="334" class="railCode" fill="var(--dg-orange-ink, #863510)">EDGE GATE</text>
+    <line class="boundaryLine" x1="224" y1="330" x2="1288" y2="330"/>
+    <polygon class="boundaryChamfer" points="486,313 1020,313 1032,325 1032,347 486,347"/>
+    <text x="759" y="334" text-anchor="middle" class="boundaryText">WRANGLER RUN_WORKER_FIRST · APEX &amp; HEADER BOUNDARY</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: CLOUDFLARE EDGE // WORKER & ASSETS (15% Slate)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="360" width="3" height="194" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="380" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="405" class="railTitle">Cloudflare</text>
+    <text x="32" y="428" class="railTitle">Edge Layer</text>
+    <text x="32" y="454" class="railDesc">Normalizes apex host,</text>
+    <text x="32" y="472" class="railDesc">serves static assets,</text>
+    <text x="32" y="490" class="railDesc">and attaches headers.</text>
+    <rect x="32" y="510" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="526" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">GLOBAL EDGE</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="360" width="1064" height="194" rx="3"/>
+    <rect x="225" y="361" width="1062" height="192" rx="2" fill="url(#dgDotGridSep)"/>
+
+    <!-- Card E1 -->
+    <rect class="cardShadow" x="249" y="379" width="322" height="162" rx="3"/>
+    <rect class="card" x="246" y="376" width="322" height="162" rx="3"/>
+    <rect x="248" y="378" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph E1: route arrow -->
+    <path class="glyphBlue" d="M 260 398 L 272 398 M 268 394 L 272 398 L 268 402"/>
+    <text x="282" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">E1</text>
+    <text x="552" y="403" text-anchor="end" class="roleMono">CANONICALIZE</text>
+    <text x="262" y="431" class="cardTitle">worker/index.js</text>
+    <text x="262" y="452" class="cardSub">Redirects www or plain HTTP to</text>
+    <text x="262" y="469" class="cardSub">https://joearmani.com permanently.</text>
+    <rect class="stripBlue" x="260" y="484" width="294" height="38" rx="2"/>
+    <text x="272" y="507" class="codeBlue">Response.redirect(apex, 308)</text>
+
+    <!-- Card E2 -->
+    <rect class="cardShadow" x="598" y="379" width="322" height="162" rx="3"/>
+    <rect class="card" x="595" y="376" width="322" height="162" rx="3"/>
+    <rect x="597" y="378" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph E2: storage cube -->
+    <path class="glyphBlue" d="M 610 394 L 622 394 L 622 403 L 610 403 Z M 610 398 L 622 398"/>
+    <text x="631" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">E2</text>
+    <text x="901" y="403" text-anchor="end" class="roleMono">ASSETS BINDING</text>
+    <text x="611" y="431" class="cardTitle">env.ASSETS.fetch(request)</text>
+    <text x="611" y="452" class="cardSub">Falls through to edge-cached</text>
+    <text x="611" y="469" class="cardSub">dist/ HTML, WOFF2, and PNG files.</text>
+    <rect class="stripBlue" x="609" y="484" width="294" height="38" rx="2"/>
+    <text x="621" y="507" class="codeBlue">assets.directory: "./dist"</text>
+
+    <!-- Card E3 -->
+    <rect class="cardShadow" x="947" y="379" width="322" height="162" rx="3"/>
+    <rect class="card" x="944" y="376" width="322" height="162" rx="3"/>
+    <rect x="946" y="378" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph E3: shield -->
+    <path class="glyphBlue" d="M 966 392 L 972 395 L 972 400 Q 972 404 966 406 Q 960 404 960 400 L 960 395 Z"/>
+    <text x="982" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">E3</text>
+    <text x="1250" y="403" text-anchor="end" class="roleMono">HEADERS</text>
+    <text x="960" y="431" class="cardTitle">public/_headers</text>
+    <text x="960" y="452" class="cardSub">Attaches CSP, Referrer-Policy,</text>
+    <text x="960" y="469" class="cardSub">Permissions-Policy, and nosniff.</text>
+    <rect class="stripBlue" x="958" y="484" width="294" height="38" rx="2"/>
+    <text x="970" y="507" class="codeBlue">font-src 'self'; object-src 'none'</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: BROWSER RUNTIME // STRICT BOUNDARY (5% Accent)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="590" width="3" height="184" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="610" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="635" class="railTitle">Browser</text>
+    <text x="32" y="658" class="railTitle">Runtime</text>
+    <text x="32" y="684" class="railDesc">Enforces CSP blocks,</text>
+    <text x="32" y="702" class="railDesc">explicit allowlist,</text>
+    <text x="32" y="720" class="railDesc">and vanilla JS only.</text>
+    <polygon points="32,738 136,738 146,748 146,762 32,762" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="754" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">STRICT CSP</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="590" width="1064" height="184" rx="3"/>
+    <rect x="225" y="591" width="1062" height="182" rx="2" fill="url(#dgDotGridSep)"/>
+
+    <!-- Card R1 (45-deg chamfered Crimson CSP Block) -->
+    <polygon class="cardShadow" points="249,609 557,609 571,623 571,761 249,761"/>
+    <polygon class="cardChamferErr" points="246,606 554,606 568,620 568,758 246,758"/>
+    <rect x="248" y="608" width="305" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph R1: halt octagon -->
+    <polygon class="glyphRed" points="265,622 271,622 274,625 274,631 271,634 265,634 262,631 262,625"/>
+    <text x="282" y="632" class="stepMono" fill="var(--dg-red-ink, #84291D)">R1</text>
+    <text x="546" y="632" text-anchor="end" class="roleMono">CSP BLOCK</text>
+    <text x="262" y="661" class="cardTitle">Block external CDNs</text>
+    <text x="262" y="682" class="cardSub">Refuses third-party font CDNs,</text>
+    <text x="262" y="699" class="cardSub">unlisted scripts, and plugins.</text>
+    <rect class="stripRed" x="260" y="712" width="294" height="32" rx="2"/>
+    <text x="272" y="732" class="codeRed">deny: fonts.googleapis | objects</text>
+
+    <!-- Card R2 (45-deg chamfered Terracotta Allowlist Gate) -->
+    <polygon class="cardShadow" points="598,609 906,609 920,623 920,761 598,761"/>
+    <polygon class="cardChamferGate" points="595,606 903,606 917,620 917,758 595,758"/>
+    <rect x="597" y="608" width="305" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph R2: gate interlock -->
+    <path class="glyphOrange" d="M 611 622 L 611 634 M 616 628 L 623 628 M 620 625 L 623 628 L 620 631"/>
+    <text x="631" y="632" class="stepMono" fill="var(--dg-orange-ink, #863510)">R2</text>
+    <text x="895" y="632" text-anchor="end" class="roleMono">ALLOWLIST</text>
+    <text x="611" y="661" class="cardTitle">Explicit external hosts</text>
+    <text x="611" y="682" class="cardSub">Permits Buttondown forms, Giscus</text>
+    <text x="611" y="699" class="cardSub">frames, and Cloudflare insights.</text>
+    <rect class="stripOrange" x="609" y="712" width="294" height="32" rx="2"/>
+    <text x="621" y="732" class="codeOrange">allow: buttondown | giscus | cf</text>
+
+    <!-- Card R3 (Slate Native Client Runtime) -->
+    <rect class="cardShadow" x="947" y="609" width="322" height="152" rx="3"/>
+    <rect class="cardSlate" x="944" y="606" width="322" height="152" rx="3"/>
+    <rect x="946" y="608" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph R3: terminal >_ -->
+    <path class="glyphBlue" d="M 960 623 L 965 627 L 960 631 M 967 632 L 973 632"/>
+    <text x="980" y="632" class="stepMono" fill="var(--dg-blue-ink, #264163)">R3</text>
+    <text x="1250" y="632" text-anchor="end" class="roleMono">CLIENT JS</text>
+    <text x="960" y="661" class="cardTitle">Vanilla browser scripts</text>
+    <text x="960" y="682" class="cardSub">Pre-paint theme toggle, reading</text>
+    <text x="960" y="699" class="cardSub">bar, and dialog diagram zoom.</text>
+    <rect class="stripBlue" x="958" y="712" width="294" height="32" rx="2"/>
+    <text x="970" y="732" class="codeBlue">0 hydration frameworks loaded</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsEdge">
+      <!-- Zone 01 horizontal flow: B1 -> B2 -> B3 -->
+      <circle cx="568" cy="208" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="208" x2="589" y2="208" marker-end="url(#arSepInk)"/>
+      <circle cx="917" cy="208" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="920" y1="208" x2="938" y2="208" marker-end="url(#arSepInk)"/>
+
+      <!-- Zone 01 B2 + B3 collector down across chamfered edge gate into E1 (Pin 01) -->
+      <circle cx="756" cy="282" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="1105" cy="282" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1105 286 L 1105 298 Q 1105 304 1099 304 L 413 304"/>
+      <path class="wireOrange" d="M 756 286 L 756 304"/>
+      <path class="wireOrange" d="M 413 304 Q 407 304 407 310 L 407 370" marker-end="url(#arSepOrange)"/>
+      <circle cx="407" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at edge gate crossing -->
+      <circle class="pinCircle" cx="407" cy="330" r="10"/>
+      <text class="pinNum" x="407" y="334" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal flow: E1 -> E2 -> E3 -->
+      <circle cx="568" cy="457" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="571" y1="457" x2="589" y2="457" marker-end="url(#arSepBlue)"/>
+      <circle cx="917" cy="457" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="920" y1="457" x2="938" y2="457" marker-end="url(#arSepBlue)"/>
+
+      <!-- E3 fail-closed CSP block branch to R1 -->
+      <circle cx="985" cy="538" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 985 542 L 985 556 Q 985 562 979 562 L 413 562 Q 407 562 407 568 L 407 600" marker-end="url(#arSepRed)"/>
+      <circle cx="407" cy="606" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <!-- E3 explicit allowlist branch to R2 (Pin 02) -->
+      <circle cx="1030" cy="538" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1030 542 L 1030 570 Q 1030 576 1024 576 L 762 576 Q 756 576 756 582 L 756 600" marker-end="url(#arSepOrange)"/>
+      <circle cx="756" cy="606" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 02 at allowlist gate descent -->
+      <circle class="pinCircle" cx="756" cy="576" r="10"/>
+      <text class="pinNum" x="756" y="580" text-anchor="middle">02</text>
+
+      <!-- E3 straight down to R3 native client JS (Pin 03) -->
+      <circle cx="1105" cy="538" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="1105" y1="542" x2="1105" y2="600" marker-end="url(#arSepBlue)"/>
+      <circle cx="1105" cy="606" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <!-- Datum Pin 03 at native client runtime descent -->
+      <circle class="pinCircle" cx="1105" cy="574" r="10"/>
+      <text class="pinNum" x="1105" y="578" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architecture rule: push HTML, fonts, and OG PNGs to build time; keep edge routing and CSP rules explicit in small files.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Static publishing pipeline for joearmani.com. Pin 01 marks pre-built HTML, self-hosted WOFF2 fonts, and Satori OG PNGs crossing the Wrangler run_worker_first boundary into Cloudflare edge routing (worker/index.js, env.ASSETS, and public/_headers). Pin 02 marks explicit CSP allowlist exceptions for Buttondown, Giscus, and Cloudflare Web Analytics alongside blocked external CDNs, while Pin 03 marks native browser scripts running with zero client framework hydration.
+  </figcaption>
+</figure>

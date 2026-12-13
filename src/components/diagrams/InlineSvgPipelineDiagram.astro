@@ -1,0 +1,365 @@
+---
+/**
+ * Theme-aware inline SVG diagram pipeline (v3 Machined Blueprint Editorial Plate).
+ *
+ * Shows how a single .astro SVG component drives live light/dark site rendering
+ * via --dg-* tokens, native click-to-zoom via DiagramZoom.astro, z-order wire
+ * layering, and build-time 2x PNG export via scripts/export-diagrams.mjs.
+ *
+ * Used in: content/blog/theme-aware-inline-svg-diagrams-for-technical-blogs.mdx
+ */
+---
+
+<figure class="diagram diagram--inline-svg-pipeline">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="inlineSvgPipelineTitle inlineSvgPipelineDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="inlineSvgPipelineTitle">Single-Source Theme-Aware Inline SVG Pipeline and 2x PNG Export</title>
+    <desc id="inlineSvgPipelineDesc">Three architectural zones rendered as a blueprint plate tracing a single-source Astro inline SVG diagram component. Zone 01 authors semantic title, desc, and text DOM nodes bound to --dg-* CSS custom properties, with foreground conduit wires placed after all bays and cards. Pin 01 marks the split boundary into Zone 02 dual render targets: live light and dark CSS theme resolution paired with DiagramZoom.astro modal zoom, alongside build-time 2x PNG export in scripts/export-diagrams.mjs using @resvg/resvg-js. In Zone 03, Pin 02 marks live Astro static HTML output guarded by fail-closed build and lint checks, while Pin 03 marks 2x PNG syndication files written to medium-exports for Medium and LinkedIn.</desc>
+    <defs>
+      <pattern id="dgDotGridSvgPipe" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arSvgPipeInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arSvgPipeOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arSvgPipeBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arSvgPipeRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // SINGLE-SOURCE INLINE SVG PIPELINE</text>
+    <text x="32" y="68" class="dTitle">Theme-Aware Inline SVG Diagrams + 2x Export</text>
+    <text x="32" y="91" class="dSubtitle">One .astro SVG component drives live light/dark site rendering, native zoom, and Resvg 2x PNG syndication.</text>
+
+    <!-- Top-right restrained key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Single-source SVG</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Browser &amp; Resvg path</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Token / export gate</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Fail-closed check</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: AUTHORING & DOM LAYER (Neutral Stone Paper)             -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="194" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Single-Source</text>
+    <text x="32" y="189" class="railTitle">SVG Plate</text>
+    <text x="32" y="216" class="railDesc">Authored once as Astro</text>
+    <text x="32" y="234" class="railDesc">markup with semantic</text>
+    <text x="32" y="252" class="railDesc">DOM text and tokens.</text>
+    <rect x="32" y="274" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="290" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">CRAWLABLE DOM</text>
+
+    <rect class="bay" x="224" y="120" width="1064" height="194" rx="3"/>
+    <rect x="225" y="121" width="1062" height="192" rx="2" fill="url(#dgDotGridSvgPipe)"/>
+
+    <!-- Card S1 -->
+    <rect class="cardShadow" x="261" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="258" y="136" width="316" height="162" rx="3"/>
+    <rect x="260" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S1: angle brackets -->
+    <path class="glyph" d="M 277 154 L 273 159 L 277 164 M 283 154 L 287 159 L 283 164"/>
+    <text x="295" y="163" class="stepMono" fill="var(--dg-ink, #181816)">S1</text>
+    <text x="558" y="163" text-anchor="end" class="roleMono">MARKUP</text>
+    <text x="274" y="191" class="cardTitle">Semantic inline SVG</text>
+    <text x="274" y="213" class="cardSub">Author &lt;title&gt;, &lt;desc&gt;, and</text>
+    <text x="274" y="231" class="cardSub">crawlable &lt;text&gt; nodes directly.</text>
+    <rect class="stripNeutral" x="272" y="248" width="288" height="36" rx="2"/>
+    <text x="282" y="270" class="codeMono">role="img" aria-labelledby</text>
+
+    <!-- Card S2 -->
+    <rect class="cardShadow" x="605" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="602" y="136" width="316" height="162" rx="3"/>
+    <rect x="604" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S2: dual swatch squares -->
+    <rect class="glyph" x="618" y="153" width="8" height="8" rx="1"/>
+    <rect class="glyph" x="622" y="157" width="8" height="8" rx="1"/>
+    <text x="639" y="163" class="stepMono" fill="var(--dg-ink, #181816)">S2</text>
+    <text x="902" y="163" text-anchor="end" class="roleMono">CSS TOKENS</text>
+    <text x="618" y="191" class="cardTitle">Bind --dg-* variables</text>
+    <text x="618" y="213" class="cardSub">Reference site theme variables</text>
+    <text x="618" y="231" class="cardSub">with stone-paper hex fallbacks.</text>
+    <rect class="stripNeutral" x="616" y="248" width="288" height="36" rx="2"/>
+    <text x="626" y="270" class="codeMono">--dg-card-bg: #FFFFFF | #23201C</text>
+
+    <!-- Card S3 -->
+    <rect class="cardShadow" x="949" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="946" y="136" width="316" height="162" rx="3"/>
+    <rect x="948" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S3: stacked z-order planes -->
+    <path class="glyph" d="M 962 155 L 974 155 M 962 160 L 974 160 M 962 165 L 974 165"/>
+    <text x="983" y="163" class="stepMono" fill="var(--dg-ink, #181816)">S3</text>
+    <text x="1246" y="163" text-anchor="end" class="roleMono">PAINT ORDER</text>
+    <text x="962" y="191" class="cardTitle">Layer foreground wires</text>
+    <text x="962" y="213" class="cardSub">Place &lt;g id="conduitsSvg"&gt; last</text>
+    <text x="962" y="231" class="cardSub">so arrows never hide under boxes.</text>
+    <rect class="stripNeutral" x="960" y="248" width="288" height="36" rx="2"/>
+    <text x="970" y="270" class="codeMono">bays -&gt; cards -&gt; conduitsSvg</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: TARGET SPLIT GATE (Pin 01)                       -->
+    <!-- ================================================================ -->
+    <text x="32" y="348" class="railCode" fill="var(--dg-orange-ink, #863510)">SPLIT GATE</text>
+    <line class="boundaryLine" x1="224" y1="344" x2="1288" y2="344"/>
+    <polygon class="boundaryChamfer" points="424,328 924,328 936,340 936,358 424,358"/>
+    <text x="680" y="348" text-anchor="middle" class="boundaryText">SINGLE SOURCE -&gt; LIVE SITE DOM + BUILD-TIME 2X PNG</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: DUAL RENDER TARGETS (15% Structural Slate)              -->
+    <!-- ================================================================ -->
+    <rect x="206" y="378" width="3" height="200" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="398" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="424" class="railTitle">Dual Render</text>
+    <text x="32" y="447" class="railTitle">Targets</text>
+    <text x="32" y="474" class="railDesc">Browser CSS resolves live</text>
+    <text x="32" y="492" class="railDesc">themes; Resvg compiles</text>
+    <text x="32" y="510" class="railDesc">static 2x syndication PNGs.</text>
+    <rect x="32" y="534" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="550" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">ZERO JS LIBS</text>
+
+    <rect class="bay" x="224" y="378" width="1064" height="200" rx="3"/>
+    <rect x="225" y="379" width="1062" height="198" rx="2" fill="url(#dgDotGridSvgPipe)"/>
+
+    <!-- Card T1 -->
+    <rect class="cardShadow" x="261" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="258" y="394" width="316" height="168" rx="3"/>
+    <rect x="260" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T1: sun/contrast circle -->
+    <circle class="glyphBlue" cx="280" cy="417" r="5"/>
+    <path class="glyphBlue" d="M 280 412 L 280 422"/>
+    <text x="293" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">T1</text>
+    <text x="558" y="421" text-anchor="end" class="roleMono">BROWSER CSS</text>
+    <text x="274" y="449" class="cardTitle">Light &amp; dark theme swap</text>
+    <text x="274" y="471" class="cardSub">Reads :root and [data-theme]</text>
+    <text x="274" y="489" class="cardSub">in global.css at zero JS cost.</text>
+    <rect class="stripBlue" x="272" y="504" width="288" height="44" rx="2"/>
+    <text x="282" y="522" class="codeBlue">light: #F8F8F6 / #B54B1A</text>
+    <text x="282" y="539" class="codeBlue">dark:  #141311 / #E27D4B</text>
+
+    <!-- Card T2 -->
+    <rect class="cardShadow" x="605" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="602" y="394" width="316" height="168" rx="3"/>
+    <rect x="604" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T2: expand corners -->
+    <path class="glyphBlue" d="M 618 415 L 618 411 L 622 411 M 626 411 L 630 411 L 630 415 M 618 419 L 618 423 L 622 423 M 626 423 L 630 423 L 630 419"/>
+    <text x="639" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">T2</text>
+    <text x="902" y="421" text-anchor="end" class="roleMono">LIGHTBOX</text>
+    <text x="618" y="449" class="cardTitle">DiagramZoom.astro modal</text>
+    <text x="618" y="471" class="cardSub">Clones figure.diagram into a</text>
+    <text x="618" y="489" class="cardSub">native &lt;dialog&gt; on click or key.</text>
+    <rect class="stripBlue" x="616" y="504" width="288" height="44" rx="2"/>
+    <text x="626" y="522" class="codeBlue">dialog.showModal() + pinch-zoom</text>
+    <text x="626" y="539" class="codeBlue">inherits live --dg-* tokens</text>
+
+    <!-- Card T3 -->
+    <rect class="cardShadow" x="949" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="946" y="394" width="316" height="168" rx="3"/>
+    <rect x="948" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T3: export frame -->
+    <rect class="glyphBlue" x="962" y="412" width="11" height="10" rx="1"/>
+    <path class="glyphBlue" d="M 967.5 415 L 967.5 419 M 965.5 417 L 967.5 415 L 969.5 417"/>
+    <text x="983" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">T3</text>
+    <text x="1246" y="421" text-anchor="end" class="roleMono">RESVG 2X PNG</text>
+    <text x="962" y="449" class="cardTitle">scripts/export-diagrams.mjs</text>
+    <text x="962" y="471" class="cardSub">Resolves var() tokens and local</text>
+    <text x="962" y="489" class="cardSub">fonts into 2x PNGs at build time.</text>
+    <rect class="stripBlue" x="960" y="504" width="288" height="44" rx="2"/>
+    <text x="970" y="522" class="codeBlue">resolveCssVars() -&gt; #FFFFFF</text>
+    <text x="970" y="539" class="codeBlue">fitTo width * 2 (@resvg/resvg-js)</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: OUTPUT & BUILD GUARDRAILS (5% Terracotta / Crimson)     -->
+    <!-- ================================================================ -->
+    <rect x="206" y="610" width="3" height="164" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="630" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="656" class="railTitle">Output &amp;</text>
+    <text x="32" y="679" class="railTitle">Guardrails</text>
+    <text x="32" y="706" class="railDesc">Build checks gate HTML</text>
+    <text x="32" y="724" class="railDesc">and 2x PNG export plates.</text>
+    <polygon points="32,742 136,742 146,752 146,766 32,766" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="758" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">CSP + CI GATED</text>
+
+    <rect class="bay" x="224" y="610" width="1064" height="164" rx="3"/>
+    <rect x="225" y="611" width="1062" height="162" rx="2" fill="url(#dgDotGridSvgPipe)"/>
+
+    <!-- Card G1 (Neutral/Slate Live Astro Output) -->
+    <rect class="cardShadow" x="261" y="627" width="316" height="136" rx="3"/>
+    <rect class="card" x="258" y="624" width="316" height="136" rx="3"/>
+    <rect x="260" y="626" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G1: check square -->
+    <rect class="glyphBlue" x="274" y="639" width="11" height="11" rx="1.5"/>
+    <path class="glyphBlue" d="M 276.5 644.5 L 278.5 647 L 282.5 642"/>
+    <text x="294" y="649" class="stepMono" fill="var(--dg-blue-ink, #264163)">G1</text>
+    <text x="558" y="649" text-anchor="end" class="roleMono">SITE BUILD</text>
+    <text x="274" y="673" class="cardTitle">Static Astro output</text>
+    <text x="274" y="693" class="cardSub">Emits inline SVG with self-hosted</text>
+    <text x="274" y="709" class="cardSub">fonts under font-src 'self' CSP.</text>
+    <rect class="stripBlue" x="272" y="724" width="288" height="28" rx="2"/>
+    <text x="282" y="742" class="codeBlue">public/fonts/ + zero raster blur</text>
+
+    <!-- Card G2 (45-deg chamfered Crimson Fail-Closed Checks) -->
+    <polygon class="cardShadow" points="605,627 907,627 921,641 921,763 605,763"/>
+    <polygon class="cardChamferErr" points="602,624 904,624 918,638 918,760 602,760"/>
+    <rect x="604" y="626" width="299" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph G2: octagon halt -->
+    <polygon class="glyphRed" points="621,639 627,639 630,642 630,648 627,651 621,651 618,648 618,642"/>
+    <text x="638" y="649" class="stepMono" fill="var(--dg-red-ink, #84291D)">G2</text>
+    <text x="896" y="649" text-anchor="end" class="roleMono">HALT GATE</text>
+    <text x="618" y="673" class="cardTitle">Fail-closed CI &amp; script checks</text>
+    <text x="618" y="693" class="cardSub">Blocks missing &lt;svg&gt;, broken links,</text>
+    <text x="618" y="709" class="cardSub">and strict content lint failures.</text>
+    <rect class="stripRed" x="616" y="724" width="288" height="28" rx="2"/>
+    <text x="626" y="742" class="codeRed">astro check | lint --strict</text>
+
+    <!-- Card G3 (45-deg chamfered Terracotta Token & Syndication Gate) -->
+    <polygon class="cardShadow" points="949,627 1251,627 1265,641 1265,763 949,763"/>
+    <polygon class="cardChamferGate" points="946,624 1248,624 1262,638 1262,760 946,760"/>
+    <rect x="948" y="626" width="299" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G3: token/export interlock -->
+    <path class="glyphOrange" d="M 962 639 L 962 651 M 967 645 L 974 645 M 971 642 L 974 645 L 971 648"/>
+    <text x="982" y="649" class="stepMono" fill="var(--dg-orange-ink, #863510)">G3</text>
+    <text x="1240" y="649" text-anchor="end" class="roleMono">SYNDICATION</text>
+    <text x="962" y="673" class="cardTitle">Token-resolved 2x PNGs</text>
+    <text x="962" y="693" class="cardSub">LIGHT_DIAGRAM_TOKENS writes 2640px</text>
+    <text x="962" y="709" class="cardSub">plates for LinkedIn and Medium.</text>
+    <rect class="stripOrange" x="960" y="724" width="288" height="28" rx="2"/>
+    <text x="970" y="742" class="codeOrange">medium-exports/*-fig1-*.png</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsSvg">
+      <!-- Zone 01 horizontal flow: S1 -> S2 -> S3 -->
+      <circle cx="574" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="577" y1="217" x2="595" y2="217" marker-end="url(#arSvgPipeInk)"/>
+      <circle cx="918" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="921" y1="217" x2="939" y2="217" marker-end="url(#arSvgPipeInk)"/>
+
+      <!-- S3 down across split gate into T1 (browser) and T3 (Resvg) (Pin 01) -->
+      <circle cx="1104" cy="298" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1104 302 L 1104 387" marker-end="url(#arSvgPipeOrange)"/>
+      <path class="wireOrange" d="M 1104 362 Q 1104 368 1098 368 L 422 368 Q 416 368 416 374 L 416 387" marker-end="url(#arSvgPipeOrange)"/>
+      <circle cx="416" cy="394" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="1104" cy="394" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at split gate crossing -->
+      <circle class="pinCircle" cx="1080" cy="344" r="10"/>
+      <text class="pinNum" x="1080" y="348" text-anchor="middle">01</text>
+
+      <!-- Zone 02 live DOM flow: T1 -> T2 -->
+      <circle cx="574" cy="478" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="577" y1="478" x2="595" y2="478" marker-end="url(#arSvgPipeBlue)"/>
+
+      <!-- T1 + T2 live DOM down into G1 (Static Astro output, Pin 02) -->
+      <circle cx="416" cy="562" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="716" cy="562" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="416" y1="566" x2="416" y2="617" marker-end="url(#arSvgPipeBlue)"/>
+      <path class="wireBlue" d="M 716 566 L 716 586 Q 716 592 710 592 L 476 592 Q 470 592 470 598 L 470 617" marker-end="url(#arSvgPipeBlue)"/>
+      <circle cx="416" cy="624" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="470" cy="624" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <!-- Datum Pin 02 on live site convergence -->
+      <circle class="pinCircle" cx="580" cy="592" r="10"/>
+      <text class="pinNum" x="580" y="596" text-anchor="middle">02</text>
+
+      <!-- T2 + T3 failure branches into G2 (Fail-closed halt gate) -->
+      <circle cx="760" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="760" y1="566" x2="760" y2="617" marker-end="url(#arSvgPipeRed)"/>
+      <circle cx="1044" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 1044 566 L 1044 586 Q 1044 592 1038 592 L 826 592 Q 820 592 820 598 L 820 617" marker-end="url(#arSvgPipeRed)"/>
+      <circle cx="760" cy="624" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+      <circle cx="820" cy="624" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <!-- T3 clean export down into G3 (Syndication 2x PNGs, Pin 03) -->
+      <circle cx="1104" cy="562" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="1104" y1="566" x2="1104" y2="617" marker-end="url(#arSvgPipeOrange)"/>
+      <circle cx="1104" cy="624" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 03 on Resvg export path -->
+      <circle class="pinCircle" cx="1080" cy="592" r="10"/>
+      <text class="pinNum" x="1080" y="596" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: author one accessible inline SVG bound to --dg-* CSS tokens, then compile static 2x PNGs for syndication.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Single-source inline SVG diagram pipeline on joearmani.com. Pin 01 marks the split from one authored component (Zone 01) into browser CSS theme resolution and build-time Resvg PNG export (Zone 02). Pin 02 marks live themed SVG and DiagramZoom output building to static HTML under CI checks, and Pin 03 marks 2x PNG syndication plates exported for LinkedIn and Medium.
+  </figcaption>
+</figure>

@@ -1,0 +1,123 @@
+---
+title: "Why the Writer Model Should Never See the Grader"
+description: "Asking a model to double-check its own work shares the same context window and rationalizes leaps. Cold context isolation paired with deterministic pre-checks catches failures before review."
+date: "2027-03-04"
+tags:
+  - AI/ML
+  - Verification
+  - Multi-Agent Systems
+  - Quality
+draft: true
+featured: false
+readingTime: 8
+---
+
+import BlindVerifierSeparationDiagram from '../../src/components/diagrams/BlindVerifierSeparationDiagram.astro';
+
+Ask a language model in the same chat session to "double-check your answer above," and it usually agrees with itself. The draft, the system prompt, and every borderline inference sit inside the exact same context window and attention trace, so the next-token distribution leans toward defending what it already wrote instead of trying to falsify it.
+
+The opposite mistake shows up just as often when teams wire up a second model to grade the first. They paste the grader's exact scoring rubric and rejection rules straight into the writer's prompt so the writer will behave on the first try. Once the writer sees the rubric, it optimizes for superficial keyword matches and plausible formatting instead of verifiable evidence.
+
+Across [courtmix.net](https://courtmix.net), the outbound email pipeline at my consulting company, and the publishing workflow on this site, verification became reliable once I enforced two-way isolation. The writer never sees the grader's exact evaluation rules, and the cold verifier never sees the writer's prompt or reasoning trace, with cheap deterministic scripts running in between.
+
+<BlindVerifierSeparationDiagram />
+
+**How to read this diagram.** Three zones enforce two-way isolation between generation and grading. In Zone 01 across the top, the writer model drafts from raw inputs and domain schemas without seeing exact grader rubrics (W1), emits a structured candidate payload paired with a source URL and quote (W2), and drops its chat history and reasoning trace before handoff (W3). Pin 01 marks the chamfered terracotta context-isolation firewall crossing into Zone 02, where cheap deterministic scripts run closed-schema, HTTP-200, and lint checks first (V1). Pin 02 marks clean envelopes entering a cold second-model grader with zero shared context (V2), which binds passing verdicts to a SHA-256 digest of the exact reviewed bytes (V3). Pin 03 routes outcomes into Zone 03: passing work pauses at a chamfered terracotta human approval gate (G1), weak or stale artifacts stop at a chamfered crimson fail-closed refusal (G2), and recurring failures feed updates back into versioned `SKILL.md` contracts and deterministic linters (G3).
+
+## Why self-review inside one context rationalizes leaps
+
+When an LLM generates a long extraction or multi-paragraph draft, it commits to framing decisions early in the output. If a municipal parks PDF mentions "open dawn to 10 PM" and the extractor guesses `freePublicAccess: true`, that boolean sits inside the assistant turn right above any follow-up critique prompt.
+
+Asking that same session to verify its work asks the model to contradict its own recent tokens. Even if you prompt it to be skeptical, the attention mechanism still weights the narrative bridge the writer just built between the facility name and the guessed attribute. Borderline leaps look reasonable because the reasoning that produced them is still in view.
+
+Giving the writer model direct access to the grader's scoring rubric introduces a second failure mode. Under Goodhart's Law, once a generator knows the exact keywords, citation shapes, or confidence markers a reviewer looks for, it satisfies the surface pattern. A writer instructed on how a grader checks citations will attach a real homepage URL and a real quote about park hours while still sneaking an unproven access claim into the JSON field.
+
+Separating the two roles solves both halves of the problem at once. The writer works solely from the task input, output schema, and domain writing contract, while the verifier starts cold in an isolated context with only the candidate artifact and raw source bytes.
+
+## Cheap deterministic gates before spending grader tokens
+
+Before a cold verifier model reads a single token, plain code should reject every artifact that already fails structural or mechanical checks. Spending inference budget on malformed JSON, dead URLs, or banned phrasing wastes time and hides simple bugs inside probabilistic verdicts.
+
+As I wrote in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), every production pipeline I keep running puts deterministic checks ahead of model-based grading:
+
+- **Closed-schema validation:** Parsers reject extra keys, missing required fields, duplicate IDs, and out-of-vocabulary enums immediately instead of coercing bad outputs downstream.
+- **HTTP status and verbatim substring checks:** For cited web claims, a script fetches the target URL, confirms HTTP 200, and checks whether the quoted sentence actually exists in the extracted page text.
+- **Static content linting and builds:** On this site, `scripts/lint-content.mjs --strict` scans prose for staging URLs, em dashes, domain red-lines, and structural tells at near-zero cost, followed by link resolution and a full Astro production build.
+
+Anything that fails those scripts stops right there with a typed error code. Only structurally valid, mechanically grounded candidates cross into the cold verifier.
+
+## Stripping the handoff envelope
+
+Context isolation only holds if your orchestration code enforces it at the data boundary. Passing the full conversation transcript to a second model call recreates the same shared-trace bias under a different model name.
+
+In my verification wrappers, deterministic code builds a fresh handoff payload between the writer and the cold grader. Every trace of how the writer arrived at the answer gets stripped out before the second API call starts:
+
+```json
+{
+  "artifactId": "co-denver-berkeley-park",
+  "sha256": "9c2e8f14a0d37b51c82e4910ab6d3f1e7a2b5c8d9e0f1a2b3c4d5e6f7a8b4b18",
+  "strippedFields": [
+    "writerSystemPrompt",
+    "conversationHistory",
+    "reasoningTrace",
+    "graderRubric"
+  ],
+  "candidate": {
+    "field": "freePublicAccess",
+    "proposedValue": true,
+    "evidenceUrl": "https://example-city.gov/parks/berkeley-park",
+    "verbatimQuote": "Open daily 5:00 a.m. to 11:00 p.m."
+  },
+  "deterministicPreChecks": {
+    "schemaValid": true,
+    "httpStatus": 200,
+    "exactQuoteMatch": true
+  },
+  "rawSourceExcerpt": "Berkeley Park includes four outdoor hard-surface tennis courts. Open daily 5:00 a.m. to 11:00 p.m. Court permits required for league play."
+}
+```
+
+Look at what is absent from that payload. The cold verifier never sees the writer's system instructions, never reads a chain-of-thought explanation arguing why park hours imply free play, and never sees the other fields the writer felt confident about.
+
+Because the cold grader starts with an empty history and evaluates `proposedValue` strictly against `rawSourceExcerpt`, it treats `"Open daily 5:00 a.m. to 11:00 p.m."` as insufficient proof of `freePublicAccess: true` and returns `fail` or `unsure`. Both verdicts fail closed.
+
+When a candidate passes, the verification record binds the verdict to the exact `sha256` hash of the artifact bytes. If someone edits two lines after verification finishes, the stored hash stops matching the bytes on disk, and the approval gate refuses execution until checks run again on the current digest.
+
+## Three workflows built on blind separation
+
+The same isolation pattern holds across three very different systems I run, from public directory records to B2B outbound emails and technical articles.
+
+### 1. Verifying 5,000+ places on CourtMix
+
+[CourtMix](https://courtmix.net) is a live racquet-sports directory covering 5,000+ verified places across Colorado, Kansas, Michigan, and Arizona. The directory runs on a strict boundary: AI extraction + independent verification, with human approval on merges and hard-to-undo changes.
+
+Early in development, before enforcing blind verification, I ran a pre-publish audit across 95 venues that had candidate free public access badges. When I checked each claim strictly against the verbatim text on the cited municipal pages, only 1 of the 95 held up. Ninety-four claims sounded plausible in a single-pass summary while failing under direct source inspection.
+
+Separating extraction from verification fixed that gap without trusting a single model to grade itself. An extraction pass proposes candidate attributes paired with a URL and verbatim quote while blind to the grader's rejection criteria. Deterministic scripts verify HTTP 200 and exact substring presence first, then a cold second-model verifier inspects only the raw page text and the single claim. Unsupported claims strip back to `null` automatically, while record merges, ownership claims, and hard-to-undo writes pause for explicit human approval.
+
+### 2. Reviewing ~450 weekly emails for my consulting company
+
+The outbound email workflow at my consulting company, a B2B software engineering and cloud consulting firm, generates roughly 450 personalized follow-up emails per week, around 90 per day. Each batch needs to reference a recipient's industry and relevant engineering work without drifting into generic outreach or repeating angles inside the same account.
+
+Rather than asking the drafting session to check its own compliance, a Sonnet session drafts the batch using a versioned `SKILL.md` domain guide, and a separate Opus review pass inspects the rendered emails in a fresh context. A strict Python `import` parser validates every JSON field before anything enters the review queue, and an explicit `approve` gate holds SendGrid dispatch until an operator signs off.
+
+Because the cold review pass and deterministic parser filter out structural drift and weak personalization before a human opens the queue, daily operator review takes around 15 minutes per 90-email batch. Whenever an operator catches a new edge case during review, that fix goes into the versioned `SKILL.md` contract or parser rather than exposing internal review heuristics inside the writer prompt.
+
+### 3. Pre-publish QA on joearmani.com
+
+Writing technical posts and multi-channel derivative kits with coding agents runs into the exact same self-grading trap. If an agent drafts a 1,500-word article in one session and checks its own work at the end of that thread, it rarely catches subtle phrasing tells, unverified numbers, or broken internal links.
+
+On this site, every new post stays at `draft: true` while verification runs outside the drafting context. First, `scripts/lint-content.mjs --strict` checks every file for staging URLs, em dashes, privacy red-lines, banned cliches, and structural rhythm tells, followed by `tests/links.test.js`, `npm run check`, and `npm run build`. Only after deterministic checks pass does a separate cold review pass compare claims against verified source files and check diagram exports before human review.
+
+As I wrote in [my post on operator control for agentic systems](/blog/operator-control-for-agentic-systems/), visibility and explicit approval gates make delegation workable. Keeping the grader independent from the writer means the review surface surfaces real defects instead of polite self-approval.
+
+## Practical rules for separating writers and graders
+
+You don't need a heavy orchestration framework to enforce blind verification in an agentic workflow. Four concrete practices remove most self-grading blind spots:
+
+1. **Always start the verifier in a clean API call or session.** Never pass prior assistant turns, chain-of-thought blocks, or writer system prompts into the grading context.
+2. **Keep exact grading heuristics out of the writer prompt.** Teach the writer the domain rules and output schema it needs to do the job, while keeping the verifier's edge-case traps and rejection thresholds private to the grader.
+3. **Run deterministic scripts before any model check.** Enforce closed schemas, live HTTP and substring verification, and static content linters in plain code first so obvious failures fail in milliseconds at zero token cost.
+4. **Bind verdicts to SHA-256 digests and fail closed.** Treat `fail`, `unsure`, and hash mismatches as hard stops until fresh verification passes and a human approves consequential writes.
+
+When the writer model and the grader share one context, verification turns into theater that confirms whatever the draft already claimed. Isolating the two contexts behind deterministic pre-checks and digest-bound gates makes every pass verdict something you can inspect and trust before anything ships.

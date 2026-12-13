@@ -1,0 +1,163 @@
+---
+title: "Designing Local AI Workflows That Survive a Closed Laptop"
+description: "Why in-memory batch loops waste model spend and double-fire on retries, and how per-item append-only disk ledgers, atomic renames, SHA-256 receipts, and idempotency keys make local AI workflows crash-safe."
+date: "2027-05-27"
+tags:
+  - Systems
+  - AI/ML
+  - Reliability
+  - Software Engineering
+draft: true
+featured: false
+readingTime: 8
+---
+
+import DiskLedgerStateMachineDiagram from '../../src/components/diagrams/DiskLedgerStateMachineDiagram.astro';
+
+A local AI batch rarely fails because a prompt forgot an edge case. It fails because you closed your laptop lid at item 62 of 90, hit a transient `429` rate limit from a model provider, or tapped `Ctrl+C` when a verification step started drifting.
+
+When that loop keeps its progress inside an array in Node.js or Python memory, a dead process erases everything the run already paid for and verified. You either restart from item 1 and burn tokens twice, or you guess where the batch stopped and risk sending the same email or API mutation a second time.
+
+Across my personal [OpenClaw setup](/projects/openclaw/) for multi-agent ops, the `~90`/day outbound email preparation batches I run for my consulting company (`~450` emails per week with roughly `15 minutes` of daily operator review, covered in [I Built an AI Email Pipeline That Sends 450 Emails a Week. It's Manual on Purpose.](/blog/ai-email-pipeline-manual-on-purpose/)), and local multi-step build and verification jobs, the fix has been the same: move loop state out of RAM and onto disk at per-item granularity. Four small primitives make restarts boring: append-only NDJSON ledgers, atomic temp-file-plus-rename writes, SHA-256 artifact receipts, and deterministic idempotency keys.
+
+<DiskLedgerStateMachineDiagram />
+
+**How to read this diagram.** Three horizontal zones contrast in-memory batch loops against a crash-safe disk state machine. Zone 01 on top shows the failure chain inside RAM-only scripts: an interrupt at item 62 (`F1`) forces a blind rerun from item 1 (`F2`), which wastes model spend and risks duplicate outward writes (`F3`). Pin 01 marks the chamfered terracotta crash and halt boundary where interrupted runs drop into Zone 02's per-item lifecycle (`S1` claiming the next unfinished item, `S2` writing temporary artifacts and computing digests, and `S3` committing verified dispatches). Across Zone 03 at the bottom, Pin 02 marks `S1` and `S2` appending NDJSON transitions (`G1`) and flushing atomic temp-plus-rename SHA-256 receipts (`G2`) while the `resume tail` path feeds unfinished records back into `S1` on restart, and Pin 03 marks outbound commits passing through the chamfered terracotta idempotency gate (`G3`).
+
+## What actually breaks when local workflows run in RAM
+
+Local operator-assisted pipelines live in a messier environment than stateless web handlers. A cloud HTTP request runs for a few hundred milliseconds behind a load balancer, whereas a local AI workflow routinely spans 10 to 40 minutes across intermittent Wi-Fi, laptop sleep cycles, and rate-limited API calls.
+
+Take the daily batch work for a B2B software engineering and cloud consulting firm. Preparing `~90` tailored follow-up messages a day (`~450` per week) involves filtering recipient records, running generation and review passes, parsing structured fields, holding for human approval, and dispatching with jittered delays so SendGrid traffic stays spaced out. A single send run takes up to 22 minutes by design. If macOS sleeps halfway through that window or a downstream endpoint returns HTTP `429`, process memory vanishes while the external side effects already left your machine.
+
+The same gap hits multi-step build and verification jobs. In my personal OpenClaw automation runs (built on top of OpenClaw for my own ops and publishing workflows), background agents generate draft outputs, run deterministic schema and lint checks, and stage artifacts for review. When a long verification job dies on `SIGINT` after checking 70% of a batch, an in-memory runner gives you two bad options: repeat expensive model calls on items that already passed, or skip verification on the tail just to get finished.
+
+Batch-level state files only solve half of this problem. Writing `"status": "sending"` for a 90-item batch tells you the run started, yet it still leaves you blind on which 61 items succeeded and which 29 remain untouched. Recovery needs per-item state on disk, updated before and after every expensive or irreversible boundary.
+
+## Per-item append-only disk ledgers
+
+Instead of mutating one giant batch JSON object on every loop iteration, I track per-item transitions in an append-only newline-delimited JSON (`NDJSON`) file scoped to the run, such as `runs/2027-05-27-batch.ledger.ndjson`. Every state transition appends one self-contained line:
+
+```json
+{"seq":1,"itemId":"rec_061","state":"in_progress","attempt":1,"ts":"2027-05-27T14:12:04.110Z"}
+{"seq":2,"itemId":"rec_061","state":"artifact_ready","artifactPath":"out/rec_061.json","sha256":"9f2b...c41e","ts":"2027-05-27T14:12:07.882Z"}
+{"seq":3,"itemId":"rec_061","state":"committed","idempotencyKey":"2027-05-27:rec_061:9f2b...c41e","remoteId":"sg_8841a","ts":"2027-05-27T14:12:09.041Z"}
+{"seq":4,"itemId":"rec_062","state":"in_progress","attempt":1,"ts":"2027-05-27T14:12:09.120Z"}
+```
+
+An append-only log beats updating one monolithic state array in place for two practical reasons. First, existing completed records stay untouched when the next item writes, so a crash during item 62 never corrupts items 1 through 61. Second, the log doubles as an exact post-mortem timeline showing how many attempts an item took, when a `429` pause hit, and which `remoteId` came back from an external provider.
+
+On restart, the runner reads the ledger top to bottom, keeps the latest valid line for each `itemId`, and handles one subtle edge case: a partial trailing line. If power drops or `SIGKILL` lands mid-`write()`, the final line in the `.ndjson` file might lack a closing newline or fail `JSON.parse`. Discarding an unclosed or unparseable final line while treating earlier lines as authoritative lets the runner recover cleanly to item 62's last committed state without manual file surgery.
+
+## Atomic temp-file-plus-rename writes for artifacts
+
+Append-only logs protect transition history, yet each item also writes concrete payloads to disk: generated email JSON, normalized dataset records, or verified Markdown summaries. Calling `fs.writeFileSync("out/rec_062.json", payload)` directly on the target path is unsafe because the OS truncates the destination file before writing all bytes. A crash midway through leaves an empty or half-written `.json` file on disk.
+
+POSIX filesystems give you a simple fix: write to a temporary file inside the same directory, flush the descriptor to disk, and atomically rename the temp file onto the destination path. Because both paths live on the same filesystem mount, `rename()` swaps the directory pointer in one atomic metadata operation. Any reader or restarting worker sees either the complete previous file or the complete new file, never a half-written buffer.
+
+Here is the minimal TypeScript helper pattern I use for both artifact persistence and safe ledger recovery:
+
+```ts
+import { createHash } from 'node:crypto';
+import { appendFileSync, openSync, readFileSync, renameSync, writeSync, fsyncSync, closeSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+export type ItemState = 'pending' | 'in_progress' | 'artifact_ready' | 'retry_wait' | 'committed' | 'failed';
+
+export interface LedgerEntry {
+  seq: number;
+  itemId: string;
+  state: ItemState;
+  attempt: number;
+  artifactPath?: string;
+  sha256?: string;
+  idempotencyKey?: string;
+  remoteId?: string;
+  ts: string;
+}
+
+export function writeAtomicFile(targetPath: string, content: string): string {
+  const tmpPath = join(dirname(targetPath), `.${Date.now()}-${process.pid}.tmp`);
+  const fd = openSync(tmpPath, 'w', 0o644);
+  try {
+    writeSync(fd, content, 0, 'utf8');
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(tmpPath, targetPath);
+  return createHash('sha256').update(content, 'utf8').digest('hex');
+}
+
+export function appendLedger(ledgerPath: string, entry: LedgerEntry): void {
+  const line = `${JSON.stringify(entry)}\n`;
+  appendFileSync(ledgerPath, line, { encoding: 'utf8', flush: true });
+}
+
+export function loadLatestStates(ledgerPath: string): Map<string, LedgerEntry> {
+  const raw = readFileSync(ledgerPath, 'utf8');
+  const lines = raw.split('\n');
+  const latest = new Map<string, LedgerEntry>();
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    try {
+      const parsed = JSON.parse(line) as LedgerEntry;
+      if (parsed.itemId && parsed.state) {
+        latest.set(parsed.itemId, parsed);
+      }
+    } catch (err) {
+      // Only tolerate a torn trailing line caused by a mid-write crash.
+      if (i !== lines.length - 1) throw err;
+    }
+  }
+  return latest;
+}
+```
+
+Notice the `if (i !== lines.length - 1) throw err;` guard inside `loadLatestStates`. A truncated final line from an abrupt power drop is recoverable by dropping that trailing fragment; a corrupt JSON line sitting in the middle of the file signals disk or bug damage and halts loudly instead of silently skipping records.
+
+## SHA-256 artifact receipts catch stale outputs and manual edits
+
+Even when a file survives a crash intact, local operator workflows introduce a second hazard: you open an artifact between runs and tweak it by hand. Suppose a daily consulting batch finishes generation and review on all 90 items, writes `out/rec_062.json`, and waits for your approval pass. While reviewing the output, you notice a company description looks slightly off, edit the JSON directly in your editor, and forget to re-run validation.
+
+If the ledger only recorded `"state": "artifact_ready"`, the sending step would blindly trust the edited file without running schema or tone checks again. Recording a SHA-256 digest of the exact bytes written by `writeAtomicFile` closes that gap. Before any downstream verification step or outward send fires, deterministic code re-hashes the file on disk and compares it against `entry.sha256` from the ledger.
+
+When the hashes match, the workflow skips regenerating that item and moves straight to the next pending step. When the hashes differ, the gate rejects the stale receipt and routes the item back through validation before any external write can occur. In multi-step build and verification jobs, the same digest check guarantees you never skip re-testing a file after a late manual patch.
+
+## Idempotency keys prevent double-sends on ambiguous retries
+
+Disk ledgers and SHA-256 hashes protect everything inside your laptop. They still leave one hard distributed-systems edge case at the network boundary: your script calls an external API (SendGrid, a webhook, or a repository API), the remote server processes the request, and your Wi-Fi drops or you hit `Ctrl+C` before the HTTP `200` response reaches disk.
+
+On restart, the ledger still shows `rec_062` in `in_progress` or `artifact_ready` because `committed` was never appended. Without an idempotency key, the runner retries the API call and sends the same email twice.
+
+Computing a deterministic idempotency key from the run ID, item ID, and artifact SHA-256 digest fixes that ambiguity:
+
+```ts
+export function buildIdempotencyKey(runId: string, itemId: string, sha256: string): string {
+  return createHash('sha256')
+    .update(`${runId}:${itemId}:${sha256}`, 'utf8')
+    .digest('hex')
+    .slice(0, 32);
+}
+```
+
+Two details matter here. First, write the `idempotencyKey` to the ledger (for example inside an `in_progress` or `dispatching` record) *before* opening the network socket, never after. That way, any crash during the HTTP round-trip leaves the exact key on disk for the next attempt. Second, tie the key to the artifact's `sha256` hash rather than a random UUID. Retrying the exact same approved payload reuses the identical key so idempotent endpoints return the prior result safely, while an intentional operator fix changes the `sha256` and earns a fresh key.
+
+For providers that lack native `Idempotency-Key` headers, the same key still earns its keep as a deterministic lookup tag inside a pre-send check or remote metadata field. If an API call returns `429 Too Many Requests`, the runner appends a `retry_wait` entry with a `retryAfter` timestamp and sleeps cleanly or exits with a non-zero resumable status code instead of hammering the endpoint or losing track of where the batch stopped.
+
+## Handling `SIGINT` and closed lids gracefully
+
+You still want clean signal handling alongside disk durability so normal stops exit predictably. Registering a `SIGINT` / `SIGTERM` handler that flips a `shuttingDown` boolean lets the current in-flight item finish its atomic write and ledger append before the loop breaks:
+
+```ts
+let shuttingDown = false;
+process.on('SIGINT', () => {
+  shuttingDown = true;
+});
+```
+
+Checking `if (shuttingDown) break;` at the top of the per-item loop turns `Ctrl+C` from an abrupt kill into a clean checkpoint. Closing a laptop lid won't fire `SIGINT`, which is why the disk ledger and atomic rename layer stay mandatory: when the machine wakes up ten minutes later and a socket times out, or when you kill a stalled terminal tab and re-run the command, `loadLatestStates` picks up on the exact unfinished item with zero duplicate sends and zero repeated model spend on items 1 through 61.
+
+That combination takes fewer than 80 lines of standard-library code and zero external databases. Once your local AI scripts treat RAM as disposable cache and per-item disk ledgers as the source of truth, a closed laptop lid turns from a wasted batch into a three-second resume.

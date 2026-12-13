@@ -1,0 +1,383 @@
+---
+/**
+ * Executable specs in an agentic coding loop (v3 Machined Blueprint Editorial Plate).
+ *
+ * Applies joearmani.com's 5 signature diagram moves:
+ *   1. Terracotta L-shaped corner datum ticks + bottom-right colophon stamp
+ *   2. 80 / 15 / 5 color restraint (stone/ink structure, slate specs, terracotta/crimson/green gates)
+ *   3. Crisp rx="3" cards + 45-degree chamfered <polygon> silhouettes on gates & halts
+ *   4. Bespoke 16x16 geometric stroke glyphs in card headers
+ *   5. Inline wire-tape state transitions + numbered terracotta datum pins (01, 02, 03)
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--boundary">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="execSpecTitle execSpecDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="execSpecTitle">Executable Specs in an Agentic Coding Loop</title>
+    <desc id="execSpecDesc">Three stacked zones rendered as a blueprint plate showing test-first development with coding agents. Zone 01 at top defines target invariants and verifies a failing red baseline on a chamfered failing-spec gate before any implementation file changes. Pin 01 marks the chamfered terracotta red-green loop boundary descending into Zone 02, where an agent edits source files and iterates against fast zero-dependency Node suites and content checks, with Pin 02 marking the crimson retry loop back to the agent diff on failure. Pin 03 marks green runs descending into Zone 03, where static build verification branches to a chamfered human PR review gate on green or a chamfered crimson fail-closed halt on invariant drift.</desc>
+    <defs>
+      <pattern id="dgDotGridSpec" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arSpecInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arSpecOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arSpecBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arSpecRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <marker id="arSpecGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-green-stroke, #3A6B4C)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+        .stripGreen{fill:var(--dg-green-bg, #EDF4EC);stroke:var(--dg-green-stroke, #3A6B4C);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+        .codeGreen{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-green-ink, #2B5239)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .wireGreen{stroke:var(--dg-green-stroke, #3A6B4C);stroke-width:1.75;fill:none}
+        .noteTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .noteTagRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .noteTagGreen{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-green-ink, #2B5239)}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // TEST-FIRST AGENTIC VERIFICATION LOOP</text>
+    <text x="32" y="68" class="dTitle">Executable Specs in an Agentic Coding Loop</text>
+    <text x="32" y="91" class="dSubtitle">Write failing invariant tests before the agent edits code so regressions surface in milliseconds.</text>
+
+    <!-- Top-right restrained key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Agent edit step</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Deterministic spec</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Red spec / fail-closed</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-green-bg, #EDF4EC)" stroke="var(--dg-green-stroke, #3A6B4C)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Green PR handoff</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: SPEC AUTHORING & FAILING BASELINE                       -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="184" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Spec Contract</text>
+    <text x="32" y="189" class="railTitle">(Test-First)</text>
+    <text x="32" y="216" class="railDesc">Pin site invariants before</text>
+    <text x="32" y="234" class="railDesc">the coding agent touches</text>
+    <text x="32" y="252" class="railDesc">implementation files.</text>
+    <rect x="32" y="270" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="286" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">RUNS IN ~90MS</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="120" width="1064" height="184" rx="3"/>
+    <rect x="225" y="121" width="1062" height="182" rx="2" fill="url(#dgDotGridSpec)"/>
+
+    <!-- Card S1: Define target invariant -->
+    <rect class="cardShadow" x="249" y="135" width="322" height="154" rx="3"/>
+    <rect class="card" x="246" y="132" width="322" height="154" rx="3"/>
+    <rect x="248" y="134" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph S1: checklist -->
+    <path class="glyphBlue" d="M 261 151 L 264 154 L 269 148 M 261 160 L 273 160"/>
+    <text x="282" y="160" class="stepMono" fill="var(--dg-blue-ink, #264163)">S1</text>
+    <text x="552" y="160" text-anchor="end" class="roleMono">REQUIREMENT</text>
+    <text x="262" y="188" class="cardTitle">Define target invariant</text>
+    <text x="262" y="209" class="cardSub">Encode header, slug, or theme</text>
+    <text x="262" y="227" class="cardSub">rules in zero-dep Node assertions.</text>
+    <rect class="stripBlue" x="260" y="242" width="294" height="34" rx="2"/>
+    <text x="272" y="263" class="codeBlue">assert(has(hdr, "font-src 'self'"))</text>
+
+    <!-- Card S2: Chamfered Failing-Spec Gate -->
+    <polygon class="cardShadow" points="598,135 906,135 920,149 920,289 598,289"/>
+    <polygon class="cardChamferErr" points="595,132 903,132 917,146 917,286 595,286"/>
+    <rect x="597" y="134" width="305" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph S2: fail octagon -->
+    <polygon class="glyphRed" points="614,148 620,148 623,151 623,157 620,160 614,160 611,157 611,151"/>
+    <text x="631" y="160" class="stepMono" fill="var(--dg-red-ink, #84291D)">S2</text>
+    <text x="895" y="160" text-anchor="end" class="roleMono">FAILING SPEC GATE</text>
+    <text x="611" y="188" class="cardTitle">Confirm red baseline</text>
+    <text x="611" y="209" class="cardSub">Run the suite first so a real</text>
+    <text x="611" y="227" class="cardSub">failure proves the check bites.</text>
+    <rect class="stripRed" x="609" y="242" width="294" height="34" rx="2"/>
+    <text x="621" y="263" class="codeRed">node tests/site.test.js -&gt; 1 failed</text>
+
+    <!-- Card S3: Contract + Failing Spec Handoff -->
+    <rect class="cardShadow" x="947" y="135" width="322" height="154" rx="3"/>
+    <rect class="card" x="944" y="132" width="322" height="154" rx="3"/>
+    <rect x="946" y="134" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S3: contract page -->
+    <path class="glyph" d="M 961 148 L 971 148 L 971 161 L 961 161 Z M 964 153 L 968 153 M 964 157 L 968 157"/>
+    <text x="980" y="160" class="stepMono" fill="var(--dg-ink, #181816)">S3</text>
+    <text x="1250" y="160" text-anchor="end" class="roleMono">REPO CONTEXT</text>
+    <text x="960" y="188" class="cardTitle">Hand off contract + spec</text>
+    <text x="960" y="209" class="cardSub">Agent reads AGENTS.md and the</text>
+    <text x="960" y="227" class="cardSub">failing test rather than prose.</text>
+    <rect class="stripNeutral" x="958" y="242" width="294" height="34" rx="2"/>
+    <text x="970" y="263" class="codeMono">read: AGENTS.md + tests/site.test.js</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: RED / GREEN LOOP BOUNDARY (Pin 01)               -->
+    <!-- ================================================================ -->
+    <text x="32" y="334" class="railCode" fill="var(--dg-orange-ink, #863510)">LOOP GATE</text>
+    <line class="boundaryLine" x1="224" y1="330" x2="1288" y2="330"/>
+    <polygon class="boundaryChamfer" points="454,313 900,313 912,325 912,347 454,347"/>
+    <text x="683" y="335" text-anchor="middle" class="boundaryText">RED / GREEN LOOP BOUNDARY · NO UNTESTED DIFFS</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: AGENT IMPLEMENTATION & FAST VERIFICATION                -->
+    <!-- ================================================================ -->
+    <rect x="206" y="366" width="3" height="206" fill="var(--dg-ink-2, #464541)"/>
+    <text x="32" y="388" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 02</text>
+    <text x="32" y="414" class="railTitle">Agent Edit</text>
+    <text x="32" y="437" class="railTitle">&amp; Fast Loop</text>
+    <text x="32" y="464" class="railDesc">Agent patches files and</text>
+    <text x="32" y="482" class="railDesc">reruns fast local checks</text>
+    <text x="32" y="500" class="railDesc">until every assertion passes.</text>
+    <rect x="32" y="522" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="538" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">ITERATE ON RED</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="366" width="1064" height="206" rx="3"/>
+    <rect x="225" y="367" width="1062" height="204" rx="2" fill="url(#dgDotGridSpec)"/>
+
+    <!-- Card A1: Agent diff -->
+    <rect class="cardShadow" x="249" y="383" width="322" height="152" rx="3"/>
+    <rect class="card" x="246" y="380" width="322" height="152" rx="3"/>
+    <rect x="248" y="382" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph A1: edit cursor -->
+    <path class="glyph" d="M 261 399 L 269 391 L 273 395 L 265 403 L 261 403 Z"/>
+    <text x="282" y="405" class="stepMono" fill="var(--dg-ink, #181816)">A1</text>
+    <text x="552" y="405" text-anchor="end" class="roleMono">AGENT DIFF</text>
+    <text x="262" y="433" class="cardTitle">Patch implementation</text>
+    <text x="262" y="454" class="cardSub">Write the minimal code or</text>
+    <text x="262" y="472" class="cardSub">content change inside the sandbox.</text>
+    <rect class="stripNeutral" x="260" y="486" width="294" height="34" rx="2"/>
+    <text x="272" y="507" class="codeMono">edit: src/ + public/_headers</text>
+
+    <!-- Card A2: Zero-dep Node suites -->
+    <rect class="cardShadow" x="598" y="383" width="322" height="152" rx="3"/>
+    <rect class="card" x="595" y="380" width="322" height="152" rx="3"/>
+    <rect x="597" y="382" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph A2: terminal >_ -->
+    <path class="glyphBlue" d="M 610 395 L 615 399 L 610 403 M 617 404 L 623 404"/>
+    <text x="631" y="405" class="stepMono" fill="var(--dg-blue-ink, #264163)">A2</text>
+    <text x="901" y="405" text-anchor="end" class="roleMono">NODE SPEC RUN</text>
+    <text x="611" y="433" class="cardTitle">Run zero-dep suites</text>
+    <text x="611" y="454" class="cardSub">Check 110 site assertions plus</text>
+    <text x="611" y="472" class="cardSub">internal link resolution in 90ms.</text>
+    <rect class="stripBlue" x="609" y="486" width="294" height="34" rx="2"/>
+    <text x="621" y="507" class="codeBlue">npm test -&gt; 110 + links (0.09s)</text>
+
+    <!-- Card A3: Strict voice & Astro check -->
+    <rect class="cardShadow" x="947" y="383" width="322" height="152" rx="3"/>
+    <rect class="card" x="944" y="380" width="322" height="152" rx="3"/>
+    <rect x="946" y="382" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph A3: braces -->
+    <path class="glyphBlue" d="M 963 393 Q 960 393 960 396 L 960 398 L 958 400 L 960 402 L 960 404 Q 960 407 963 407 M 969 393 Q 972 393 972 396 L 972 398 L 974 400 L 972 402 L 972 404 Q 972 407 969 407"/>
+    <text x="982" y="405" class="stepMono" fill="var(--dg-blue-ink, #264163)">A3</text>
+    <text x="1250" y="405" text-anchor="end" class="roleMono">LINT + SCHEMA</text>
+    <text x="960" y="433" class="cardTitle">Check guardrails &amp; types</text>
+    <text x="960" y="454" class="cardSub">Catch voice tells, staging leaks,</text>
+    <text x="960" y="472" class="cardSub">and Astro schema errors locally.</text>
+    <rect class="stripBlue" x="958" y="486" width="294" height="34" rx="2"/>
+    <text x="970" y="507" class="codeBlue">lint-content --strict &amp;&amp; check</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: PRE-MERGE BUILD & HUMAN PR GATE                         -->
+    <!-- ================================================================ -->
+    <rect x="206" y="596" width="3" height="184" fill="var(--dg-green-stroke, #3A6B4C)"/>
+    <text x="32" y="618" class="railCode" fill="var(--dg-green-ink, #2B5239)">ZONE 03</text>
+    <text x="32" y="644" class="railTitle">Pre-Merge</text>
+    <text x="32" y="667" class="railTitle">&amp; PR Gate</text>
+    <text x="32" y="694" class="railDesc">Only green builds reach</text>
+    <text x="32" y="712" class="railDesc">human review; drift halts</text>
+    <text x="32" y="730" class="railDesc">before PR or merge.</text>
+    <polygon points="32,746 144,746 154,756 154,770 32,770" fill="var(--dg-green-bg, #EDF4EC)" stroke="var(--dg-green-stroke, #3A6B4C)" stroke-width="1"/>
+    <text x="90" y="762" text-anchor="middle" class="railPillMono" fill="var(--dg-green-ink, #2B5239)">GREEN TO REVIEW</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="596" width="1064" height="184" rx="3"/>
+    <rect x="225" y="597" width="1062" height="182" rx="2" fill="url(#dgDotGridSpec)"/>
+
+    <!-- Card G1: Full static build -->
+    <rect class="cardShadow" x="249" y="611" width="322" height="140" rx="3"/>
+    <rect class="card" x="246" y="608" width="322" height="140" rx="3"/>
+    <rect x="248" y="610" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G1: build box -->
+    <rect class="glyphBlue" x="261" y="623" width="11" height="11" rx="1"/>
+    <path class="glyphBlue" d="M 264 629 L 266 631 L 270 626"/>
+    <text x="282" y="633" class="stepMono" fill="var(--dg-blue-ink, #264163)">G1</text>
+    <text x="552" y="633" text-anchor="end" class="roleMono">STATIC BUILD</text>
+    <text x="262" y="659" class="cardTitle">Verify static bundle</text>
+    <text x="262" y="679" class="cardSub">Compile all routes, MDX, and OG</text>
+    <text x="262" y="697" class="cardSub">images into static output.</text>
+    <rect class="stripBlue" x="260" y="708" width="294" height="30" rx="2"/>
+    <text x="272" y="727" class="codeBlue">npm run build -&gt; exit 0</text>
+
+    <!-- Card G2: Chamfered Human PR Gate -->
+    <polygon class="cardShadow" points="598,611 906,611 920,625 920,751 598,751"/>
+    <polygon class="cardChamferGate" points="595,608 903,608 917,622 917,748 595,748"/>
+    <rect x="597" y="610" width="305" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G2: gate interlock -->
+    <path class="glyphOrange" d="M 611 623 L 611 634 M 616 628 L 623 628 M 620 625 L 623 628 L 620 631"/>
+    <text x="631" y="633" class="stepMono" fill="var(--dg-orange-ink, #863510)">G2</text>
+    <text x="895" y="633" text-anchor="end" class="roleMono">HUMAN PR GATE</text>
+    <text x="611" y="659" class="cardTitle">Review intent on green</text>
+    <text x="611" y="679" class="cardSub">Inspect architecture and specs</text>
+    <text x="611" y="697" class="cardSub">once automated checks are green.</text>
+    <rect class="stripGreen" x="609" y="708" width="294" height="30" rx="2"/>
+    <text x="621" y="727" class="codeGreen">110 site + links valid -&gt; PR</text>
+
+    <!-- Card G3: Chamfered Crimson Fail-Closed Halt -->
+    <polygon class="cardShadow" points="947,611 1255,611 1269,625 1269,751 947,751"/>
+    <polygon class="cardChamferErr" points="944,608 1252,608 1266,622 1266,748 944,748"/>
+    <rect x="946" y="610" width="305" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph G3: halt octagon -->
+    <polygon class="glyphRed" points="963,623 969,623 972,626 972,632 969,635 963,635 960,632 960,626"/>
+    <text x="980" y="633" class="stepMono" fill="var(--dg-red-ink, #84291D)">G3</text>
+    <text x="1244" y="633" text-anchor="end" class="roleMono">SAFE FLOOR</text>
+    <text x="960" y="659" class="cardTitle">Fail-closed regression halt</text>
+    <text x="960" y="679" class="cardSub">Block merge on broken slugs, CSP</text>
+    <text x="960" y="697" class="cardSub">drift, or placeholder UI tokens.</text>
+    <rect class="stripRed" x="958" y="708" width="294" height="30" rx="2"/>
+    <text x="970" y="727" class="codeRed">exit 1: broken /blog/ link</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsSpec">
+      <!-- Zone 01 horizontal arrows: S1 -> S2 -> S3 -->
+      <circle cx="568" cy="209" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="209" x2="589" y2="209" marker-end="url(#arSpecInk)"/>
+      <circle cx="917" cy="209" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="920" y1="209" x2="938" y2="209" marker-end="url(#arSpecInk)"/>
+
+      <!-- S3 down across Red/Green Loop Boundary (Pin 01) into A1 -->
+      <circle cx="1105" cy="286" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1105 290 L 1105 297 Q 1105 303 1099 303 L 413 303 Q 407 303 407 309 L 407 374" marker-end="url(#arSpecOrange)"/>
+      <circle cx="407" cy="380" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at boundary crossing -->
+      <circle class="pinCircle" cx="430" cy="330" r="10"/>
+      <text class="pinNum" x="430" y="334" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal arrows: A1 -> A2 -> A3 -->
+      <circle cx="568" cy="456" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="456" x2="589" y2="456" marker-end="url(#arSpecInk)"/>
+      <circle cx="917" cy="456" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="920" y1="456" x2="938" y2="456" marker-end="url(#arSpecBlue)"/>
+
+      <!-- Crimson Retry Loop inside Zone 02: A2 & A3 failures return to A1 (Pin 02) -->
+      <circle cx="756" cy="532" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="1065" cy="532" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 1065 536 L 1065 548 Q 1065 554 1059 554 L 413 554 Q 407 554 407 548 L 407 538" marker-end="url(#arSpecRed)"/>
+      <path class="wireRed" d="M 756 536 L 756 548 Q 756 554 750 554 L 413 554"/>
+      <circle cx="407" cy="532" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+
+      <rect x="498" y="544" width="166" height="20" rx="2" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+      <text x="581" y="558" text-anchor="middle" class="noteTagRed">fail -&gt; patch &amp; rerun</text>
+
+      <!-- Datum Pin 02 on retry loop -->
+      <circle class="pinCircle" cx="476" cy="554" r="10"/>
+      <text class="pinNum" x="476" y="558" text-anchor="middle">02</text>
+
+      <!-- Green Pass Descent from A3 into Zone 03 G1 (Pin 03) -->
+      <circle cx="1145" cy="532" r="3.5" fill="var(--dg-green-stroke, #3A6B4C)"/>
+      <path class="wireGreen" d="M 1145 536 L 1145 578 Q 1145 584 1139 584 L 413 584 Q 407 584 407 590 L 407 602" marker-end="url(#arSpecGreen)"/>
+      <circle cx="407" cy="608" r="3.5" fill="var(--dg-green-stroke, #3A6B4C)"/>
+
+      <rect x="780" y="574" width="136" height="20" rx="2" fill="var(--dg-green-bg, #EDF4EC)" stroke="var(--dg-green-stroke, #3A6B4C)" stroke-width="1"/>
+      <text x="848" y="588" text-anchor="middle" class="noteTagGreen">all specs green</text>
+
+      <!-- Datum Pin 03 on green descent -->
+      <circle class="pinCircle" cx="758" cy="584" r="10"/>
+      <text class="pinNum" x="758" y="588" text-anchor="middle">03</text>
+
+      <!-- Zone 03: G1 -> G2 (Green pass) and G1 -> G3 (Red fail-closed floor) -->
+      <circle cx="568" cy="678" r="3.5" fill="var(--dg-green-stroke, #3A6B4C)"/>
+      <line class="wireGreen" x1="572" y1="678" x2="589" y2="678" marker-end="url(#arSpecGreen)"/>
+      <circle cx="595" cy="678" r="3.5" fill="var(--dg-green-stroke, #3A6B4C)"/>
+
+      <circle cx="407" cy="748" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 407 752 L 407 758 Q 407 764 413 764 L 1099 764 Q 1105 764 1105 758 L 1105 754" marker-end="url(#arSpecRed)"/>
+      <circle cx="1105" cy="748" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+      <rect x="668" y="754" width="176" height="20" rx="2" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+      <text x="756" y="768" text-anchor="middle" class="noteTagRed">drift -&gt; block merge</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Engineering rule: write executable assertions before agent edits so silent regressions fail locally in milliseconds.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Test-first verification loop for coding agents. Pin 01 marks the red/green boundary handing written invariants and a failing baseline into the agent edit loop, Pin 02 marks the fast crimson retry loop on test or lint failure, and Pin 03 marks green runs advancing to static build verification and human PR review.
+  </figcaption>
+</figure>

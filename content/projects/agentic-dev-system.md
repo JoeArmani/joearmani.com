@@ -1,6 +1,6 @@
 ---
 title: "Agentic Development System"
-description: "A spec-driven, multi-agent workflow for test-driven development across production JavaScript codebases, built to work with Antigravity, Cursor, Claude Code, Gemini CLI, and Codex."
+description: "How a custom TDD and agent-contract workflow evolved from heavy outer-loop plumbing into a thin repository layer for modern coding harnesses."
 status: "Active"
 tags: ["AI/ML", "Agentic", "JavaScript", "TDD"]
 order: 2
@@ -9,30 +9,22 @@ featured: true
 
 ## Overview
 
-A structured development workflow that helps AI coding tools (Antigravity, Cursor, Claude Code, Gemini CLI, and Codex) work reliably in production codebases without context rot or regression. Built around an agent contract pattern: a single `AGENTS.md` file per repository that any coding client can read and follow.
+A lightweight repository architecture that keeps AI coding harnesses reliable in production JavaScript, TypeScript, and Astro codebases. Originally built in 2025 as an outer-loop harness (`.task/` working-memory folders, prompt-file-per-task scaffolding, model-budget rules, and a standalone review engine across 3 client apps and 1 Cloud Functions backend), roughly 80% of that custom orchestration moved natively into modern clients led by Antigravity alongside Claude Code and Codex.
 
-## The Problem
+## What Modern Harnesses Absorbed
 
-AI coding tools lose context across long sessions, introduce subtle regressions, and drift from repository conventions as codebases grow.
+Modern agent harnesses now handle multi-step planning, execution splitting, isolated subagent workspaces, context compaction, and sandboxed browser or terminal checks directly out of the box. Maintaining duplicate shell wrappers, custom `.task/` state directories, and manual token-threshold files added friction without improving patch quality once native Plan/Execute loops matured.
 
-## The Approach
+## What Still Lives in Every Repository
 
-The workflow uses three core patterns:
+The thin 20% that stays valuable across tools is explicit, portable repository structure:
 
-**Agent contracts (`AGENTS.md`):** A single markdown file per repo that specifies exact commands, constraints, and step-by-step workflows, keeping the setup portable across editors and CLI clients.
+**Portable agent contracts (`AGENTS.md`):** A concise single-file contract per repo lists exact dev, build, and test commands alongside stack invariants and privacy rules. Antigravity, Claude Code, and Codex all honor it directly without custom translation layers.
 
-**Test-driven development workflow:** Every task starts with a planning phase that produces test specifications before any implementation code. The agent writes failing tests first, then implements until they pass. Writing tests against the spec first catches misunderstood requirements before implementation drifts.
+**On-demand domain skills (`SKILL.md`):** Task-specific playbooks for diagramming, voice checking, and batch review load only when a job needs them. That separation keeps routine coding sessions free of irrelevant prompt weight.
 
-**Structured review engine:** A local code review system that produces structured JSON + markdown findings, enabling consistent quality checks both pre-PR (self-review) and post-PR (automated review).
-
-## Technical Details
-
-- Covers 3 client-side JavaScript apps and 1 server-side app (Cloud Functions)
-- Firebase/Firestore + GCP stack
-- Two-tier verification: fast CI checks + local Firebase emulator testing
-- Prompt-file-per-task pattern for reproducible agent behavior
-- Task working memory (.task/ directory) for context continuity
+**Executable test specs and CI linters:** Fast, zero-dependency test suites (`tests/site.test.js`, `tests/links.test.js`, and Firebase emulator checks) pair with strict content linters (`scripts/lint-content.mjs`) written before implementation edits. Drift fails deterministically at commit time.
 
 ## Status
 
-Actively in use across production codebases. Iterating on the review engine and multi-repo consistency.
+Actively used as a lean repo-contract and verification pattern across `courtmix.net`, `joearmani.com`, and client Firebase/GCP services. The heavy custom outer-loop wrappers from 2025 are retired.

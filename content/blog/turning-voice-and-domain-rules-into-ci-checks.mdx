@@ -1,0 +1,123 @@
+---
+title: "Turning Voice and Domain Rules Into CI Checks"
+description: "Style instructions pasted into chat drift after a few paragraphs. Pairing versioned SKILL.md contracts with deterministic Node linters catches voice tells and privacy red-lines before commit."
+date: "2027-02-04"
+tags:
+  - AI/ML
+  - Tooling
+  - Content Systems
+  - Verification
+draft: true
+featured: false
+readingTime: 8
+---
+
+import VoiceGovernanceLoopDiagram from '../../src/components/diagrams/VoiceGovernanceLoopDiagram.astro';
+
+Pasting a style guide into a chat window works for about two paragraphs. By the third section of a draft, or the fortieth item in a batch, the model reverts to its default house habits.
+
+You start seeing balanced contrast headings, punchy one-sentence paragraph triplets, marketing adjectives nobody in your field actually says, and em dashes everywhere. Worse, domain boundaries slip in the same quiet way. An internal metric from last quarter stays in an old draft, or a place description claims an amenity the source data never established.
+
+Reviewing all of that by hand does not scale, and asking a second LLM prompt to "check the voice" misses half the mechanical tells for the exact same reason the writer introduced them. Across three production workflows I run, the fix has been closing the loop between two files in Git: a version-controlled `SKILL.md` contract that guides generation, and a deterministic Node linter that fails builds before anything ships.
+
+<VoiceGovernanceLoopDiagram />
+
+**How to read this diagram.** Three zones trace how voice and domain rules move from guidance into hard enforcement. In Zone 01 at top, versioned `SKILL.md` contracts (`email`, `courtmix-voice`, `brand-voice`) feed into LLM drafting and review passes to produce candidate MDX posts, derivative kits, or batch JSON. Pin 01 marks the deterministic gate boundary into Zone 02, where `scripts/lint-content.mjs` strips fenced code blocks and runs fast regex, threshold, and red-line checks at zero token cost before Astro typechecking and build steps. In Zone 03 at bottom, Pin 02 marks fail-closed exits that report exact file paths and violation counts so recurring tells get patched back into both `SKILL.md` and the linter, while Pin 03 marks passing artifacts reaching human sign-off and publish.
+
+## Where style prompts quietly break down
+
+When people notice an LLM draft sounds synthetic, they usually blame vocabulary first. Swapping out cliché adjectives helps, yet the bigger giveaway is structural rhythm.
+
+Left unchecked over a 1,500-word article, models default to predictable templates. Headings turn into paired contrasts. Paragraphs shrink into single-sentence punchlines stacked three or four deep. Sentences end with participial commentary clauses tacked onto plain facts to make them sound profound.
+
+In short-form copy, those habits hurt readability. In operational systems, domain drift creates real liability. A B2B outreach email that invents a case study detail or repeats the same subject line five times in twenty sends burns domain reputation. A local court directory entry that guesses lighting hours or implies an official partnership breaks user trust the moment someone drives to the park.
+
+Prompt engineering alone leaves every rule probabilistic. Even when a model understands a rule in paragraph one, attention dilutes as context fills up with recipient records, code snippets, and earlier sections. You need something outside the token stream checking the output bytes on disk.
+
+## Case 1: Governance in a 450-email weekly outreach pipeline
+
+The first place I saw `SKILL.md` pay off was the outreach pipeline for my consulting company, a B2B software engineering and cloud consulting firm. As I wrote in [my breakdown of that manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/), the workflow generates roughly 450 follow-up emails per week, around 90 recipients per day.
+
+We wanted personalized outreach referencing a recipient's industry and a matching engagement model without letting a batch turn into template spam. That required rules that were both editorial and numerical:
+
+- Subject lines cannot repeat more than four times across a 20-email batch.
+- No single service offering can take more than 40% of a batch.
+- Every core case study has to appear at least twice per ten emails.
+- Two recipients at the same institution cannot receive matching subject lines, service angles, or case studies.
+
+Trying to maintain those rules inside one sprawling generation prompt broke down fast whenever we tweaked a service description or added a new case study. Instead, the governance rules moved into a single ~200-line `SKILL.md` entry point backed by companion files for voice constraints, case studies, and structural examples.
+
+That single source of truth feeds both a Sonnet generation session and a separate Opus review pass, followed by a strict Python `import` parser that rejects malformed fields and an explicit `approve` gate before SendGrid sends anything. Whenever an operator spots a new failure mode during the ~15 minutes of daily review, such as two contacts at the same company getting identical CTAs or a greeting format drifting, that edge case goes into `SKILL.md` right after the batch. Because the contract lives in Git, the fix sticks for every future run.
+
+## Case 2: Keeping 5,000+ CourtMix descriptions honest
+
+Voice rules carry an extra constraint on [CourtMix](https://courtmix.net/), where the directory now covers 5,000+ places across Colorado, Kansas, Michigan, and Arizona. The underlying pipeline combines AI extraction + independent verification, with human approval on merges and hard-to-undo changes.
+
+When generating public place descriptions, directory cards, headlines, and FAQs, sounding helpful means sounding like a knowledgeable local player who actually checked the park sign. That pushed us to write `courtmix-voice` as a two-layer skill: a shared `voice-guide.md` covering general AI-tell bans and punctuation limits, paired with a domain `guide.md` tuned for racquet-sports venues.
+
+On the surface, `courtmix-voice` bans exclamation marks, em dashes, brochure praise, and inflated linking verbs. Below the surface, the domain rules do heavier work:
+
+1. **Vocabulary boundaries:** Copy says "courts" rather than "facilities," "open to the public" rather than "publicly accessible," and "places" rather than treating every park as a commercial business.
+2. **Venue-specific structure and caps:** Public park descriptions lead with court count, surface, and lighting, followed by access info in two sentences max. Full place descriptions stay under 100 words, and preview cards stay under 60 words.
+3. **Zero pipeline leakage:** Descriptions never expose internal terms like "source data" or "according to the data," and sparse records stay short instead of padding three sentences around missing info or telling users to call and confirm.
+4. **Strict factual grounding:** Every claim about surfaces, court counts, or lighting must match the structured record fields rather than training-data guesses.
+
+When a city parks record only confirms four hard courts and dawn-to-dusk hours, `courtmix-voice` forces a tight two-sentence summary and stops. Consistency across thousands of listings comes from keeping those constraints in a single versioned skill rather than rewriting prompts per batch.
+
+## Case 3: Turning joearmani.com voice rules into a strict CI linter
+
+Documenting rules in `SKILL.md` catches most drift during drafting, yet subtle patterns still slip past human eyes when you edit quickly. On this site, the turning point was watching heading and inline contrast tells sneak into a draft even after a careful manual pass.
+
+In [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), the core rule was letting models handle ambiguity while plain code owns schemas, arithmetic, and verification gates. Writing and editing on `joearmani.com` follows that same split. `brand-voice.md` documents how I write, and `scripts/lint-content.mjs` turns the countable parts of that guide into a `--strict` Node CLI that runs before commit and during CI checks.
+
+Here is the actual shape of the voice and red-line checks inside `scripts/lint-content.mjs`:
+
+```js
+const headingContrast =
+  prose.match(/^#{1,6}\s+[^\n]*,\s*(?:not|never)\s+[^\n]+/gim) || [];
+const boldContrast =
+  prose.match(/\*\*[^*\s][^*\n]{0,80},\s*(?:not|never)\s+[^*\n]{1,60}[^*\s]\*\*/gi) || [];
+if (headingContrast.length + boldContrast.length > 0) {
+  warnings.push(
+    `"This, not that" contrast in heading or bold callout (${headingContrast.length + boldContrast.length}x; state positively)`
+  );
+}
+
+const inlineCommaNot =
+  prose.match(/\b[a-z0-9"`'-]+\s*,\s+(?:not|never)\s+[a-z0-9"`'-]+/gi) || [];
+const maxCommaNot = isLongForm ? 3 : 0;
+if (inlineCommaNot.length > maxCommaNot) {
+  warnings.push(
+    `Inline "X, not Y" contrast phrases (${inlineCommaNot.length}x; limit ${maxCommaNot})`
+  );
+}
+```
+
+A few implementation details make a script like this practical instead of noisy:
+
+**Strip non-prose before scanning.** The linter runs `stripNonProse()` on Markdown bodies first to remove fenced code blocks, JSX `import` statements, and self-closing component tags. That way, showing a regex or documenting a banned pattern inside a fenced example does not trigger false positives against the article itself.
+
+**Separate hard errors from `--strict` warnings.** Hard errors always exit `1`: staging or localhost URL leaks, em dashes inside YAML frontmatter descriptions, missing required fields on published posts, stale metrics (such as guarding the updated ~15 minutes daily review metric on the email pipeline post), and proprietary CourtMix red-line terms. Voice checks emit warnings in default mode and fail the run when `--strict` is passed.
+
+**Calibrate thresholds by format.** Long-form blog posts and Medium syndications allow up to two em dashes in prose (though zero is preferred) and up to three inline contrast phrases, while short-form drafts like LinkedIn posts, X posts, newsletters, and scripts enforce a hard ceiling of zero. Consecutive single-sentence prose paragraphs fail at three in a row, rhetorical question clusters fail at three questions in one paragraph, and trailing participial summary clauses fail on the first match.
+
+**Run deterministic checks before spending reviewer tokens.** Every package runs `lint-content.mjs --strict`, local link resolution, Astro typechecking, and a full static build in milliseconds before any cold model verifier or human ever reads the files.
+
+## What belongs in SKILL.md vs. a linter
+
+Not every writing judgment can be captured with a regular expression, and trying to regex-match every nuance turns a linter into a brittle mess. The split between the two layers works best when each side owns what it handles reliably.
+
+Keep qualitative judgment inside `SKILL.md`:
+
+- Audience calibration, such as translating technical jargon into operational terms for business readers or keeping engineering notes direct for peers.
+- Narrative ordering, such as leading every section with a concrete incident, commit, or dataset count before stating the lesson.
+- Domain vocabulary preferences and factual boundaries that require reading surrounding context.
+
+Move countable and non-negotiable invariants into deterministic scripts:
+
+- Secret, staging URL, and private red-line patterns that must never reach a public commit.
+- Stale metric regression guards when numbers change across updates.
+- Structural caps: character budgets, em-dash counts, contrast heading patterns, staccato paragraph streaks, and required frontmatter fields.
+- Post-edit integrity checks so changing two lines after a review invalidates prior approval until checks rerun.
+
+Running both layers together changes how editing feels. When `--strict` flags four inline contrasts or a trailing participial tail in `linkedin.md`, you fix the exact line in ten seconds and rerun the script until every file in the package prints `PASS`. Over time, each new tell you catch in review gets added to `SKILL.md` so models generate cleaner first drafts, and added to the linter so old habits stay locked out of `main`.
