@@ -1,6 +1,6 @@
 ---
 title: "Agentic Development System"
-description: "How a custom TDD and agent-contract workflow evolved from heavy outer-loop plumbing into a thin repository layer for modern coding harnesses."
+description: "How a custom TDD and agent-contract workflow evolved from heavy wrapper scripts into a thin repository setup for modern coding apps."
 status: "Active"
 tags: ["AI/ML", "Agentic", "JavaScript", "TDD"]
 order: 2
@@ -9,22 +9,22 @@ featured: true
 
 ## Overview
 
-A lightweight repository architecture that keeps AI coding harnesses reliable in production JavaScript, TypeScript, and Astro codebases. Originally built in 2025 as an outer-loop harness (`.task/` working-memory folders, prompt-file-per-task scaffolding, model-budget rules, and a standalone review engine across 3 client apps and 1 Cloud Functions backend), roughly 80% of that custom orchestration moved natively into modern clients led by Antigravity alongside Claude Code and Codex.
+A lightweight repository setup that keeps AI coding apps reliable across JavaScript, TypeScript, and Astro codebases. Originally built in 2025 as an outer-loop wrapper system (`.task/` working-memory folders, prompt-file-per-task templates, model-budget rules, and custom review runners across 3 client apps and 1 Cloud Functions backend), roughly 80% of that scaffolding moved straight into modern clients led by Antigravity alongside Claude Code and Codex.
 
-## What Modern Harnesses Absorbed
+## What Coding Apps Absorbed
 
-Modern agent harnesses now handle multi-step planning, execution splitting, isolated subagent workspaces, context compaction, and sandboxed browser or terminal checks directly out of the box. Maintaining duplicate shell wrappers, custom `.task/` state directories, and manual token-threshold files added friction without improving patch quality once native Plan/Execute loops matured.
+Modern coding apps now handle multi-step planning, context compaction, isolated worker workspaces, and sandboxed terminal or browser checks directly out of the box. Maintaining duplicate shell wrappers, custom `.task/` state directories, and manual token-threshold files added friction without improving patch quality once built-in planning and session tracking matured.
 
 ## What Still Lives in Every Repository
 
-The thin 20% that stays valuable across tools is explicit, portable repository structure:
+The thin 20% that stays useful across tools is explicit, portable repository structure:
 
-**Portable agent contracts (`AGENTS.md`):** A concise single-file contract per repo lists exact dev, build, and test commands alongside stack invariants and privacy rules. Antigravity, Claude Code, and Codex all honor it directly without custom translation layers.
+**Portable ground rules (`AGENTS.md`):** A short root file lists exact dev, build, and test commands alongside stack rules and privacy boundaries. Antigravity, Claude Code, and Codex all read it directly without custom translation scripts.
 
-**On-demand domain skills (`SKILL.md`):** Task-specific playbooks for diagramming, voice checking, and batch review load only when a job needs them. That separation keeps routine coding sessions free of irrelevant prompt weight.
+**Optional workflow guides (`SKILL.md`):** Task-specific playbooks for diagramming, voice checking, and batch review load only when a job needs them. That separation keeps routine bug fixes free of irrelevant prompt weight.
 
-**Executable test specs and CI linters:** Fast, zero-dependency test suites (`tests/site.test.js`, `tests/links.test.js`, and Firebase emulator checks) pair with strict content linters (`scripts/lint-content.mjs`) written before implementation edits. Drift fails deterministically at commit time.
+**Test-first specs and CI linters:** Fast, zero-dependency test suites (`tests/site.test.js`, `tests/links.test.js`, and Firebase emulator checks) pair with strict content linters (`scripts/lint-content.mjs`) written before implementation edits. Mistakes fail cleanly in seconds at commit time.
 
 ## Status
 
-Actively used as a lean repo-contract and verification pattern across `courtmix.net`, `joearmani.com`, and client Firebase/GCP services. The heavy custom outer-loop wrappers from 2025 are retired.
+Actively used as a lean repo-contract and test-first pattern across `courtmix.net`, `joearmani.com`, and client Firebase/GCP services. The heavy custom wrapper scripts from 2025 are retired.
