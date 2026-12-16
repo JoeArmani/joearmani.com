@@ -20,7 +20,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="ldiPlateTitle">Three Guardrails for 20-Year Datasets</title>
-    <desc id="ldiPlateDesc">Three architectural zones rendered as a technical blueprint plate for long-horizon data integrity. Zone 01 captures raw source snapshots, separates null from false and zero, and emits typed candidate JSON. Pin 01 marks the chamfered terracotta provenance and type gate descending into Zone 02 deterministic slate checks: source digest verification, explicit missingness reason codes, and an append-only event log. Zone 03 across the bottom pairs a chamfered crimson quarantine halt for silent overwrites or missing provenance, Pin 02 leading into a chamfered terracotta human approval gate for merges and hard-to-undo writes, and Pin 03 feeding a 20-year traceable analyst query view.</desc>
+    <desc id="ldiPlateDesc">Three architectural zones showing how raw records become data an analyst can trust 20 years later. Zone 01 captures raw source snapshots, separates null from false and zero, and emits typed candidate JSON. Pin 01 marks the provenance and type gate descending into Zone 02 plain-code checks: source digest verification, explicit missingness reason codes, and an append-only event log. Zone 03 across the bottom pairs a quarantine halt for silent overwrites or missing provenance, Pin 02 leading into a human approval gate for merges and hard-to-undo writes, and Pin 03 feeding a 20-year traceable analyst query view.</desc>
     <defs>
       <pattern id="dgDotGridLdi" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -109,9 +109,9 @@
     <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
     <text x="924" y="49" class="keyLabel">Raw intake</text>
     <rect x="1088" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
-    <text x="1108" y="49" class="keyLabel">Verified slate ledger</text>
+    <text x="1108" y="49" class="keyLabel">Verified ledger</text>
     <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
-    <text x="924" y="73" class="keyLabel">Chamfered gate</text>
+    <text x="924" y="73" class="keyLabel">Type &amp; human gate</text>
     <polygon points="1088,63 1096,63 1100,67 1100,75 1088,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
     <text x="1108" y="73" class="keyLabel">Quarantine halt</text>
 
@@ -357,6 +357,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Long-horizon data integrity pipeline. Pin 01 marks raw source snapshots, separated null/false/zero values, and typed candidate JSON crossing the provenance and type gate into deterministic verification. Pin 02 marks merges and hard-to-undo writes routing through a human approval gate, while Pin 03 marks append-only history and missingness codes feeding a 20-year traceable query view.
+    Figure 1. Long-horizon data integrity pipeline. Pin 01 marks raw source snapshots, separated null, false, and zero values, and typed candidate JSON crossing the provenance and type gate into plain-code verification. Pin 02 marks merges and hard-to-undo writes routing through a human approval gate, while Pin 03 marks append-only history and missingness codes feeding a 20-year traceable query view.
   </figcaption>
 </figure>

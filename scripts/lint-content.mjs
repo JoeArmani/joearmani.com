@@ -388,6 +388,15 @@ function lintFile(absPath) {
     }
   }
 
+  const whetherSweeps = [
+    ...(prose.match(/(?:^|[.!?]\s+)whether\s+[^.!?\n]{3,160}\bor\b/gim) || []),
+    ...(prose.match(/,\s+whether\s+(?:you(?:'re|\s+are)?|we(?:'re|\s+are)?|I(?:'m|\s+am)?|the\s+\w+\s+is|your\s+\w+\s+is)\b[^.!?\n]{2,120}\bor\b/gi) || []),
+    ...(prose.match(/\bit doesn't matter (?:if|whether)\s+you(?:'re|\s+are)\b/gi) || []),
+  ];
+  if (whetherSweeps.length > 0) {
+    warnings.push(`Rhetorical "Whether X or Y" sweep (${whetherSweeps.length}x; cut the audience/range roll-call and state the point directly)`);
+  }
+
   return { relPath, errors, warnings };
 }
 

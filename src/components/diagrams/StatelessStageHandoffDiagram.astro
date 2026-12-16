@@ -18,7 +18,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="statelessStageTitle">Marathon Agent Sessions vs. Stateless Stage Handoffs</title>
-    <desc id="statelessStageDesc">Three architectural zones rendered as a blueprint plate comparing marathon single-thread agent sessions against stateless bounded stages connected by disk receipts. Zone 01 on top shows how 100k+ token marathon threads accumulate noisy tool transcripts, superseded hypotheses, and dropped constraints. Pin 01 marks the chamfered terracotta stage-reset boundary where work splits into bounded cold stage sessions in Zone 02 covering intake normalization, scoped execution, and cold audit verification. Below, Pin 03 marks stages exiting through a chamfered deterministic exit gate that writes schema-validated JSON and Markdown receipts on disk before Pin 02 feeds verified pre-flight inputs into the next fresh stage.</desc>
+    <desc id="statelessStageDesc">Three stacked layers comparing one long marathon agent session against separate fresh stage runs connected by disk receipts. Zone 01 on top shows how 100k+ token threads accumulate noisy command logs, outdated guesses, and forgotten ground rules. Pin 01 marks the reset boundary where chat history is dropped and work splits into Zone 02: fresh stage sessions for intake normalization, scoped execution, and independent verification. Below, Pin 03 marks each stage passing through an automated exit check that writes schema-validated JSON and Markdown receipts on disk before Pin 02 verifies those inputs and file hashes for the next fresh stage.</desc>
     <defs>
       <pattern id="dgDotGridSS" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -256,7 +256,7 @@
     <text x="32" y="616" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 03</text>
     <text x="32" y="642" class="railTitle">Receipts &amp;</text>
     <text x="32" y="665" class="railTitle">Stage Gates</text>
-    <text x="32" y="690" class="railDesc">Deterministic code owns</text>
+    <text x="32" y="690" class="railDesc">Plain code handles</text>
     <text x="32" y="707" class="railDesc">pre-flight locks, exit</text>
     <text x="32" y="724" class="railDesc">checks, and disk hashes.</text>
     <rect x="32" y="740" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
@@ -302,7 +302,7 @@
     <path class="glyphOrange" d="M 960 626 L 960 638 M 965 632 L 972 632 M 969 629 L 972 632 L 969 635"/>
     <text x="980" y="636" class="stepMono" fill="var(--dg-orange-ink, #863510)">G3</text>
     <text x="1244" y="636" text-anchor="end" class="roleMono">EXIT GATE</text>
-    <text x="960" y="661" class="cardTitle">Deterministic exit &amp; hold</text>
+    <text x="960" y="661" class="cardTitle">Automated exit &amp; hold</text>
     <text x="960" y="682" class="cardSub">Runs lint, tests, and schema</text>
     <text x="960" y="699" class="cardSub">checks before advancing stage.</text>
     <rect class="stripOrange" x="958" y="713" width="294" height="35" rx="2"/>
@@ -385,6 +385,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Marathon agent sessions vs. stateless stage handoffs. Pin 01 marks the reset boundary replacing 100k+ token threads with cold stage workers (Zone 02). Pin 03 marks each stage passing through a deterministic exit gate before writing a schema-validated JSON and Markdown receipt on disk (Zone 03), and Pin 02 marks pre-flight verification loading that receipt into the next fresh session.
+    Figure 1. Marathon agent sessions vs. stateless stage handoffs. Pin 01 marks the reset boundary replacing 100k+ token threads with cold stage workers (Zone 02). Pin 03 marks each stage passing through an automated exit gate before writing a schema-validated JSON and Markdown receipt on disk (Zone 03), and Pin 02 marks pre-flight checks verifying that receipt before the next fresh session starts.
   </figcaption>
 </figure>

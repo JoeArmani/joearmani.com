@@ -16,7 +16,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="excTriageTitle">Exception-Only Batch Triage by Claim Risk</title>
-    <desc id="excTriageDesc">Three architectural zones rendered as a technical blueprint plate showing how AI batch workflows size human review by claim risk. Zone 01 stages AI candidate drafts or extracted records, an independent second-model verifier pass, and action/reversibility metadata. Pin 01 marks the chamfered exception triage gate descending into Zone 02 deterministic pre-checks: closed schemas and cooldowns, HTTP-200 link and verbatim citation verification, and claim-risk routing. In Zone 03, Pin 02 marks clean low-risk rows routing into the routine verified path, while deterministic check failures halt fail-closed and Pin 03 marks flagged exceptions, merges, and external writes funneling into human sign-off.</desc>
+    <desc id="excTriageDesc">Three zones showing how AI batch workflows size human review by claim risk. Zone 01 stages AI candidate drafts or extracted records, an independent second-model verifier pass, and action and reversibility metadata. Pin 01 marks the exception triage gate entering Zone 02 plain-code pre-checks: closed schemas and cooldowns, HTTP-200 link and verbatim citation verification, and claim-risk routing. In Zone 03, Pin 02 marks clean low-risk rows routing into the routine verified path, while pre-check failures halt fail-closed and Pin 03 marks flagged exceptions, merges, and external writes going to human sign-off.</desc>
     <defs>
       <pattern id="dgDotGridTriage" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -357,6 +357,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Exception-only batch triage by claim risk. Pin 01 marks staged batch items crossing into deterministic pre-checks (Zone 02), Pin 02 marks low-risk verified rows clearing into the routine queue, and Pin 03 marks flagged exceptions, merges, and external writes escalating to human sign-off.
+    Figure 1. Exception-only batch triage by claim risk. Pin 01 marks staged batch items entering plain-code pre-checks (Zone 02), Pin 02 marks low-risk verified rows clearing into the routine queue, and Pin 03 marks flagged exceptions, merges, and external writes going to human sign-off.
   </figcaption>
 </figure>

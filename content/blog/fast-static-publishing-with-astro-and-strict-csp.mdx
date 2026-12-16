@@ -14,17 +14,17 @@ readingTime: 8
 
 import StaticEdgePublishingDiagram from '../../src/components/diagrams/StaticEdgePublishingDiagram.astro';
 
-When I launched this site around [my first essay on moving from woodworking to software](/blog/from-woodshop-to-code/), I wanted a personal technical publication that loaded quickly and required no backend runtime to serve articles. I also wanted to avoid dragging a JavaScript application framework along just to render Markdown and a dark-mode toggle.
+When I launched this site around [my first essay on moving from woodworking to software](/blog/from-woodshop-to-code/), I wanted a place to publish technical writing that opened right away and didn't need a backend server running just to show an article. Most of all, I wanted to avoid sending visitors a full JavaScript application framework just to render Markdown and a dark-mode toggle.
 
-Keeping the site fast turned out to have less to do with micro-optimizations than with refusing to ship things a static publication doesn't need. There is no React or Vue runtime in `package.json`, no Tailwind build step, no external font CDN, and no database or server-side renderer sitting behind article pages. Every HTML document, CSS stylesheet, RSS entry, sitemap file, and Open Graph PNG compiles into `dist/` at build time, then sits behind a 14-line Cloudflare Worker and a single `_headers` policy file.
+Keeping the site fast turned out to have less to do with micro-optimizations than with leaving out pieces a static publication doesn't need. There's no React or Vue runtime in `package.json`, no Tailwind build step, no external font CDN, and no database or server-side renderer sitting behind article pages. Every HTML document, CSS stylesheet, RSS entry, sitemap file, and social preview PNG compiles into `dist/` at build time, then sits behind a 14-line Cloudflare Worker and a single `_headers` policy file.
 
 <StaticEdgePublishingDiagram />
 
-**How to read this diagram.** Three zones trace a page from local build output through Cloudflare's edge and into the browser. At the top, Astro 6 compiles MDX content, vanilla CSS, and self-hosted WOFF2 fonts into static HTML, `/rss.xml`, `/sitemap-index.xml`, `llms.txt`, and build-time Satori plus Resvg Open Graph PNGs. Pin 01 marks those built assets crossing the Wrangler `run_worker_first` boundary into the slate edge layer, where `worker/index.js` enforces HTTPS and apex host canonicalization before `env.ASSETS.fetch(request)` serves files with `public/_headers` attached. At the bottom, `public/_headers` enforces the browser boundary: external font CDNs and unlisted scripts fail closed, Pin 02 marks the explicit allowlist for Buttondown, Giscus, and Cloudflare Web Analytics, and Pin 03 marks the small native browser scripts that run without client framework hydration.
+**How to read this diagram.** Three stacked zones follow a page from the local build through Cloudflare's edge and into the browser. At the top, Zone 01 shows Astro 6 compiling MDX posts, plain CSS, and self-hosted WOFF2 fonts into static HTML, `/rss.xml`, `/sitemap-index.xml`, `llms.txt`, and build-time Satori plus Resvg Open Graph PNGs. Pin 01 marks those finished files crossing the Wrangler `run_worker_first` boundary into Zone 02, where `worker/index.js` redirects `www` and plain HTTP traffic to `https://joearmani.com` before `env.ASSETS.fetch(request)` serves files with `public/_headers` attached. At the bottom, Zone 03 shows how `public/_headers` locks down the browser: unapproved font CDNs and unlisted scripts are blocked by default, Pin 02 marks the explicit exceptions for Buttondown, Giscus, and Cloudflare Web Analytics, and Pin 03 marks the small native browser scripts that run without a client UI framework.
 
 ## Pushing rendering work to build time
 
-Looking at `package.json` tells most of the performance story. Production dependencies are `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/sitemap`, `astro`, `satori`, and `@resvg/resvg-js`. There is no client UI library and no SSR adapter, so Astro 6 emits plain static HTML by default.
+Looking at `package.json` tells most of the performance story. Production dependencies are `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/sitemap`, `astro`, `satori`, and `@resvg/resvg-js`. There's no client UI library and no server-side rendering (SSR) adapter, so Astro 6 writes every page out as plain static HTML during the build instead of generating pages on the fly per visitor. The entire site configuration fits in `astro.config.mjs`:
 
 ```js
 import { defineConfig } from 'astro/config';
@@ -48,25 +48,25 @@ export default defineConfig({
 });
 ```
 
-Styling lives in one vanilla stylesheet, `src/styles/global.css`. Custom properties on `:root` and `[data-theme="light"]` define the default stone paper palette (`#F8F8F6` background, `#181816` ink, `#B54B1A` terracotta accent), while `[data-theme="dark"]` swaps those tokens to warm obsidian (`#141311`, `#EDE9E1`, `#E27D4B`). Inline SVG diagrams under `src/components/diagrams/` read `--dg-*` custom properties from the same theme blocks, so toggling themes updates page typography and diagram plates together without swapping image assets.
+Styling lives in one vanilla stylesheet, `src/styles/global.css`. CSS custom properties on `:root` and `[data-theme="light"]` define the default stone paper palette (`#F8F8F6` background, `#181816` ink, `#B54B1A` terracotta accent), while `[data-theme="dark"]` swaps those tokens to warm obsidian (`#141311`, `#EDE9E1`, `#E27D4B`). Inline SVG diagrams under `src/components/diagrams/` read `--dg-*` custom properties from those same theme blocks, so toggling light or dark mode updates both page typography and diagram plates at once without swapping image files.
 
-The small interactive pieces use short native `<script>` blocks rather than shipping a hydration runtime:
+A static blog still needs a few interactive touches like a theme toggle, a reading bar, and clickable diagrams. Here each of those pieces uses a short native `<script>` block instead of shipping a full client framework runtime:
 
-- `BaseLayout.astro` runs a tiny inline pre-paint script that reads `localStorage.getItem('theme')`, defaults first-time visitors to `'light'` without inspecting `matchMedia`, and syncs `data-theme` and the mobile `theme-color` meta tag before first paint.
-- `ThemeToggle.astro` handles button clicks, updates `localStorage`, and observes `data-theme` attribute changes with a `MutationObserver`.
-- `PostLayout.astro` updates the `#reading-progress` bar on scroll using `requestAnimationFrame` with a passive listener.
+- `BaseLayout.astro` runs a tiny inline script before first paint that reads `localStorage.getItem('theme')`, defaults first-time visitors to `'light'` without inspecting `matchMedia`, and syncs `data-theme` and the mobile `theme-color` meta tag so pages never flash the wrong theme.
+- `ThemeToggle.astro` handles button clicks, updates `localStorage`, and watches `data-theme` attribute changes with a `MutationObserver`.
+- `PostLayout.astro` updates the `#reading-progress` bar on scroll using `requestAnimationFrame` with a passive listener so scrolling stays smooth.
 - `DiagramZoom.astro` binds click and keyboard triggers on `figure.diagram` elements to clone the SVG into a native `<dialog>` modal with pinch-zoom and `Esc` close support.
-- `Comments.astro` injects the Giscus script lazily into `.giscus` and forwards theme updates to `iframe.giscus-frame` via `postMessage`.
+- `Comments.astro` loads the Giscus script lazily into `.giscus` and forwards theme updates to `iframe.giscus-frame` via `postMessage`.
 
-Even syntax highlighting in Shiki runs during the Astro build, emitting styled spans in static HTML so code blocks cost zero client JavaScript. The browser receives pre-styled `<pre>` blocks directly in the HTML payload without waiting on a runtime highlighter.
+Even syntax highlighting in Shiki runs during the Astro build, outputting styled spans in static HTML so code blocks cost zero client JavaScript. The browser receives pre-styled `<pre>` blocks straight in the HTML payload without waiting on a runtime highlighter.
 
 ## Self-hosted fonts and build-time Open Graph cards
 
-Third-party font CDNs add extra DNS lookups, TLS handshakes, and a privacy surface I didn't want on a personal publication. All web typography on the site loads from eight local `.woff2` files in `public/fonts/`: four weights and styles of `IBM Plex Serif` (`400` normal, `400` italic, `500`, and `600`), two variable font files for `IBM Plex Sans` (`400 700` normal and italic), and two weights of `JetBrains Mono` (`400` and `500`).
+Pulling fonts from a third-party CDN adds extra DNS lookups, TLS handshakes, and third-party network requests I didn't want on a personal publication. All web typography on the site loads from eight local `.woff2` files in `public/fonts/`: four weights and styles of `IBM Plex Serif` (`400` normal, `400` italic, `500`, and `600`), two variable font files for `IBM Plex Sans` (`400 700` normal and italic), and two weights of `JetBrains Mono` (`400` and `500`).
 
-In `BaseLayout.astro`, the two most immediate above-the-fold fonts (`ibm-plex-sans-latin-normal.woff2` and `ibm-plex-serif-latin-500-normal.woff2`) carry `<link rel="preload" as="font" type="font/woff2" crossorigin>` tags. Meanwhile, `src/styles/global.css` sets `font-display: swap` on every `@font-face` rule so text renders immediately while local WOFF2 files load.
+In `BaseLayout.astro`, the two fonts used right at the top of a page (`ibm-plex-sans-latin-normal.woff2` and `ibm-plex-serif-latin-500-normal.woff2`) carry `<link rel="preload" as="font" type="font/woff2" crossorigin>` tags. Alongside those preload tags, `src/styles/global.css` sets `font-display: swap` on every `@font-face` rule so readers see text immediately while local WOFF2 files finish loading.
 
-Social preview cards use the same build-time bias. Instead of running headless Chromium or calling an image-generation endpoint per request, `src/pages/og/[slug].png.ts` enumerates every non-draft blog post in `getStaticPaths` and passes its title, description, tags, and formatted date to `generateOgImage` in `src/utils/og-image.ts`. That helper loads `ibm-plex-serif-600.ttf` and `ibm-plex-sans-400.ttf` once from `public/fonts/`, builds a `1200x630` layout tree with `satori`, and rasterizes it to PNG through `Resvg`:
+Social preview cards (the Open Graph images that appear when you share a link in Slack, LinkedIn, or X) follow the same build-time approach. Spinning up headless Chromium or calling an image-generation endpoint per request adds runtime cost and latency, so instead `src/pages/og/[slug].png.ts` lists every non-draft blog post in `getStaticPaths` and passes its title, description, tags, and formatted date to `generateOgImage` in `src/utils/og-image.ts`. That helper loads `ibm-plex-serif-600.ttf` and `ibm-plex-sans-400.ttf` once from `public/fonts/`, builds a `1200x630` layout tree with `satori`, and rasterizes it to PNG through `Resvg`:
 
 ```ts
 const svg = await satori(layoutTree, {
@@ -85,13 +85,13 @@ const resvg = new Resvg(svg, {
 return resvg.render().asPng();
 ```
 
-Both `src/pages/og/[slug].png.ts` and the fallback `src/pages/og/default.png.ts` return `Cache-Control: public, max-age=31536000, immutable` and materialize as static `.png` files in `dist/`. At runtime, an Open Graph scraper hits a plain cached image at the edge.
+Both `src/pages/og/[slug].png.ts` and the fallback `src/pages/og/default.png.ts` return `Cache-Control: public, max-age=31536000, immutable` and write out static `.png` files into `dist/`. At runtime, a link scraper hits a plain cached image at the edge.
 
 ## Canonical routing with a 14-line Cloudflare Worker
 
-Static hosting still needs one piece of request-time logic: normalizing hostnames and protocol before serving files. Otherwise, search engines and social links can split equity between `www.joearmani.com` and `joearmani.com` or hit plain HTTP first.
+Static hosting still needs one small piece of request-time logic: making sure every visitor and crawler lands on the same canonical HTTPS address. Without that redirect, search engines and shared links can split ranking history between `www.joearmani.com` and `joearmani.com`, or hit plain HTTP first.
 
-In `wrangler.jsonc`, Cloudflare mounts both custom domains and sets `"run_worker_first": true` alongside the static assets binding. That single flag ensures incoming requests run through the Worker script before Cloudflare checks the static asset directory:
+In `wrangler.jsonc`, Cloudflare mounts both custom domains and sets `"run_worker_first": true` alongside the static assets binding. That single flag tells Cloudflare to run the Worker script before checking the static asset directory:
 
 ```jsonc
 {
@@ -132,11 +132,11 @@ export default {
 };
 ```
 
-Using HTTP `308` keeps the redirect permanent while preserving the original method and path, and any canonical HTTPS request to `joearmani.com` drops straight into `env.ASSETS.fetch(request)`. On Cloudflare Workers preview URLs or `workers.dev`, `isSiteHostname` evaluates to false, so staging previews work normally without bouncing back to production.
+Using HTTP `308` tells browsers and crawlers the redirect is permanent while preserving the original method and path, and any canonical HTTPS request to `joearmani.com` drops straight into `env.ASSETS.fetch(request)`. On Cloudflare Workers preview URLs or `workers.dev`, `isSiteHostname` evaluates to false, so staging previews work normally without bouncing back to production.
 
 ## Response headers and a strict Content-Security-Policy
 
-Once `env.ASSETS.fetch(request)` serves a static asset, Cloudflare applies `public/_headers`. Every rule in that file maps directly to an actual integration on the site:
+Once `env.ASSETS.fetch(request)` serves a static asset, Cloudflare applies `public/_headers`. Think of a Content-Security-Policy (CSP) as a rulebook telling the visitor's browser which origins are allowed to load fonts, scripts, styles, and forms on the page. Every rule in that file maps directly to an integration on the site:
 
 ```text
 /*
@@ -150,11 +150,11 @@ Once `env.ASSETS.fetch(request)` serves a static asset, Cloudflare applies `publ
   X-Robots-Tag: noindex
 ```
 
-Because fonts live in `public/fonts/`, `font-src 'self'` blocks any accidental external font stylesheet or CDN slip in future edits. `form-action` allows only same-origin submissions plus the newsletter form target (`https://buttondown.com` in `Subscribe.astro`). `script-src`, `frame-src`, and `connect-src` restrict third-party hosts strictly to Giscus (`https://giscus.app`) and Cloudflare Web Analytics (`https://static.cloudflareinsights.com` and `https://cloudflareinsights.com`), while `object-src 'none'` and `frame-ancestors 'self'` shut down legacy plugin embeds and clickjacking frames.
+Because fonts live in `public/fonts/`, `font-src 'self'` blocks any accidental external font stylesheet or CDN slip in future edits. `form-action` allows only same-origin submissions plus the newsletter form target (`https://buttondown.com` in `Subscribe.astro`). `script-src`, `frame-src`, and `connect-src` restrict third-party hosts strictly to Giscus (`https://giscus.app`) and Cloudflare Web Analytics (`https://static.cloudflareinsights.com` and `https://cloudflareinsights.com`), while `object-src 'none'` and `frame-ancestors 'self'` block old plugin embeds and hidden framing attacks.
 
-One deliberate tradeoff sits in `script-src` and `style-src`: both currently keep `'unsafe-inline'`. `BaseLayout.astro` embeds the pre-paint theme script, `PostLayout.astro` and `Breadcrumbs.astro` emit JSON-LD `<script type="application/ld+json">` tags, and Astro components inline small scoped `<style>` blocks. Moving to per-request cryptographic nonces would force dynamic HTML rewriting in the Worker on every page load, trading away edge HTML caching. Keeping static HTML cacheable while locking down every external origin in `public/_headers` was the cleaner boundary for a static blog.
+One deliberate tradeoff sits in `script-src` and `style-src`: both currently keep `'unsafe-inline'`. `BaseLayout.astro` embeds the pre-paint theme script, `PostLayout.astro` and `Breadcrumbs.astro` emit JSON-LD `<script type="application/ld+json">` tags for search metadata, and Astro components inline small scoped `<style>` blocks. Moving to per-request cryptographic nonces would force dynamic HTML rewriting in the Worker on every page load, trading away edge HTML caching. Keeping static HTML cacheable while locking down every external origin in `public/_headers` was the cleaner boundary for a static blog.
 
-## Discovery files and deterministic pre-deploy checks
+## Discovery files and fast pre-deploy checks
 
 Fast delivery matters less if feed readers, search crawlers, and coding assistants can't index the publication cleanly. The build generates three machine-readable endpoints alongside HTML:
 
@@ -162,11 +162,11 @@ Fast delivery matters less if feed readers, search crawlers, and coding assistan
 - `/sitemap-index.xml` is generated by `@astrojs/sitemap` and advertised in `public/robots.txt`, while excluding internal utility pages under `/apps/dell-backups`.
 - [`/llms.txt`](/llms.txt) lives in `public/llms.txt` as a concise plain-text Markdown index of core pages, published essays, active projects, and contact links so AI tools don't have to scrape navigation chrome.
 
-Keeping all of those contracts intact across frequent edits relies on the same verification pattern I wrote about in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/). Before any deploy goes out, four local checks run in seconds against the repository:
+Keeping all of those contracts intact across frequent edits relies on the same verification pattern I wrote about in [my post on guardrails around LLMs](/blog/deterministic-guardrails-around-llms/). Before any deploy goes out, four local checks run in seconds against the repository:
 
 1. `npm run lint:content` scans Markdown and MDX files with `scripts/lint-content.mjs --strict` to block staging URLs, missing frontmatter, em dashes in descriptions, and phrasing drift.
 2. `npm run check` executes `astro check` to verify Astro templates, TypeScript types, and Zod content collection schemas in `src/content.config.ts`.
-3. `npm test` runs `tests/site.test.js` and `tests/links.test.js`, asserting invariants directly against source files (self-hosted fonts present, `'unsafe'` regressions caught, Worker `308` redirect intact, `_headers` directives present, and every internal Markdown or `href` path resolving on disk).
+3. `npm test` runs `tests/site.test.js` and `tests/links.test.js`, checking those rules directly against the source files (self-hosted fonts present, `'unsafe'` regressions caught, Worker `308` redirect intact, `_headers` directives present, and every internal Markdown or `href` path resolving on disk).
 4. `npm run build` compiles the entire static site into `dist/`, including every Satori OG PNG.
 
-Adding a dependency, dropping in a Google Font stylesheet, or changing a Worker route can look harmless in a quick local preview. Putting static output, self-hosted assets, a small Worker router, `_headers`, and source-level tests together means any drift breaks a local check long before it hits Cloudflare's edge.
+Adding a dependency, dropping in a Google Font stylesheet, or changing a Worker route can look harmless in a quick local preview. Putting static output, self-hosted assets, a small Worker router, `public/_headers`, and fast source-level tests together means any drift breaks a local check long before it hits Cloudflare's edge.

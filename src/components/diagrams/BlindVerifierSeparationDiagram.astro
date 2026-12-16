@@ -12,7 +12,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="blindVerifierTitle">Why the Writer Never Sees the Grader</title>
-    <desc id="blindVerifierDesc">Three architectural zones rendered as a blueprint plate showing two-way context isolation between a writer model and a cold verifier. Zone 01 on top keeps writer drafting blind to exact grader rubrics (W1), emits a structured candidate payload with source URL and quote (W2), and strips prompts and reasoning traces before handoff (W3). Pin 01 marks the chamfered terracotta context-isolation firewall crossing into Zone 02, where cheap deterministic scripts run closed-schema, HTTP-200, and lint checks first (V1), Pin 02 marks the clean envelope entering a cold independent second-model grader with zero shared context (V2), and passing records bind a SHA-256 digest receipt (V3). Pin 03 distributes outcomes into Zone 03: passing artifacts pause at a chamfered terracotta human approval gate (G1), failed or unsure artifacts stop at a chamfered crimson fail-closed refusal (G2), and recurring failure patterns update SKILL.md and deterministic lint rules (G3).</desc>
+    <desc id="blindVerifierDesc">Three stacked zones showing two-way isolation between a writer model and a fresh grading model. Zone 01 on top keeps the writer blind to exact grading rules (W1), outputs a candidate claim with a source URL and quote (W2), and strips prompts and reasoning traces before handoff (W3). Pin 01 marks the isolation boundary into Zone 02, where fast scripts run schema, HTTP 200, and lint checks first (V1). Pin 02 marks clean inputs entering a fresh second-model grader with no shared chat history (V2), which locks passing results to a SHA-256 digest of the checked bytes (V3). Pin 03 routes results into Zone 03: passing items pause at a human approval gate (G1), weak or stale items stop at a fail-closed refusal (G2), and repeat misses update SKILL.md rules and lint scripts (G3).</desc>
     <defs>
       <pattern id="dgDotGridBVS" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -93,7 +93,7 @@
     <!-- HEADER -->
     <text x="32" y="38" class="plateTag">FIG. 01 // BLIND VERIFIER ISOLATION</text>
     <text x="32" y="68" class="dTitle">Why the Writer Never Sees the Grader</text>
-    <text x="32" y="91" class="dSubtitle">80% neutral draft flow, 15% slate pre-checks &amp; cold grading, 5% terracotta isolation &amp; fail-closed halts.</text>
+    <text x="32" y="91" class="dSubtitle">Separate what the writer drafts from what the grader checks so borderline claims fail cleanly.</text>
 
     <!-- Top-right restrained 4-role key -->
     <rect class="keyBox" x="894" y="24" width="394" height="64" rx="3"/>
@@ -202,7 +202,7 @@
     <path class="glyphBlue" d="M 265 396 L 267 398 L 271 394"/>
     <text x="282" y="401" class="stepMono" fill="var(--dg-blue-ink, #264163)">V1</text>
     <text x="534" y="401" text-anchor="end" class="roleMono">PRE-CHECKS</text>
-    <text x="262" y="429" class="cardTitle">Deterministic scripts first</text>
+    <text x="262" y="429" class="cardTitle">Fast script checks first</text>
     <text x="262" y="449" class="cardSub">Run closed schema, HTTP 200,</text>
     <text x="262" y="466" class="cardSub">and lint-content checks free.</text>
     <rect class="stripBlue" x="258" y="478" width="280" height="40" rx="2"/>
@@ -347,6 +347,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Blind writer-verifier separation architecture. Pin 01 marks stripped candidate artifacts crossing the context-isolation firewall out of the writer session (W1-W3), Pin 02 marks artifacts passing deterministic pre-checks (V1) into the cold second-model grader (V2) before SHA-256 receipt binding (V3), and Pin 03 routes verdicts to human approval (G1) or fail-closed refusal (G2) that feeds contract updates (G3).
+    Figure 1. Two-way isolation between writer and grader. Pin 01 marks stripped candidate payloads crossing out of the writer session (W1-W3), Pin 02 marks items passing fast script checks (V1) into a fresh second-model grader (V2) before SHA-256 digest locking (V3), and Pin 03 routes verdicts to human sign-off (G1) or a hard stop (G2) that updates SKILL.md rules and lint scripts (G3).
   </figcaption>
 </figure>

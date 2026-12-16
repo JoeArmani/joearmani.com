@@ -22,7 +22,7 @@ Engineering and content contract for automated sessions working in `joearmani.co
 ## Editorial & Voice Guardrails
 
 - Write plain, direct engineering prose anchored in concrete systems, commits, numbers, or failure modes.
-- Lead with the plain-English problem before technical terms so junior devs, PMs, and senior engineers alike read effortlessly; avoid first-person lecturing (`"Notice what's..."`), stiff `", yet "` connectors, diagram-shape jargon (`"chamfered"`) in prose, and overusing AI crutch nouns (`invariants`, `primitives`, `orchestration`, `deterministic`).
+- Lead with the plain-English problem before technical terms so junior devs, PMs, and senior engineers alike read effortlessly; avoid first-person lecturing (`"Notice what's..."`), stiff `", yet "` connectors, rhetorical `"Whether you're X or Y..."` audience sweeps, diagram-shape jargon (`"chamfered"`) in prose, and overusing AI crutch nouns (`invariants`, `primitives`, `orchestration`, `deterministic`).
 - Use natural contractions (`I'm`, `it's`, `don't`) and complete 2–5 sentence paragraphs by default.
 - Avoid stacked `"Not X. It's Y."` reframes, staccato fragment streaks, rhetorical question chains, trailing participial tails (`", ensuring..."`, `", highlighting..."`), copula avoidance (`"serves as"` instead of `"is"`), performative anti-hype slogans (`"what actually works"`, `"outside a demo"`, `"hype cycle"`), and inflated phrasing (`"load-bearing"`, `"AI-powered"`).
 - **Em-dash (`—`) limit:** `0` in frontmatter descriptions, project pages, UI copy, and short-form metadata; `0–2` max across long-form blog posts (prefer `0`).

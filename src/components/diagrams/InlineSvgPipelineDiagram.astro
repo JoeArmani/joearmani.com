@@ -16,7 +16,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="inlineSvgPipelineTitle">Single-Source Theme-Aware Inline SVG Pipeline and 2x PNG Export</title>
-    <desc id="inlineSvgPipelineDesc">Three architectural zones rendered as a blueprint plate tracing a single-source Astro inline SVG diagram component. Zone 01 authors semantic title, desc, and text DOM nodes bound to --dg-* CSS custom properties, with foreground conduit wires placed after all bays and cards. Pin 01 marks the split boundary into Zone 02 dual render targets: live light and dark CSS theme resolution paired with DiagramZoom.astro modal zoom, alongside build-time 2x PNG export in scripts/export-diagrams.mjs using @resvg/resvg-js. In Zone 03, Pin 02 marks live Astro static HTML output guarded by fail-closed build and lint checks, while Pin 03 marks 2x PNG syndication files written to medium-exports for Medium and LinkedIn.</desc>
+    <desc id="inlineSvgPipelineDesc">Three horizontal zones tracing one Astro inline SVG diagram component from authoring to live site rendering and social image export. At the top, Zone 01 holds the source file: accessible title, desc, and text DOM nodes using --dg-* CSS variables, with foreground wires placed last so boxes never cover arrowheads. Pin 01 marks where that single file splits into Zone 02 render targets: live light and dark CSS theming with DiagramZoom.astro click-to-zoom in the browser, plus build-time 2x PNG export in scripts/export-diagrams.mjs using @resvg/resvg-js. At the bottom, Zone 03 shows both outputs: Pin 02 marks static HTML verified by build and content lint checks, and Pin 03 marks 2640px PNG files written to medium-exports for LinkedIn and Medium.</desc>
     <defs>
       <pattern id="dgDotGridSvgPipe" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -360,6 +360,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Single-source inline SVG diagram pipeline on joearmani.com. Pin 01 marks the split from one authored component (Zone 01) into browser CSS theme resolution and build-time Resvg PNG export (Zone 02). Pin 02 marks live themed SVG and DiagramZoom output building to static HTML under CI checks, and Pin 03 marks 2x PNG syndication plates exported for LinkedIn and Medium.
+    Figure 1. Single-source inline SVG diagram pipeline on joearmani.com. Pin 01 marks where one Astro component (Zone 01) feeds both live browser theming and build-time Resvg PNG export (Zone 02). Pin 02 marks the themed SVG and DiagramZoom modal compiling into static HTML under CI checks, and Pin 03 marks 2x PNG files exported for LinkedIn and Medium.
   </figcaption>
 </figure>

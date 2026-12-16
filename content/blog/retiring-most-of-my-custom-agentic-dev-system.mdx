@@ -28,7 +28,7 @@ What's left in my repos is much smaller, and a lot easier to explain to anyone o
 
 ## Why my 2025 wrapper scripts started fighting me
 
-In early 2025, even straightforward multi-file refactors fell apart cleanly once a chat session hit its third or fourth error trace. To bridge those resets, I created `.task/` directories right inside the repository. Every feature got a markdown folder holding goals, open questions, file lists, and handoff notes between planning chats and coding chats.
+In early 2025, even straightforward multi-file refactors fell apart once a chat session hit its third or fourth error trace. To bridge those resets, I created `.task/` directories right inside the repository. Every feature got a markdown folder holding goals, open questions, file lists, and handoff notes between planning chats and coding chats.
 
 That workaround helped for a few months, then turned into daily friction as soon as coding apps added real session tracking. Keeping `.task/` checklists inside an active branch meant the AI spent extra tokens reading stale markdown notes and updating checkboxes alongside actual code edits. Whenever I changed direction mid-branch or pulled the plug after a dead end, the task folder disagreed with `git diff` within ten minutes.
 
@@ -38,7 +38,9 @@ Deleting the `.task/` folders, prompt templates, budget rules, and custom worktr
 
 ## What moved straight into the coding app
 
-Whether you're a full-time engineer, a PM fixing copy on a branch, or someone building an app with AI assistance for the first time, modern coding clients now ship four basic capabilities out of the box that used to require home-grown wrappers:
+Having tried to build a small version of this loop myself last year, I have a lot of respect for the engineers building Antigravity, Claude Code, and Codex. A big part of why AI coding feels different today comes down to unglamorous systems engineering around the model rather than bigger model weights alone. Getting planning handoffs, session memory, isolated workspaces, and terminal sandboxes to feel reliable across messy real-world repos is hard work.
+
+Four capabilities now ship straight out of the box that used to require home-grown wrappers:
 
 - **Planning before editing:** Modern sessions split exploring the codebase and locking down an approach from actually writing the diff, without repo-level budget tables forcing the handoff.
 - **Session compaction:** When a long debugging run fills up the context window, the app summarizes finished tool output cleanly instead of forcing me to maintain `.task/` note files.

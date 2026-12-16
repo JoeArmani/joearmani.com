@@ -18,7 +18,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="diskLedgerTitle">Crash-Safe Local Workflow State Machine</title>
-    <desc id="diskLedgerDesc">Three architectural zones rendered as a blueprint plate contrasting fragile in-memory batch execution against crash-safe per-item disk ledgers. Zone 01 on top shows how closed laptop lids, 429 rate limits, and Ctrl+C interrupts kill RAM state, causing blind reruns to waste model spend or duplicate outward writes. Pin 01 marks the chamfered terracotta crash boundary where runs resume from disk into Zone 02 per-item states: claiming unfinished records, writing temporary files with atomic rename and SHA-256 receipts, and committing external dispatches. Zone 03 across the bottom persists the append-only NDJSON ledger and atomic SHA-256 receipts at Pin 02, then passes outward writes through the chamfered terracotta idempotency gate at Pin 03.</desc>
+    <desc id="diskLedgerDesc">Three architectural zones rendered as a blueprint plate contrasting fragile in-memory batch execution against crash-safe per-item disk ledgers. Zone 01 on top shows how closed laptop lids, 429 rate limits, and Ctrl+C interrupts kill RAM state, causing blind reruns to waste model spend or duplicate outward writes. Pin 01 marks the crash boundary where runs resume from disk into Zone 02 per-item states: claiming unfinished records, writing temporary files with atomic rename and SHA-256 receipts, and committing external dispatches. Zone 03 across the bottom persists the append-only NDJSON ledger and atomic SHA-256 receipts at Pin 02, then passes outward writes through the idempotency gate at Pin 03.</desc>
     <defs>
       <pattern id="dgDotGridDL" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -385,6 +385,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Crash-safe local workflow state machine. Pin 01 marks the crash and halt boundary shifting fragile in-memory batch loops (Zone 01) into per-item disk state transitions (Zone 02). Pin 02 marks append-only NDJSON ledger events and atomic temp-file-plus-rename SHA-256 receipts (G1, G2), and Pin 03 marks the chamfered idempotency gate (G3) guarding external dispatches and clean restarts.
+    Figure 1. Crash-safe local workflow state machine. Pin 01 marks the crash and halt boundary shifting fragile in-memory batch loops (Zone 01) into per-item disk state transitions (Zone 02). Pin 02 marks append-only NDJSON ledger events and atomic temp-file-plus-rename SHA-256 receipts (G1, G2), and Pin 03 marks the idempotency gate (G3) guarding external dispatches and clean restarts.
   </figcaption>
 </figure>

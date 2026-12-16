@@ -19,7 +19,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="execSpecTitle">Executable Specs in an Agentic Coding Loop</title>
-    <desc id="execSpecDesc">Three stacked zones rendered as a blueprint plate showing test-first development with coding agents. Zone 01 at top defines target invariants and verifies a failing red baseline on a chamfered failing-spec gate before any implementation file changes. Pin 01 marks the chamfered terracotta red-green loop boundary descending into Zone 02, where an agent edits source files and iterates against fast zero-dependency Node suites and content checks, with Pin 02 marking the crimson retry loop back to the agent diff on failure. Pin 03 marks green runs descending into Zone 03, where static build verification branches to a chamfered human PR review gate on green or a chamfered crimson fail-closed halt on invariant drift.</desc>
+    <desc id="execSpecDesc">Three stacked zones showing test-first development with coding agents. Zone 01 at top defines target test specs and verifies a failing red baseline on the failing-spec gate before any implementation file changes. Pin 01 marks the red-green loop boundary descending into Zone 02, where an agent edits source files and iterates against fast zero-dependency Node suites and content checks, with Pin 02 marking the retry loop back to the agent diff on failure. Pin 03 marks green runs descending into Zone 03, where static build verification branches to a human PR review gate on green or a fail-closed halt on regression drift.</desc>
     <defs>
       <pattern id="dgDotGridSpec" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -109,7 +109,7 @@
     <!-- HEADER -->
     <text x="32" y="38" class="plateTag">FIG. 01 // TEST-FIRST AGENTIC VERIFICATION LOOP</text>
     <text x="32" y="68" class="dTitle">Executable Specs in an Agentic Coding Loop</text>
-    <text x="32" y="91" class="dSubtitle">Write failing invariant tests before the agent edits code so regressions surface in milliseconds.</text>
+    <text x="32" y="91" class="dSubtitle">Write failing test specs before the agent edits code so regressions surface in milliseconds.</text>
 
     <!-- Top-right restrained key -->
     <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
@@ -131,7 +131,7 @@
     <text x="32" y="140" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 01</text>
     <text x="32" y="166" class="railTitle">Spec Contract</text>
     <text x="32" y="189" class="railTitle">(Test-First)</text>
-    <text x="32" y="216" class="railDesc">Pin site invariants before</text>
+    <text x="32" y="216" class="railDesc">Pin site rules before</text>
     <text x="32" y="234" class="railDesc">the coding agent touches</text>
     <text x="32" y="252" class="railDesc">implementation files.</text>
     <rect x="32" y="270" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
@@ -141,7 +141,7 @@
     <rect class="bay" x="224" y="120" width="1064" height="184" rx="3"/>
     <rect x="225" y="121" width="1062" height="182" rx="2" fill="url(#dgDotGridSpec)"/>
 
-    <!-- Card S1: Define target invariant -->
+    <!-- Card S1: Define target test spec -->
     <rect class="cardShadow" x="249" y="135" width="322" height="154" rx="3"/>
     <rect class="card" x="246" y="132" width="322" height="154" rx="3"/>
     <rect x="248" y="134" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
@@ -149,7 +149,7 @@
     <path class="glyphBlue" d="M 261 151 L 264 154 L 269 148 M 261 160 L 273 160"/>
     <text x="282" y="160" class="stepMono" fill="var(--dg-blue-ink, #264163)">S1</text>
     <text x="552" y="160" text-anchor="end" class="roleMono">REQUIREMENT</text>
-    <text x="262" y="188" class="cardTitle">Define target invariant</text>
+    <text x="262" y="188" class="cardTitle">Define target test spec</text>
     <text x="262" y="209" class="cardSub">Encode header, slug, or theme</text>
     <text x="262" y="227" class="cardSub">rules in zero-dep Node assertions.</text>
     <rect class="stripBlue" x="260" y="242" width="294" height="34" rx="2"/>
@@ -378,6 +378,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Test-first verification loop for coding agents. Pin 01 marks the red/green boundary handing written invariants and a failing baseline into the agent edit loop, Pin 02 marks the fast crimson retry loop on test or lint failure, and Pin 03 marks green runs advancing to static build verification and human PR review.
+    Figure 1. Test-first verification loop for coding agents. Pin 01 marks the red/green boundary handing written test specs and a failing baseline into the agent edit loop, Pin 02 marks the fast retry loop on test or lint failure, and Pin 03 marks green runs advancing to static build verification and human PR review.
   </figcaption>
 </figure>

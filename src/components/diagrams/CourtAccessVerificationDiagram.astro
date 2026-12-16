@@ -12,7 +12,7 @@
        font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
        font-size="17">
     <title id="courtAccessTitle">How CourtMix Verifies Public Court Access</title>
-    <desc id="courtAccessDesc">Three architectural zones rendered as a blueprint plate showing CourtMix's verification pipeline. Zone 01 captures conflicting municipal PDFs, city recreation tables, and open map records, extracts candidate claims with a verbatim quote and URL, and holds status stamps unverified. Pin 01 marks the chamfered terracotta proof gate crossing into Zone 02, where deterministic HTTP-200 verbatim matching (V1), a cold second-model verifier isolated from the writer prompt (Pin 02, V2), and an outcome router (V3) grade every claim. Pin 03 routes outcomes into Zone 03: verified badges publish to courtmix.net (G1), unsupported claims strip to null in a fail-closed crimson gate referencing the 1-of-95 early audit (G2), and merges or hard-to-undo writes pause at a chamfered terracotta human approval gate (G3).</desc>
+    <desc id="courtAccessDesc">Three pipeline zones showing how CourtMix verifies public court access before publishing. Zone 01 takes conflicting municipal PDFs, city recreation tables, and open map records (E1), extracts candidate claims paired with a URL and verbatim quote (E2), and holds status stamps unverified (E3). Pin 01 marks claims crossing the verbatim source proof gate into Zone 02, where live HTTP-200 quote matching (V1), a cold second-model verifier isolated from the extraction prompt (Pin 02, V2), and an outcome router (V3) grade every claim. Pin 03 routes verdicts into Zone 03: verified badges publish to courtmix.net (G1), unsupported claims strip back to null at a fail-closed gate referencing the 1-of-95 audit (G2), and merges or hard-to-undo writes pause for human approval (G3).</desc>
     <defs>
       <pattern id="dgDotGridCAV" width="16" height="16" patternUnits="userSpaceOnUse">
         <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
@@ -345,6 +345,6 @@
     <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
   </svg>
   <figcaption>
-    Figure 1. Public access verification pipeline on courtmix.net. Pin 01 marks unbadged candidate claims crossing the verbatim source-proof gate into deterministic HTTP-200 matching (V1), Pin 02 marks verified page text entering the cold second-model grader (V2), and Pin 03 marks outcome routing into published directory badges (G1), fail-closed badge stripping (G2), or the human approval gate for merges and hard-to-undo changes (G3).
+    Figure 1. Public access verification pipeline on courtmix.net. Pin 01 marks unbadged candidate claims crossing the verbatim source-proof gate into live HTTP-200 quote matching (V1), Pin 02 marks verified page text entering the cold second-model grader (V2), and Pin 03 marks outcome routing into published directory badges (G1), fail-closed badge stripping (G2), or the human approval gate for merges and hard-to-undo changes (G3).
   </figcaption>
 </figure>
