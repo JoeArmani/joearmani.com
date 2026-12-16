@@ -1,0 +1,135 @@
+---
+title: "Writing an AGENTS.md Contract That Holds Across Coding Tools"
+description: "Why 1,500-line agent instruction files rot quickly, and how a three-tier split across AGENTS.md, on-demand SKILL.md guides, and Node CI checks holds across five coding tools."
+date: "2027-05-13"
+tags:
+  - Agentic Development
+  - Software Engineering
+  - Tooling
+  - Workflows
+draft: true
+featured: false
+readingTime: 8
+---
+
+import RepoContractAnatomyDiagram from '../../src/components/diagrams/RepoContractAnatomyDiagram.astro';
+
+When you switch between Antigravity, Claude Code, Cursor, Gemini CLI, and Codex on the same codebase, each tool brings its own defaults for planning, subagents, and terminal access. A prompt habit that works cleanly in one tool can quietly break in the next unless the repository itself carries clear ground rules.
+
+My early fix across three client JavaScript apps, a Cloud Functions backend, and this Astro site was writing long markdown instruction files at the root. Over a few months, those files crept past a thousand lines covering git workflows, architecture notes, diagram colors, and old sprint checklists.
+
+Instead of keeping sessions aligned, a 1,500-line `AGENTS.md` file gets stale fast and buries the three or four project rules that actually break production. Splitting repository guidance into three tiers fixed that drift for me: a short always-loaded `AGENTS.md`, task-specific `SKILL.md` guides that load only when needed, and automated Node checks that fail builds whenever an agent skims past a rule.
+
+<RepoContractAnatomyDiagram />
+
+**How to read this diagram.** Three stacked zones separate what every coding tool reads upfront from what loads on demand and what runs as automated checks before merge. At the top, Zone 01 shows five coding tools loading a single ~36-line `AGENTS.md` file with exact commands, stack rules, and draft or privacy boundaries, capped at the ~50-line boundary marked by Pin 01. In Zone 02, matching tasks read short YAML headers to load specialized `SKILL.md` guides on demand, while routine CSS or Firebase edits skip straight past them with zero extra skill tokens. Pin 02 marks task-specific work entering the automated Node checks in Zone 03 (`scripts/lint-content.mjs`, `tests/site.test.js`, and `tests/links.test.js`), and Pin 03 marks the `astro check` and `astro build` gate that stops broken changes.
+
+## Why 1,500-line AGENTS.md files rot and get ignored
+
+Those giant instruction files kept breaking on me for two simple reasons: important rules got buried in noise, and the file fell behind the actual codebase.
+
+Even with large context windows, an agent reading 1,500 lines of prose alongside file trees, terminal output, and a multi-file diff treats every rule in that root file as roughly equal weight. A hard requirement like `font-src 'self'` in `public/_headers` sits right next to five paragraphs explaining why I picked vanilla CSS two years ago, so an agent looking for a shortcut easily misses the security header while skimming for build commands.
+
+Maintenance lag hits even faster. Every time I rename a test script, retire an old planning doc, or switch deployment flags, someone has to remember to update three spots inside the root markdown file. In `joearmani.com`, `tests/site.test.js` explicitly checks that old planning files like `WEBSITE-BUILD.md`, `SITE-DIRECTION-PLAYBOOK.md`, and `TODO.md` stay deleted from the repo because stale notes actively mislead sessions into following retired patterns.
+
+Across [my agentic development system](/projects/agentic-dev-system/), I also watched tool-specific instructions backfire whenever I switched clients. Writing editor-specific tricks directly into root instructions works inside one app and turns into dead weight or conflicting advice as soon as I open the same Firebase or Astro repo in Claude Code, Cursor, Gemini CLI, or Codex.
+
+The setup that held up across all five tools keeps the root file remarkably small and pushes everything else out to on-demand guides or runnable tests.
+
+## Tier 1: A ~50-line always-loaded AGENTS.md
+
+`AGENTS.md` at the root of `joearmani.com` is 36 lines long. Keeping it around 50 lines forces every sentence to earn its spot on every single session, even a quick CSS fix.
+
+Here's the condensed `AGENTS.md` I keep in this repository, putting commands, non-obvious stack requirements, and hard editorial boundaries right at the top:
+
+```markdown
+# AGENTS.md - joearmani.com
+
+Engineering and content contract for automated sessions working in `joearmani.com`.
+
+## Commands
+
+- Dev server: `npm run dev` (port `4321`)
+- Site & link tests: `npm test` (`tests/site.test.js` + `tests/links.test.js`)
+- Content linter (strict): `npm run lint:content`
+- Astro type & content checks: `ASTRO_TELEMETRY_DISABLED=1 npm run check`
+- Static build: `ASTRO_TELEMETRY_DISABLED=1 npm run build`
+- Diagram 2x PNG export: `npm run export:diagrams -- --post <slug>`
+
+## Stack & Design System
+
+- **Astro 6** static output (`output: "static"`) with vanilla CSS in `src/styles/global.css`. No Tailwind.
+- **Themes:** Crisp stone paper light mode default (`#F8F8F6`, `#181816` ink, `#B54B1A` terracotta accent) and warm obsidian dark mode (`#141311`, `#EDE9E1` ink, `#E27D4B` terracotta accent).
+- **Fonts:** Self-hosted `IBM Plex Serif` (`400`/`500`/`600`), `IBM Plex Sans`, and `JetBrains Mono` (`400`/`500`) in `public/fonts/`. `public/_headers` enforces `font-src 'self'`, so never add external font CDNs.
+- **Diagrams:** Theme-aware inline SVG components under `src/components/diagrams/` using `--dg-*` CSS custom properties, explicit `<title>` + `<desc>`, and `"How to read this diagram."` prose walkthroughs.
+
+## Editorial & Privacy Boundaries
+
+- **Em-dash limit:** `0` in frontmatter descriptions, project pages, UI copy, and short-form metadata; `0-2` max across long-form blog posts (prefer `0`).
+- **Draft safety:** Keep unpublished posts at `draft: true`. Never flip `draft: false` without explicit user approval.
+- **CourtMix:** Exact verified pipeline phrasing is `AI extraction + independent verification, with human approval on merges and hard-to-undo changes`.
+- **NCI:** Cite role as `National Cancer Institute` / `Connect for Cancer Prevention Study` (`via Cirrus Lake Solutions`). Never disclose internal schemas, architectures, or participant details.
+```
+
+Three rules decide what earns a line in Tier 1 across my JavaScript and Firebase repositories:
+
+1. **Exact commands an agent can't guess safely.** Putting `ASTRO_TELEMETRY_DISABLED=1 npm run check` and `npm test` at the top stops tools from guessing `npx tsc` or running `astro build` without the telemetry flag or content linter.
+2. **Stack requirements that break silently.** An agent inspecting `src/styles/global.css` might assume it can drop in a Tailwind utility class or a Google Fonts `<link>` tag unless `AGENTS.md` states upfront that the site uses vanilla CSS and `public/_headers` locks `font-src 'self'`.
+3. **Hard release and privacy boundaries.** Keeping `draft: true` intact, anonymizing the consulting email pipeline (`~450` emails/week, `~15 minutes` daily review), framing OpenClaw strictly as a personal setup, and keeping CourtMix claims aligned with `AI extraction + independent verification, with human approval on merges and hard-to-undo changes` can't wait until an external blog post goes live.
+
+What stays out of `AGENTS.md` matters just as much. There's nothing in there teaching coding tools how to split subagents, write git commits, or format inline SVGs step by step. Antigravity, Claude Code, Cursor, Gemini CLI, and Codex already handle baseline engineering habits on their own, while specialized workflows belong in Tier 2.
+
+## Tier 2: Task-routed SKILL.md guides loaded on demand
+
+A routine bug fix in a Firebase Cloud Function or a padding adjustment in `src/styles/global.css` needs zero context about SVG blueprint geometry or LinkedIn formatting rules. Packing all of that detail into `AGENTS.md` wastes tokens on every turn and makes routine sessions noisier.
+
+Tier 2 moves specialized workflows into `SKILL.md` files that load only when a task matches their short summary. Each skill starts with a tiny YAML header holding a `name` and a one-sentence `description` telling the tool when to open it:
+
+```markdown
+---
+name: joearmani-diagram
+description: Author, update, or export inline-SVG diagram components for joearmani.com blog posts using the site's 1320px viewBox palette, typography, accessibility tags, "How to read this diagram" convention, and Resvg 2x PNG export.
+---
+
+# Joe Armani Inline-SVG Diagram Conventions
+
+Use this skill when authoring, editing, or exporting inline-SVG diagram components under `src/components/diagrams/` in `joearmani.com`.
+
+## Load Order
+
+1. `guide.md` (`./references/guide.md`)
+
+## Quick PNG Export (`joearmani.com`)
+
+```sh
+npm run export:diagrams -- --post <slug>
+```
+```
+
+During normal site maintenance, the coding tool only sees that short description in its skill index. The moment a session asks to build or update a diagram component under `src/components/diagrams/`, the tool opens `joearmani-diagram/SKILL.md` and pulls in the full `1320px` viewBox spec, `--dg-*` tokens, and `scripts/export-diagrams.mjs` workflow.
+
+In my own workflow, separate `SKILL.md` files handle diagram authoring (`joearmani-diagram`), blog package polish (`joearmani-content-polish`), LinkedIn posts (`joearmani-linkedin-post`), Medium syndication (`joearmani-medium-post`), X posts (`joearmani-x-post`), and CourtMix copy (`courtmix-voice`). Keeping each guide self-contained means switching from Firebase backend work to blog publishing loads only the rules that apply to the active directory and task.
+
+## Tier 3: Automated Node checks when an agent skims a rule
+
+Even with a clean 36-line `AGENTS.md` and focused `SKILL.md` guides, models still skim when they're deep in a big edit. A session focused on refactoring a layout or writing a draft can forget an em-dash ban, break an internal route slug, or drop in a font link that violates `public/_headers`.
+
+That's why Tier 1 and Tier 2 rely on Tier 3. As I wrote in [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), plain code should verify every countable requirement before a commit lands. In `joearmani.com`, three Node checks enforce the rules automatically:
+
+- `scripts/lint-content.mjs --strict` parses Markdown and MDX frontmatter plus prose bodies, failing exit `1` on staging or local URL leaks, em dashes in frontmatter descriptions, stale metrics, CourtMix red-line terms, banned phrases, contrast headings, and consecutive one-sentence paragraph streaks.
+- `tests/site.test.js` runs source-level assertions across Astro components, `src/styles/global.css`, `public/_headers`, and `public/fonts/`, checking self-hosted WOFF2/TTF font files, light and dark theme tokens, CSP directives, `draft` filtering in `src/pages/blog/[...slug].astro`, and zero retired slogans.
+- `tests/links.test.js` extracts every `href` and Markdown link across `.astro`, `.md`, and `.mdx` files and checks that every internal path resolves to a real page, blog slug, project slug, or file under `public/`.
+
+Running `npm run lint:content`, `npm test`, `ASTRO_TELEMETRY_DISABLED=1 npm run check`, and `ASTRO_TELEMETRY_DISABLED=1 npm run build` takes seconds in a terminal. When any coding tool misses a rule in `AGENTS.md`, the failure comes back as an exact file path and line error rather than a quiet bug in production.
+
+In my Firebase and JavaScript app repositories, the same Tier 3 boundary maps to fast unit tests, schema assertions, and emulator specs. Whenever an agent makes the same mistake twice in review, I add a fast check to `npm test` or a linter script so future sessions in any tool catch it right away.
+
+## Keeping the setup portable over time
+
+Running more than one AI coding client on a repository doesn't require custom wrapper scripts or tool-specific prompt translations. When I cleaned up my own repos across these five tools, everything boiled down to three habits:
+
+1. **Keep the root file under 50 lines.** Save it for exact build, test, and lint commands, non-obvious stack requirements, and hard privacy or release boundaries; cut general coding advice and outdated sprint notes.
+2. **Move specialized workflows into `SKILL.md` folders.** Give each guide a narrow trigger description so routine edits carry zero irrelevant prompt weight.
+3. **Back every hard rule with a fast failing check.** Turn banned strings, CSP rules, schema fields, and internal link resolution into Node scripts or unit tests that exit `1` on drift.
+
+Tools will keep changing how they plan, manage context, and spin up subagents. A short `AGENTS.md`, on-demand `SKILL.md` guides, and automated CI checks keep the repository contract clear and enforceable no matter which client I open tomorrow.

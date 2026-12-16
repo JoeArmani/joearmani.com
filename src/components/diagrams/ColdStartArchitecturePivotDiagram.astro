@@ -1,0 +1,365 @@
+---
+/**
+ * Architecture pivot diagram (v3 Machined Blueprint Editorial Plate).
+ *
+ * Shows how Racquet Rivalry's 2022 Flutter + Firebase two-sided matchmaking
+ * app stalled on cold start, and how keeping the Firebase + verification core
+ * underneath Astro + Cloudflare powered courtmix.net across 5,000+ places.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--architecture">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="coldStartTitle coldStartDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="coldStartTitle">From Cold-Start Mobile App to Open-Web Directory</title>
+    <desc id="coldStartDesc">Three-zone architecture diagram showing the shift from Racquet Rivalry (2022) to CourtMix. Zone 01 shows the v1 Flutter mobile app stalling on two-sided cold start behind an upfront account gate. Pin 01 marks dropping the client login wall while keeping the Firebase backend. Zone 02 shows the retained Firebase and verification layer: Firestore place records, AI extraction plus independent verification, and a human approval gate for merges and hard-to-undo writes. Pin 02 marks verified public snapshots feeding Zone 03, where Astro and Cloudflare serve 5,000+ places across Colorado, Kansas, Michigan, and Arizona with zero login. Pin 03 marks local inventory building up ahead of future player matching on the roadmap.</desc>
+    <defs>
+      <pattern id="dgDotGridColdStart" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arColdStartInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arColdStartOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arColdStartBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arColdStartRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+        .cardDashed{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.35;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+        .codeMuted{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-muted, #666560)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireInkDashed{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none;stroke-dasharray:5 3.5}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .noteTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .noteTagOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // COLD-START ARCHITECTURE PIVOT</text>
+    <text x="32" y="68" class="dTitle">From Cold-Start Mobile App to Open-Web Directory</text>
+    <text x="32" y="91" class="dSubtitle">Kept the 2022 Firebase data core, dropped the client auth wall, and shipped courtmix.net on Astro + Cloudflare.</text>
+
+    <!-- Top-right restrained key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Client / web surface</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Retained Firebase core</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Pivot / human gate</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Cold-start stall</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: V1 MOBILE MATCHMAKING (2022)                            -->
+    <!-- ================================================================ -->
+    <rect x="206" y="118" width="3" height="174" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="138" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="164" class="railTitle">V1 Mobile App</text>
+    <text x="32" y="187" class="railTitle">Racquet Rivalry</text>
+    <text x="32" y="212" class="railDesc">Flutter client (2022,</text>
+    <text x="32" y="230" class="railDesc">~1,900 Play installs).</text>
+    <rect x="32" y="250" width="144" height="24" rx="3" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="104" y="266" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">TWO-SIDED WALL</text>
+
+    <rect class="bay" x="224" y="118" width="1064" height="174" rx="3"/>
+    <rect x="225" y="119" width="1062" height="172" rx="2" fill="url(#dgDotGridColdStart)"/>
+
+    <!-- Card M1 -->
+    <rect class="cardShadow" x="249" y="135" width="322" height="142" rx="3"/>
+    <rect class="card" x="246" y="132" width="322" height="142" rx="3"/>
+    <rect x="248" y="134" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph M1: lock -->
+    <rect class="glyph" x="262" y="153" width="10" height="7" rx="1"/>
+    <path class="glyph" d="M 264 153 L 264 150 Q 267 147 270 150 L 270 153"/>
+    <text x="282" y="159" class="stepMono" fill="var(--dg-ink, #181816)">M1</text>
+    <text x="552" y="159" text-anchor="end" class="roleMono">AUTH GATE</text>
+    <text x="262" y="186" class="cardTitle">Account wall upfront</text>
+    <text x="262" y="206" class="cardSub">Required sign-up, skill rating, and</text>
+    <text x="262" y="223" class="cardSub">schedule before delivering utility.</text>
+    <rect class="stripNeutral" x="260" y="234" width="294" height="30" rx="2"/>
+    <text x="272" y="253" class="codeMono">require: auth_uid &amp;&amp; skill_tier</text>
+
+    <!-- Card M2 -->
+    <rect class="cardShadow" x="598" y="135" width="322" height="142" rx="3"/>
+    <rect class="card" x="595" y="132" width="322" height="142" rx="3"/>
+    <rect x="597" y="134" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph M2: two linked nodes -->
+    <circle class="glyph" cx="613" cy="155" r="3"/>
+    <circle class="glyph" cx="623" cy="155" r="3"/>
+    <line class="glyph" x1="616" y1="155" x2="620" y2="155"/>
+    <text x="633" y="159" class="stepMono" fill="var(--dg-ink, #181816)">M2</text>
+    <text x="901" y="159" text-anchor="end" class="roleMono">MATCH QUERY</text>
+    <text x="611" y="186" class="cardTitle">Simultaneous local match</text>
+    <text x="611" y="206" class="cardSub">Needed two installed users nearby</text>
+    <text x="611" y="223" class="cardSub">with matching level at the same hour.</text>
+    <rect class="stripNeutral" x="609" y="234" width="294" height="30" rx="2"/>
+    <text x="621" y="253" class="codeMono">overlap(A, B, hour, mi) -&gt; 0</text>
+
+    <!-- Card M3 (Chamfered Crimson Cold-Start Stall) -->
+    <polygon class="cardShadow" points="947,135 1255,135 1269,149 1269,277 947,277"/>
+    <polygon class="cardChamferErr" points="944,132 1252,132 1266,146 1266,274 944,274"/>
+    <rect x="946" y="134" width="305" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph M3: halt octagon -->
+    <polygon class="glyphRed" points="963,149 969,149 972,152 972,158 969,161 963,161 960,158 960,152"/>
+    <text x="980" y="159" class="stepMono" fill="var(--dg-red-ink, #84291D)">M3</text>
+    <text x="1244" y="159" text-anchor="end" class="roleMono">COLD START</text>
+    <text x="960" y="186" class="cardTitle">Two-sided lobby stall</text>
+    <text x="960" y="206" class="cardSub">Sparse local density bounced new</text>
+    <text x="960" y="223" class="cardSub">players before repeat usage formed.</text>
+    <rect class="stripRed" x="958" y="234" width="294" height="30" rx="2"/>
+    <text x="970" y="253" class="codeRed">halt: empty_local_match_pool</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: ARCHITECTURE PIVOT (Pin 01)                      -->
+    <!-- ================================================================ -->
+    <text x="32" y="332" class="railCode" fill="var(--dg-orange-ink, #863510)">PIVOT</text>
+    <line class="boundaryLine" x1="224" y1="328" x2="1288" y2="328"/>
+    <polygon class="boundaryChamfer" points="470,311 936,311 948,323 948,345 470,345"/>
+    <text x="709" y="333" text-anchor="middle" class="boundaryText">KEEP FIREBASE DATA CORE · DROP CLIENT AUTH GATE</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: RETAINED FIREBASE & VERIFICATION CORE (15% Slate)       -->
+    <!-- ================================================================ -->
+    <rect x="206" y="362" width="3" height="194" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="384" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="410" class="railTitle">Retained Core</text>
+    <text x="32" y="433" class="railTitle">Firebase + Verify</text>
+    <text x="32" y="460" class="railDesc">Firestore place store,</text>
+    <text x="32" y="478" class="railDesc">Auth, Cloud Functions,</text>
+    <text x="32" y="496" class="railDesc">and verification checks.</text>
+    <rect x="32" y="516" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="532" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">5,000+ PLACES</text>
+
+    <rect class="bay" x="224" y="362" width="1064" height="194" rx="3"/>
+    <rect x="225" y="363" width="1062" height="192" rx="2" fill="url(#dgDotGridColdStart)"/>
+
+    <!-- Card B1 -->
+    <rect class="cardShadow" x="249" y="381" width="322" height="158" rx="3"/>
+    <rect class="card" x="246" y="378" width="322" height="158" rx="3"/>
+    <rect x="248" y="380" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph B1: stack/database -->
+    <rect class="glyphBlue" x="262" y="394" width="12" height="5" rx="1"/>
+    <rect class="glyphBlue" x="262" y="401" width="12" height="5" rx="1"/>
+    <text x="282" y="405" class="stepMono" fill="var(--dg-blue-ink, #264163)">B1</text>
+    <text x="552" y="405" text-anchor="end" class="roleMono">FIRESTORE</text>
+    <text x="262" y="433" class="cardTitle">Shared Firebase store</text>
+    <text x="262" y="454" class="cardSub">Kept place schema, coordinates,</text>
+    <text x="262" y="471" class="cardSub">surfaces, and Cloud Functions API.</text>
+    <rect class="stripBlue" x="260" y="486" width="294" height="38" rx="2"/>
+    <text x="272" y="509" class="codeBlue">places/&#123;id&#125; -&gt; CO, KS, MI, AZ</text>
+
+    <!-- Card B2 -->
+    <rect class="cardShadow" x="598" y="381" width="322" height="158" rx="3"/>
+    <rect class="card" x="595" y="378" width="322" height="158" rx="3"/>
+    <rect x="597" y="380" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph B2: dual check -->
+    <path class="glyphBlue" d="M 611 400 L 614 403 L 620 396 M 619 402 L 622 405 L 628 398"/>
+    <text x="636" y="405" class="stepMono" fill="var(--dg-blue-ink, #264163)">B2</text>
+    <text x="901" y="405" text-anchor="end" class="roleMono">VERIFICATION</text>
+    <text x="611" y="433" class="cardTitle">AI extract + verify</text>
+    <text x="611" y="454" class="cardSub">Independent second check audits</text>
+    <text x="611" y="471" class="cardSub">public access claims on source text.</text>
+    <rect class="stripBlue" x="609" y="486" width="294" height="38" rx="2"/>
+    <text x="621" y="509" class="codeBlue">extract + verify -&gt; verified</text>
+
+    <!-- Card B3 (Chamfered Terracotta Human Approval Gate) -->
+    <polygon class="cardShadow" points="947,381 1255,381 1269,395 1269,539 947,539"/>
+    <polygon class="cardChamferGate" points="944,378 1252,378 1266,392 1266,536 944,536"/>
+    <rect x="946" y="380" width="305" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph B3: gate interlock -->
+    <path class="glyphOrange" d="M 960 394 L 960 406 M 965 400 L 972 400 M 969 397 L 972 400 L 969 403"/>
+    <text x="980" y="405" class="stepMono" fill="var(--dg-orange-ink, #863510)">B3</text>
+    <text x="1244" y="405" text-anchor="end" class="roleMono">HUMAN GATE</text>
+    <text x="960" y="433" class="cardTitle">Approval on risky writes</text>
+    <text x="960" y="454" class="cardSub">Human sign-off gates record merges</text>
+    <text x="960" y="471" class="cardSub">and hard-to-undo production edits.</text>
+    <rect class="stripOrange" x="958" y="486" width="294" height="38" rx="2"/>
+    <text x="970" y="509" class="codeOrange">require: merge_approval == true</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: V2 OPEN-WEB UTILITY (courtmix.net)                      -->
+    <!-- ================================================================ -->
+    <rect x="206" y="594" width="3" height="184" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="616" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="642" class="railTitle">V2 Open Web</text>
+    <text x="32" y="665" class="railTitle">courtmix.net</text>
+    <text x="32" y="692" class="railDesc">Astro + Cloudflare edge</text>
+    <text x="32" y="710" class="railDesc">serving verified courts</text>
+    <text x="32" y="728" class="railDesc">with zero login wall.</text>
+    <rect x="32" y="744" width="144" height="24" rx="3" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1"/>
+    <text x="104" y="760" text-anchor="middle" class="railPillMono" fill="var(--dg-orange-ink, #863510)">SINGLE-PLAYER FIRST</text>
+
+    <rect class="bay" x="224" y="594" width="1064" height="184" rx="3"/>
+    <rect x="225" y="595" width="1062" height="182" rx="2" fill="url(#dgDotGridColdStart)"/>
+
+    <!-- Card W1 -->
+    <rect class="cardShadow" x="249" y="613" width="322" height="134" rx="3"/>
+    <rect class="card" x="246" y="610" width="322" height="134" rx="3"/>
+    <rect x="248" y="612" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph W1: publish arrow -->
+    <path class="glyphBlue" d="M 262 634 L 274 634 M 270 630 L 274 634 L 270 638"/>
+    <text x="282" y="638" class="stepMono" fill="var(--dg-blue-ink, #264163)">W1</text>
+    <text x="552" y="638" text-anchor="end" class="roleMono">PUBLIC EXPORT</text>
+    <text x="262" y="664" class="cardTitle">Public read projection</text>
+    <text x="262" y="684" class="cardSub">Strips private ops state; exposes</text>
+    <text x="262" y="701" class="cardSub">clean place docs for edge builds.</text>
+    <rect class="stripBlue" x="260" y="710" width="294" height="26" rx="2"/>
+    <text x="272" y="727" class="codeBlue">auth_wall: false, verified: true</text>
+
+    <!-- Card W2 -->
+    <rect class="cardShadow" x="598" y="613" width="322" height="134" rx="3"/>
+    <rect class="card" x="595" y="610" width="322" height="134" rx="3"/>
+    <rect x="597" y="612" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph W2: web grid -->
+    <rect class="glyph" x="611" y="627" width="12" height="12" rx="1.5"/>
+    <line class="glyph" x1="611" y1="632" x2="623" y2="632"/>
+    <text x="633" y="638" class="stepMono" fill="var(--dg-ink, #181816)">W2</text>
+    <text x="901" y="638" text-anchor="end" class="roleMono">ASTRO + EDGE</text>
+    <text x="611" y="664" class="cardTitle">Open-web state directory</text>
+    <text x="611" y="684" class="cardSub">One load answers surface, lights,</text>
+    <text x="611" y="701" class="cardSub">and public access in 4 states.</text>
+    <rect class="stripNeutral" x="609" y="710" width="294" height="26" rx="2"/>
+    <text x="621" y="727" class="codeMono">GET /courts/co/denver/ -&gt; 200</text>
+
+    <!-- Card W3 (Future Roadmap, dashed neutral card) -->
+    <rect class="cardShadow" x="947" y="613" width="322" height="134" rx="3"/>
+    <rect class="cardDashed" x="944" y="610" width="322" height="134" rx="3"/>
+    <rect x="946" y="612" width="318" height="2.5" fill="var(--dg-muted, #666560)"/>
+    <!-- Glyph W3: roadmap layers -->
+    <path class="glyph" d="M 960 630 L 972 630 M 960 634 L 972 634 M 960 638 L 968 638"/>
+    <text x="980" y="638" class="stepMono" fill="var(--dg-muted, #666560)">W3</text>
+    <text x="1250" y="638" text-anchor="end" class="roleMono">FUTURE ROADMAP</text>
+    <text x="960" y="664" class="cardTitle">Inventory before matching</text>
+    <text x="960" y="684" class="cardSub">Player matching stays deferred</text>
+    <text x="960" y="701" class="cardSub">until local place coverage holds.</text>
+    <rect class="stripNeutral" x="958" y="710" width="294" height="26" rx="2"/>
+    <text x="970" y="727" class="codeMuted">matching: roadmap_deferred</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsColdStart">
+      <!-- Zone 01 horizontal flow: M1 -> M2 -> M3 -->
+      <circle cx="568" cy="203" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="203" x2="588" y2="203" marker-end="url(#arColdStartInk)"/>
+      <circle cx="917" cy="203" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="920" y1="203" x2="937" y2="203" marker-end="url(#arColdStartRed)"/>
+
+      <!-- Pivot conduit: M1 backend data retained down across boundary to B1 (Pin 01) -->
+      <circle cx="407" cy="274" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="407" y1="278" x2="407" y2="372" marker-end="url(#arColdStartOrange)"/>
+      <circle cx="407" cy="378" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at pivot crossing -->
+      <circle class="pinCircle" cx="407" cy="328" r="10"/>
+      <text class="pinNum" x="407" y="332" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal flow: B1 -> B2 -> B3 -->
+      <circle cx="568" cy="457" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="571" y1="457" x2="588" y2="457" marker-end="url(#arColdStartBlue)"/>
+      <circle cx="917" cy="457" r="3" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="920" y1="457" x2="937" y2="457" marker-end="url(#arColdStartOrange)"/>
+
+      <!-- Zone 02 -> Zone 03 verified public projection bus (Pin 02) -->
+      <circle cx="1105" cy="536" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <path class="wireBlue" d="M 1105 540 L 1105 568 Q 1105 574 1099 574 L 413 574 Q 407 574 407 580 L 407 604" marker-end="url(#arColdStartBlue)"/>
+      <circle cx="407" cy="610" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <rect x="656" y="564" width="184" height="20" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+      <text x="748" y="578" text-anchor="middle" class="noteTag">verified place snapshot</text>
+
+      <!-- Datum Pin 02 on Zone 02 -> Zone 03 projection bus -->
+      <circle class="pinCircle" cx="634" cy="574" r="10"/>
+      <text class="pinNum" x="634" y="578" text-anchor="middle">02</text>
+
+      <!-- Zone 03 horizontal flow: W1 -> W2 -->
+      <circle cx="568" cy="677" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="677" x2="588" y2="677" marker-end="url(#arColdStartInk)"/>
+
+      <!-- Deferred roadmap return bus from W2 bottom to W3 bottom (Pin 03) -->
+      <circle cx="756" cy="744" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireInkDashed" d="M 756 748 L 756 756 Q 756 762 762 762 L 1099 762 Q 1105 762 1105 756 L 1105 750" marker-end="url(#arColdStartInk)"/>
+      <circle cx="1105" cy="744" r="3.5" fill="var(--dg-ink-2, #464541)"/>
+      <rect x="862" y="752" width="174" height="20" rx="2" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1"/>
+      <text x="949" y="766" text-anchor="middle" class="noteTagOrange">coverage compounds first</text>
+
+      <!-- Datum Pin 03 on W2 -> W3 roadmap bus -->
+      <circle class="pinCircle" cx="842" cy="762" r="10"/>
+      <text class="pinNum" x="842" y="766" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: solve single-player utility without an account wall before trying to clear a two-sided local marketplace.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Architecture pivot from Racquet Rivalry (2022) to CourtMix. Pin 01 marks dropping the upfront mobile auth gate while keeping the Firebase store, Pin 02 marks verified public projections feeding Astro and Cloudflare, and Pin 03 marks local inventory compounding ahead of future matchmaking.
+  </figcaption>
+</figure>

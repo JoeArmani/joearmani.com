@@ -1,0 +1,390 @@
+---
+/**
+ * Crash-Safe Local Workflow State Machine (v3 Machined Blueprint Editorial Plate).
+ *
+ * Contrasts fragile in-memory batch state against durable per-item append-only
+ * disk ledgers, atomic temp-file-plus-rename writes, SHA-256 artifact receipts,
+ * and idempotency keys that survive closed laptop lids, 429 limits, and Ctrl+C.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ *
+ * Used in: content/blog/crash-safe-local-workflows-with-disk-ledgers.mdx
+ */
+---
+
+<figure class="diagram diagram--state-machine">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="diskLedgerTitle diskLedgerDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="diskLedgerTitle">Crash-Safe Local Workflow State Machine</title>
+    <desc id="diskLedgerDesc">Three architectural zones rendered as a blueprint plate contrasting fragile in-memory batch execution against crash-safe per-item disk ledgers. Zone 01 on top shows how closed laptop lids, 429 rate limits, and Ctrl+C interrupts kill RAM state, causing blind reruns to waste model spend or duplicate outward writes. Pin 01 marks the crash boundary where runs resume from disk into Zone 02 per-item states: claiming unfinished records, writing temporary files with atomic rename and SHA-256 receipts, and committing external dispatches. Zone 03 across the bottom persists the append-only NDJSON ledger and atomic SHA-256 receipts at Pin 02, then passes outward writes through the idempotency gate at Pin 03.</desc>
+    <defs>
+      <pattern id="dgDotGridDL" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arDLInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arDLOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arDLBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arDLRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardDrift{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1.25;stroke-dasharray:5 3.5}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.65;fill:none;stroke-dasharray:5 3}
+        .noteTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .noteTagOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // CRASH-SAFE DISK LEDGER</text>
+    <text x="32" y="68" class="dTitle">Crash-Safe Local Workflow State Machine</text>
+    <text x="32" y="91" class="dSubtitle">Per-item append-only ledgers, atomic temp+rename writes, SHA-256 receipts, and idempotency keys.</text>
+
+    <!-- Top-right restrained 4-role key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Per-item step</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Ledger &amp; SHA-256</text>
+    <rect x="904" y="63" width="12" height="12" rx="2" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="924" y="73" class="keyLabel">Crash / halt risk</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Idempotency gate</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: IN-MEMORY FAILURE MODES (Crimson Dashed Risk Cards)     -->
+    <!-- ================================================================ -->
+    <rect x="206" y="118" width="3" height="178" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <text x="32" y="138" class="railCode" fill="var(--dg-red-ink, #84291D)">ZONE 01</text>
+    <text x="32" y="164" class="railTitle">Memory-Only</text>
+    <text x="32" y="187" class="railTitle">Batch Risk</text>
+    <text x="32" y="212" class="railDesc">Holding loop state in RAM</text>
+    <text x="32" y="229" class="railDesc">loses progress on sleep,</text>
+    <text x="32" y="246" class="railDesc">429 limits, or Ctrl+C.</text>
+    <polygon points="32,262 146,262 156,272 156,286 32,286" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="91" y="278" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">NO RECOVERY</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="118" width="1064" height="178" rx="3"/>
+    <rect x="225" y="119" width="1062" height="176" rx="2" fill="url(#dgDotGridDL)"/>
+
+    <!-- Card F1 -->
+    <rect class="cardShadow" x="249" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="246" y="130" width="322" height="150" rx="3"/>
+    <rect x="248" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph F1: power / break bolt -->
+    <path class="glyphRed" d="M 270 147 L 264 153 L 269 153 L 265 159"/>
+    <text x="284" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">F1</text>
+    <text x="552" y="157" text-anchor="end" class="roleMono">INTERRUPT</text>
+    <text x="262" y="182" class="cardTitle">Closed lid, 429, or SIGINT</text>
+    <text x="262" y="203" class="cardSub">Laptop sleeps mid-batch or API</text>
+    <text x="262" y="220" class="cardSub">throttles at item 62 of 90.</text>
+    <rect class="stripRed" x="260" y="234" width="294" height="35" rx="2"/>
+    <text x="272" y="256" class="codeRed">pid: killed -&gt; 61 items in RAM</text>
+
+    <!-- Card F2 -->
+    <rect class="cardShadow" x="598" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="595" y="130" width="322" height="150" rx="3"/>
+    <rect x="597" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph F2: loop retry -->
+    <path class="glyphRed" d="M 612 153 A 5 5 0 1 1 620 157 M 620 153 L 620 157 L 616 157"/>
+    <text x="633" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">F2</text>
+    <text x="901" y="157" text-anchor="end" class="roleMono">WASTED SPEND</text>
+    <text x="611" y="182" class="cardTitle">Blind full-batch rerun</text>
+    <text x="611" y="203" class="cardSub">Restarting from item 1 re-pays</text>
+    <text x="611" y="220" class="cardSub">model tokens for completed rows.</text>
+    <rect class="stripRed" x="609" y="234" width="294" height="35" rx="2"/>
+    <text x="621" y="256" class="codeRed">retry(0..90) -&gt; 61x double cost</text>
+
+    <!-- Card F3 -->
+    <rect class="cardShadow" x="947" y="133" width="322" height="150" rx="3"/>
+    <rect class="cardDrift" x="944" y="130" width="322" height="150" rx="3"/>
+    <rect x="946" y="132" width="318" height="2.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+    <!-- Glyph F3: duplicate copy squares -->
+    <rect class="glyphRed" x="960" y="149" width="7" height="7" rx="1"/>
+    <rect class="glyphRed" x="965" y="153" width="7" height="7" rx="1"/>
+    <text x="982" y="157" class="stepMono" fill="var(--dg-red-ink, #84291D)">F3</text>
+    <text x="1250" y="157" text-anchor="end" class="roleMono">SIDE EFFECT</text>
+    <text x="960" y="182" class="cardTitle">Duplicate outward writes</text>
+    <text x="960" y="203" class="cardSub">Without an idempotency key,</text>
+    <text x="960" y="220" class="cardSub">retries double-send or double-post.</text>
+    <rect class="stripRed" x="958" y="234" width="294" height="35" rx="2"/>
+    <text x="970" y="256" class="codeRed">send() x2 -&gt; duplicate dispatch</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: CHAMFERED CRASH & HALT BOUNDARY (Pin 01)         -->
+    <!-- ================================================================ -->
+    <text x="32" y="335" class="railCode" fill="var(--dg-orange-ink, #863510)">CRASH / HALT</text>
+    <line class="boundaryLine" x1="224" y1="331" x2="1288" y2="331"/>
+    <polygon class="boundaryChamfer" points="438,315 990,315 1002,327 1002,347 438,347"/>
+    <text x="720" y="335" text-anchor="middle" class="boundaryText">CRASH &amp; HALT BOUNDARY · RESUME FROM EXACT UNFINISHED RECORD</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: PER-ITEM STATE MACHINE (Neutral Stone Paper)            -->
+    <!-- ================================================================ -->
+    <rect x="206" y="364" width="3" height="178" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="384" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 02</text>
+    <text x="32" y="410" class="railTitle">Per-Item</text>
+    <text x="32" y="433" class="railTitle">State Machine</text>
+    <text x="32" y="458" class="railDesc">Each item advances one</text>
+    <text x="32" y="475" class="railDesc">record at a time before</text>
+    <text x="32" y="492" class="railDesc">any external side effect.</text>
+    <rect x="32" y="508" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="524" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">ITEM RESUME</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="364" width="1064" height="178" rx="3"/>
+    <rect x="225" y="365" width="1062" height="176" rx="2" fill="url(#dgDotGridDL)"/>
+
+    <!-- Card S1 -->
+    <rect class="cardShadow" x="249" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="246" y="376" width="322" height="150" rx="3"/>
+    <rect x="248" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S1: play / claim -->
+    <polygon class="glyph" points="262,393 272,399 262,405"/>
+    <text x="284" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S1</text>
+    <text x="552" y="403" text-anchor="end" class="roleMono">STEP 01 · CLAIM</text>
+    <text x="262" y="428" class="cardTitle">Pending -&gt; in_progress</text>
+    <text x="262" y="449" class="cardSub">Skip completed keys on restart;</text>
+    <text x="262" y="466" class="cardSub">claim next unfinished item_id.</text>
+    <rect class="stripNeutral" x="260" y="480" width="294" height="35" rx="2"/>
+    <text x="272" y="502" class="codeMono">append(item_id, "in_progress")</text>
+
+    <!-- Card S2 -->
+    <rect class="cardShadow" x="598" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="595" y="376" width="322" height="150" rx="3"/>
+    <rect x="597" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S2: file swap -->
+    <rect class="glyph" x="611" y="393" width="10" height="11" rx="1"/>
+    <path class="glyph" d="M 614 398 L 618 398 M 614 401 L 618 401"/>
+    <text x="633" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S2</text>
+    <text x="901" y="403" text-anchor="end" class="roleMono">STEP 02 · ARTIFACT</text>
+    <text x="611" y="428" class="cardTitle">Write temp + atomic rename</text>
+    <text x="611" y="449" class="cardSub">Flush output to .tmp and fsync,</text>
+    <text x="611" y="466" class="cardSub">then rename and log SHA-256.</text>
+    <rect class="stripNeutral" x="609" y="480" width="294" height="35" rx="2"/>
+    <text x="621" y="502" class="codeMono">rename(.tmp -&gt; .json) + sha256</text>
+
+    <!-- Card S3 -->
+    <rect class="cardShadow" x="947" y="379" width="322" height="150" rx="3"/>
+    <rect class="card" x="944" y="376" width="322" height="150" rx="3"/>
+    <rect x="946" y="378" width="318" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S3: check mark -->
+    <path class="glyph" d="M 960 399 L 964 403 L 972 394"/>
+    <text x="982" y="403" class="stepMono" fill="var(--dg-ink, #181816)">S3</text>
+    <text x="1250" y="403" text-anchor="end" class="roleMono">STEP 03 · COMMIT</text>
+    <text x="960" y="428" class="cardTitle">Verified -&gt; committed</text>
+    <text x="960" y="449" class="cardSub">Pass idempotency gate; write</text>
+    <text x="960" y="466" class="cardSub">external receipt or retry_wait.</text>
+    <rect class="stripNeutral" x="958" y="480" width="294" height="35" rx="2"/>
+    <text x="970" y="502" class="codeMono">status: committed | retry_wait</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: DISK LEDGER, ATOMIC RECEIPTS & IDEMPOTENCY GATE         -->
+    <!-- ================================================================ -->
+    <rect x="206" y="596" width="3" height="180" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="616" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 03</text>
+    <text x="32" y="642" class="railTitle">Ledger &amp;</text>
+    <text x="32" y="665" class="railTitle">Crash Gates</text>
+    <text x="32" y="690" class="railDesc">Plain code enforces</text>
+    <text x="32" y="707" class="railDesc">append logs, disk hashes,</text>
+    <text x="32" y="724" class="railDesc">and idempotency keys.</text>
+    <rect x="32" y="740" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="756" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">CRASH-SAFE DISK</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="596" width="1064" height="180" rx="3"/>
+    <rect x="225" y="597" width="1062" height="178" rx="2" fill="url(#dgDotGridDL)"/>
+
+    <!-- Card G1 (Slate: Append-only NDJSON Ledger) -->
+    <rect class="cardShadow" x="249" y="612" width="322" height="150" rx="3"/>
+    <rect class="card" x="246" y="609" width="322" height="150" rx="3"/>
+    <rect x="248" y="611" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G1: stacked log lines -->
+    <path class="glyphBlue" d="M 262 626 L 273 626 M 262 630 L 273 630 M 262 634 L 270 634"/>
+    <text x="282" y="636" class="stepMono" fill="var(--dg-blue-ink, #264163)">G1</text>
+    <text x="552" y="636" text-anchor="end" class="roleMono">APPEND LEDGER</text>
+    <text x="262" y="661" class="cardTitle">Append-only NDJSON log</text>
+    <text x="262" y="682" class="cardSub">One JSON line per transition;</text>
+    <text x="262" y="699" class="cardSub">last valid line wins on restart.</text>
+    <rect class="stripBlue" x="260" y="713" width="294" height="35" rx="2"/>
+    <text x="272" y="735" class="codeBlue">&#123; item, state, sha256, ts &#125;</text>
+
+    <!-- Card G2 (Slate: Atomic Write + SHA-256 Receipt) -->
+    <rect class="cardShadow" x="598" y="612" width="322" height="150" rx="3"/>
+    <rect class="card" x="595" y="609" width="322" height="150" rx="3"/>
+    <rect x="597" y="611" width="318" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G2: digest lock -->
+    <rect class="glyphBlue" x="611" y="630" width="10" height="7" rx="1"/>
+    <path class="glyphBlue" d="M 613 630 L 613 627 Q 616 624 619 627 L 619 630"/>
+    <text x="633" y="636" class="stepMono" fill="var(--dg-blue-ink, #264163)">G2</text>
+    <text x="901" y="636" text-anchor="end" class="roleMono">ARTIFACT RECEIPT</text>
+    <text x="611" y="661" class="cardTitle">Atomic write &amp; SHA-256</text>
+    <text x="611" y="682" class="cardSub">Zero torn files on power loss;</text>
+    <text x="611" y="699" class="cardSub">digest drift voids stale output.</text>
+    <rect class="stripBlue" x="609" y="713" width="294" height="35" rx="2"/>
+    <text x="621" y="735" class="codeBlue">sha256(disk) == ledger.sha256</text>
+
+    <!-- Card G3 (45-deg Chamfered Terracotta Idempotency Gate) -->
+    <polygon class="cardShadow" points="947,612 1255,612 1269,626 1269,762 947,762"/>
+    <polygon class="cardChamferGate" points="944,609 1252,609 1266,623 1266,759 944,759"/>
+    <rect x="946" y="611" width="305" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G3: gate interlock -->
+    <path class="glyphOrange" d="M 960 626 L 960 638 M 965 632 L 972 632 M 969 629 L 972 632 L 969 635"/>
+    <text x="980" y="636" class="stepMono" fill="var(--dg-orange-ink, #863510)">G3</text>
+    <text x="1244" y="636" text-anchor="end" class="roleMono">IDEMPOTENCY GATE</text>
+    <text x="960" y="661" class="cardTitle">Keyed dispatch &amp; safe halt</text>
+    <text x="960" y="682" class="cardSub">Binds run+item+hash key to API;</text>
+    <text x="960" y="699" class="cardSub">halts on 429/SIGINT without loss.</text>
+    <rect class="stripOrange" x="958" y="713" width="294" height="35" rx="2"/>
+    <text x="970" y="735" class="codeOrange">key: sha256(run:item) | halt</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsLedger">
+      <!-- Zone 01 horizontal in-memory failure cascade (F1 -> F2 -> F3) -->
+      <circle cx="568" cy="205" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="571" y1="205" x2="589" y2="205" marker-end="url(#arDLRed)"/>
+      <circle cx="917" cy="205" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="920" y1="205" x2="938" y2="205" marker-end="url(#arDLRed)"/>
+
+      <!-- Failure modes descend into Crash Boundary (Pin 01) and enter S1 -->
+      <circle cx="407" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="756" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="1105" cy="280" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+
+      <path class="wireRed" d="M 1105 284 L 1105 296 Q 1105 302 1099 302 L 413 302 Q 407 302 407 308 L 407 331"/>
+      <path class="wireRed" d="M 756 284 L 756 302"/>
+      <path class="wireRed" d="M 407 284 L 407 331"/>
+
+      <path class="wireOrange" d="M 407 331 L 407 370" marker-end="url(#arDLOrange)"/>
+      <circle cx="407" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at crash boundary crossing -->
+      <circle class="pinCircle" cx="407" cy="331" r="10"/>
+      <text class="pinNum" x="407" y="335" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal item lifecycle arrows (S1 -> S2 -> S3) -->
+      <circle cx="568" cy="451" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="571" y1="451" x2="589" y2="451" marker-end="url(#arDLInk)"/>
+      <circle cx="917" cy="451" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="920" y1="451" x2="938" y2="451" marker-end="url(#arDLInk)"/>
+
+      <!-- G1 -> S1 Resume bus (left vertical channel x=330, upward arrow) -->
+      <circle cx="330" cy="609" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <path class="wireBlue" d="M 330 605 L 330 532" marker-end="url(#arDLBlue)"/>
+      <circle cx="330" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <rect x="266" y="558" width="128" height="20" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+      <text x="330" y="572" text-anchor="middle" class="noteTag">resume tail</text>
+
+      <!-- S1 + S2 -> G1 + G2 Ledger & Atomic SHA-256 bus (Pin 02) -->
+      <circle cx="470" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="756" cy="526" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <path class="wireBlue" d="M 470 530 L 470 603" marker-end="url(#arDLBlue)"/>
+      <path class="wireBlue" d="M 470 556 L 750 556 Q 756 556 756 562 L 756 603" marker-end="url(#arDLBlue)"/>
+      <path class="wireBlue" d="M 756 530 L 756 562"/>
+
+      <circle cx="470" cy="609" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="756" cy="609" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <rect x="546" y="546" width="142" height="20" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+      <text x="617" y="560" text-anchor="middle" class="noteTag">ledger + sha256</text>
+
+      <!-- Datum Pin 02 on ledger & receipt persistence bus -->
+      <circle class="pinCircle" cx="470" cy="556" r="10"/>
+      <text class="pinNum" x="470" y="560" text-anchor="middle">02</text>
+
+      <!-- Zone 03 horizontal verification wires (G1 -> G2 -> G3) -->
+      <circle cx="568" cy="684" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="571" y1="684" x2="589" y2="684" marker-end="url(#arDLBlue)"/>
+      <circle cx="917" cy="684" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="920" y1="684" x2="938" y2="684" marker-end="url(#arDLBlue)"/>
+
+      <!-- S3 -> G3 Idempotency Gate descent (Pin 03) -->
+      <circle cx="1105" cy="526" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1105 530 L 1105 603" marker-end="url(#arDLOrange)"/>
+      <circle cx="1105" cy="609" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <rect x="946" y="558" width="136" height="20" rx="2" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1"/>
+      <text x="1014" y="572" text-anchor="middle" class="noteTagOrange">idempotency key</text>
+
+      <!-- Datum Pin 03 on idempotency gate descent -->
+      <circle class="pinCircle" cx="1105" cy="568" r="10"/>
+      <text class="pinNum" x="1105" y="572" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: persist every item transition, artifact digest, and idempotency key on disk before the next side effect.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Crash-safe local workflow state machine. Pin 01 marks the crash and halt boundary shifting fragile in-memory batch loops (Zone 01) into per-item disk state transitions (Zone 02). Pin 02 marks append-only NDJSON ledger events and atomic temp-file-plus-rename SHA-256 receipts (G1, G2), and Pin 03 marks the idempotency gate (G3) guarding external dispatches and clean restarts.
+  </figcaption>
+</figure>

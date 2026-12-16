@@ -1,0 +1,124 @@
+---
+title: "Stateless Stage Handoffs Beat Marathon Agent Sessions"
+description: "Why long agent pipelines stay cheaper, faster to debug, and easier to audit when split into cold stateless stage sessions connected by schema-validated disk receipts."
+date: "2027-03-18"
+tags:
+  - Agentic Development
+  - Multi-Agent Systems
+  - Architecture
+  - Workflows
+draft: true
+featured: false
+readingTime: 8
+---
+
+import StatelessStageHandoffDiagram from '../../src/components/diagrams/StatelessStageHandoffDiagram.astro';
+
+If you've ever kept one AI chat window open for three hours while building a feature or processing a batch of data, you've watched it slowly lose the plot. At turn one, the assistant follows every rule cleanly. By the time that single conversation climbs past 100k tokens, the thread is carrying compiler errors from a branch you deleted, half-finished edits you already threw away, and three conflicting guesses for how to fix the same schema bug.
+
+Dozens of turns in, the model quietly drops a ground rule from your very first prompt. It skips running tests, brings back an approach you ruled out an hour earlier, or marks a batch clean when checks never ran. Even when your coding app automatically summarizes older messages to free up space, compressing a messy multi-hour transcript still mixes dead-end ideas with what is actually saved on disk right now.
+
+In [Memory, Routing, and Bounded Ownership in Agent Teams](/blog/memory-routing-and-bounded-ownership-in-agent-teams/), I wrote about why multiple agents stumble when they share one giant pool of notes. The exact same slowdown hits a single agent over a long afternoon. And as I covered in [Deterministic Guardrails Around Probabilistic LLMs](/blog/deterministic-guardrails-around-llms/), keeping multi-step work on track comes down to hard checks in plain code rather than typing louder reminders inside an overstuffed chat.
+
+Across my directory pipelines, multi-file refactors, and publishing workflows, what fixed this was breaking marathon chats into separate, short runs. Think of it like passing a clean baton at the end of each shift instead of dragging every sticky note from the whole week into the next meeting. Each stage starts cold in a brand-new session with zero memory of earlier chat turns, handles one focused job, and writes a small verified receipt to disk so the next fresh session knows exactly what is ready.
+
+<StatelessStageHandoffDiagram />
+
+**How to read this diagram.** Three stacked layers compare one long-running chat thread against separate, fresh stage sessions. At the top, Zone 01 shows how a marathon session past 100k tokens fills up with noisy command logs, outdated guesses, and forgotten ground rules. Pin 01 marks the reset line where chat history is thrown out and work splits into Zone 02: separate cold sessions for intake (`S1`), scoped edits (`S2`), and independent verification (`S3`), with nothing carried sideways between chats. At the bottom, Pin 03 marks each finished stage passing through an automated exit gate (`G3`) before plain code writes a JSON and Markdown handoff receipt (`G2`) on disk, and Pin 02 marks the pre-flight check (`G1`) verifying that receipt and file fingerprint before the next fresh session starts.
+
+## Why long chat threads start forgetting rules
+
+A single continuous chat degrades past 100k tokens for structural reasons that better prompt wording can't fix. Every shell command, test failure, file read, and retry stays piled inside the prompt unless the app trims it aggressively. Halfway through a long task, your actual specification and project rules sit buried under tens of thousands of tokens of old terminal output.
+
+Rolled-back edits cause an even subtler headache. Suppose an agent tries one schema migration, hits a type error, reverts those files, and switches to a different design later in the session. Both the dead attempt and the live files stay inside the conversation window. When the model hits an unclear edge case an hour later, it often pulls an old field name or helper signature from that abandoned try because those lines are still sitting inside its recent chat history.
+
+Automatic context compaction helps interactive coding survive longer sessions, but summarizing a messy transcript still loses detail. For multi-stage pipelines, carrying a fuzzy summary of old chat turns forward solves the wrong problem. Once a stage writes verified files to disk, the next stage has zero reason to know what failed ten turns earlier.
+
+## Bounded stage ownership across three real workflows
+
+Splitting a pipeline works once each step has a clear job, explicit file ownership, and a clean stopping condition. Across my active projects, the same pattern keeps three very different workflows predictable:
+
+- **State-level directory onboarding for CourtMix:** Building verified coverage across Colorado, Kansas, Michigan, and Arizona (`5,000+` places live on `courtmix.net`) runs through AI extraction + independent verification, with human approval on merges and hard-to-undo changes. Discovery, cleanup, source checking, and final review sit in separate stage groups so a fresh verifier checks extracted facts strictly against source pages instead of trusting the writer session's rationale.
+- **Multi-file codebase refactoring:** When migrating a module or splitting shared handlers across client and backend files, I separate planning the file list, editing the module, and running final test verification into distinct sessions. A fresh verification stage reading only the diff and test output catches bugs that the editing session rationalized away while fighting compiler errors.
+- **Multi-pass content publishing workflows:** On `joearmani.com`, drafting an article, building inline-SVG diagrams, polishing prose, and running automated repo checks (`scripts/lint-content.mjs`, `npm test`, and `astro check`) sit in separate stages. Running the final check in a fresh session prevents the polish pass from waving through a tell because it remembers why it wrote a phrasing earlier.
+
+In each case, bounding stage ownership answers three simple questions before any prompt runs: which files the stage can read, which files it is allowed to change, and what saved output proves it finished cleanly. Everything else stays outside that session's working tree and outside its prompt.
+
+## The disk receipt that connects clean restarts
+
+If you throw away the chat transcript between stages, something explicit has to carry state across the gap. In my workflows, every stage ends by writing two paired files on disk: a human-readable Markdown summary for quick inspection and a strict JSON handoff manifest checked by plain code.
+
+The JSON receipt keeps the contract small, explicit, and boring to parse:
+
+```json
+{
+  "schema_version": "1.0",
+  "run_id": "2027-03-18-stage02-refactor",
+  "stage_id": "stage-02-execute",
+  "status": "ready",
+  "owned_inputs": [
+    "handoffs/stage-01-intake.json",
+    "src/handlers/quote.ts"
+  ],
+  "produced_artifacts": [
+    {
+      "path": "src/handlers/quote.ts",
+      "sha256": "4a9c2f18b7e30d62a190c857e4f23b109c7d2e84f1029a8d6b7c5e3f1a2d9c04"
+    },
+    {
+      "path": "tests/quote.test.ts",
+      "sha256": "8e13b0c4d92a5511f03a7b6c9e2d4f8a1c3b5d7e9f0a2c4e6b8d0f1a3c5e7b9d"
+    }
+  ],
+  "checks": {
+    "schema_valid": true,
+    "lint_passed": true,
+    "unit_tests_passed": true
+  },
+  "open_blockers": [],
+  "next_stage": "stage-03-verify"
+}
+```
+
+The Markdown companion file gives me a quick summary of what changed, which edge cases stayed out of scope, and what the next stage needs to check. Meanwhile, the runner script or next session reads only the JSON receipt and the listed files. If a worker crashes midway through Stage 2, gets interrupted by a rate limit, or needs a manual edit from me between runs, restarting Stage 2 or moving on to Stage 3 takes zero digging through old chat logs.
+
+Closed schema validation on that receipt is mandatory. Just like the strict intake parsers I wrote about in [Deterministic Guardrails Around Probabilistic LLMs](/blog/deterministic-guardrails-around-llms/), the validator rejects missing keys, extra keys, empty file hashes, or `status` values outside `ready | blocked | hold`. A half-finished stage cannot wave itself forward with a loose paragraph saying "mostly done, just one small warning left."
+
+## Pre-flight gates vs. exit gates
+
+Disk receipts only stay trustworthy when plain code checks both sides of every handoff. Separating exit gates from pre-flight gates catches two different classes of failure before tokens get burned.
+
+An **exit gate** is the checkout step at the end of Stage N before the receipt can be marked `ready`. Its job is proving that Stage N stayed inside its lane and passed its checks:
+
+1. Verify every modified file sits inside Stage N's declared ownership paths.
+2. Run automated checks (`lint-content.mjs`, schema validators, typechecks, or unit tests) and capture exact pass/fail booleans.
+3. Compute fresh SHA-256 fingerprints for every produced file on disk and write the closed JSON receipt plus Markdown summary.
+4. Halt with `status: "blocked"` if any check fails or any unknown key appears, leaving zero ambiguity for downstream runs.
+
+A **pre-flight gate** is the safety check at the start of Stage N+1 before a single model prompt fires. Its job is verifying that the workspace and handoff inputs are still trustworthy:
+
+1. Validate the upstream receipt from Stage N against the closed JSON schema and confirm `status === "ready"` with zero `open_blockers`.
+2. Re-hash every file listed in `produced_artifacts` and confirm the bytes on disk still match the recorded SHA-256 digests.
+3. Check branch cleanliness and stage lock state so two workers never edit the same target files at the same time.
+4. Abort immediately if a human edited a file after Stage N exited without regenerating the receipt, forcing verification to catch up before Stage N+1 runs.
+
+Splitting pre-flight checks from exit checks solves a recurring human-in-the-loop problem. When I open a generated draft or refactored module between stages and tweak a few lines by hand, the exit check from an earlier run has no way to know I changed the file. The pre-flight gate catches that fingerprint mismatch immediately before the next stage builds assumptions on stale state.
+
+## Why smaller sessions stay cheaper and easier to audit
+
+Running three or four cold sessions looks heavier on paper than keeping one continuous session open, but in practice it costs less and cuts debugging time sharply.
+
+In a marathon thread, every new turn re-sends or re-reads tens of thousands of tokens of old tool logs, dead edits, and resolved errors. Even with prompt caching, piling up 100k+ tokens across repeated edit-test cycles multiplies input volume while weakening adherence to early ground rules. Small focused stages keep each session close to the exact files and receipt it actually needs, so most turns stay short and fast.
+
+Auditing gets simpler for the same reason. When a fresh verification stage flags a regression or a content linter fails on a specific file, I inspect one self-contained stage log and one JSON receipt instead of scrolling backward through dozens of turns of mixed exploration and partial fixes to find where an assumption drifted. If a stage needs a stronger reasoning model for architecture or cold verification while an intermediate cleanup stage runs cleanly on a faster model, stage boundaries make that swap trivial without breaking session continuity.
+
+## Setting up a stage boundary in practice
+
+You don't need a heavy workflow framework to adopt stateless stage handoffs in an existing repo or data pipeline. Four simple habits give you most of the payoff right away:
+
+- **Partition long jobs by artifact boundary.** Break multi-hour work at natural disk milestones such as intake cleanup, scoped implementation, and independent verification, and assign explicit writable paths to each stage.
+- **Pass receipts instead of transcripts.** Write a small closed JSON manifest with file paths, SHA-256 hashes, check booleans, and blockers alongside a short Markdown summary, and start every next stage in a fresh session.
+- **Run exit gates before writing `ready`.** Require linters, schema validators, and unit tests to pass in code before any stage marks its receipt complete.
+- **Check pre-flight hashes before spending tokens.** Validate upstream receipt schemas and verify disk SHA-256 matches before launching the next stage so mid-pipeline manual edits never go unnoticed.
+
+Long agent pipelines break down when we treat a chat window like permanent system memory. Pushing verified state onto disk in small receipts lets every stage start clean, finish predictably, and recover without friction whenever anything stops halfway through.

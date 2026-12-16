@@ -1,0 +1,123 @@
+---
+title: "Turning Voice and Domain Rules Into CI Checks"
+description: "Style instructions pasted into chat drift after a few paragraphs. Pairing versioned SKILL.md guides with fast Node checks catches AI writing habits and privacy slips before commit."
+date: "2027-02-04"
+tags:
+  - AI/ML
+  - Tooling
+  - Content Systems
+  - Verification
+draft: true
+featured: false
+readingTime: 8
+---
+
+import VoiceGovernanceLoopDiagram from '../../src/components/diagrams/VoiceGovernanceLoopDiagram.astro';
+
+Pasting a style guide into a chat window works for about two paragraphs. By the third section of a draft, or the fortieth item in a batch, the model slips back into its default habits.
+
+You start seeing headings written as forced contrasts, three one-sentence paragraphs stacked in a row, marketing buzzwords nobody in your field actually says, and em dashes everywhere. Factual and privacy rules slip the same quiet way. An outdated number stays in an old blog post, or a directory blurb guesses an amenity that the underlying record never confirmed.
+
+Checking every line by hand doesn't scale, and asking a second AI prompt to "check the voice" misses half the mechanical habits for the exact same reason the first prompt wrote them. Across three workflows I run, the fix has been pairing two files right inside Git: a versioned `SKILL.md` guide that shapes the first draft, and a fast Node script that checks the saved files and fails the build before anything ships.
+
+<VoiceGovernanceLoopDiagram />
+
+**How to read this diagram.** Three zones follow how writing and domain rules move from guidance into an automated pass/fail check. At the top, Zone 01 loads versioned `SKILL.md` guides (`email`, `courtmix-voice`, `brand-voice`) into AI drafting and review passes to produce draft posts, social kits, or email batches. Pin 01 marks the handoff into Zone 02, where `scripts/lint-content.mjs` ignores fenced code blocks and runs fast text, limit, and privacy checks in plain Node before Astro typechecking and the site build run. At the bottom, Pin 02 shows failed checks stopping the commit with exact file paths and counts so recurring habits get added back into both `SKILL.md` and the linter, while Pin 03 marks clean files moving on to human review and publishing.
+
+## Where style prompts quietly break down
+
+When people say an AI draft sounds robotic, they usually blame vocabulary first. Swapping out obvious buzzwords helps, but the bigger giveaway is the rhythm of the sentences and paragraphs.
+
+Left unchecked over a 1,500-word article, models fall back on predictable templates. Headings turn into paired contrasts, paragraphs shrink into one-sentence punchlines stacked three or four deep, and plain facts get extra "-ing" commentary tacked onto the end (`", adding fake weight to a simple observation"`).
+
+In blog posts or LinkedIn updates, those habits make the writing harder to trust. In live customer workflows, factual drift creates real headaches. A B2B outreach email that invents a case study detail or repeats the same subject line five times in twenty sends burns your sender reputation. A local court directory listing that guesses lighting hours or implies an official partnership breaks trust the moment a player drives to the park.
+
+Prompts alone only nudge the odds. Even when a model follows a rule in paragraph one, its attention spreads thin as the chat fills up with recipient records, code snippets, and earlier drafts. You need a plain script outside the chat checking the actual files saved on disk.
+
+## Case 1: Rules for a 450-email weekly outreach pipeline
+
+The first place I saw `SKILL.md` pay off was the outreach workflow for my consulting company, a B2B software engineering and cloud consulting firm. As I wrote in [my breakdown of that manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/), it generates roughly 450 follow-up emails per week, around 90 recipients per day.
+
+We wanted personalized emails that referenced a recipient's industry and a matching engagement model without letting a batch turn into template spam. That required rules that covered both tone and hard batch numbers:
+
+- Subject lines can't repeat more than four times across a 20-email batch.
+- No single service offering can take more than 40% of a batch.
+- Every core case study has to appear at least twice per ten emails.
+- Two recipients at the same institution can't get matching subject lines, service angles, or case studies.
+
+Trying to keep all of those rules inside one sprawling prompt broke down fast whenever we tweaked a service description or added a new case study. Instead, the rules moved into a single ~200-line `SKILL.md` file backed by companion files for tone boundaries, case studies, and structural examples.
+
+That single source of truth feeds both a Sonnet drafting session and a separate Opus review pass, followed by a strict Python `import` parser that rejects malformed fields and an explicit `approve` step before SendGrid sends anything. Whenever someone spots a new issue during the ~15 minutes of daily review, like two contacts at the same company getting identical calls to action or a greeting format drifting, that edge case goes straight into `SKILL.md` right after the batch. Because the file lives in Git, the fix sticks for every future run.
+
+## Case 2: Keeping 5,000+ CourtMix descriptions honest
+
+Voice rules carry an extra layer of responsibility on [CourtMix](https://courtmix.net/), where the directory now covers 5,000+ places across Colorado, Kansas, Michigan, and Arizona. The underlying pipeline combines AI extraction + independent verification, with human approval on merges and hard-to-undo changes.
+
+When generating public place descriptions, directory cards, headlines, and FAQs, sounding helpful means sounding like a knowledgeable local player who actually read the park sign. That pushed us to split `courtmix-voice` into two files: a shared `voice-guide.md` covering general AI-tell bans and punctuation limits, paired with a domain `guide.md` tuned for racquet-sports venues.
+
+At a basic level, `courtmix-voice` bans exclamation marks, em dashes, brochure praise, and stiff filler verbs. Deeper down, the domain rules keep every listing honest:
+
+1. **Vocabulary boundaries:** Copy says "courts" rather than "facilities," "open to the public" rather than "publicly accessible," and "places" rather than treating every park as a commercial business.
+2. **Venue-specific structure and caps:** Public park descriptions lead with court count, surface, and lighting, followed by access info in two sentences max. Full place descriptions stay under 100 words, and preview cards stay under 60 words.
+3. **No behind-the-scenes wording:** Descriptions never expose internal terms like "source data" or "according to the data," and sparse records stay short instead of padding three sentences around missing info or telling users to call and confirm.
+4. **Verified facts only:** Every claim about surfaces, court counts, or lighting has to match the verified fields on the record instead of guessing from model memory.
+
+When a city parks record only confirms four hard courts and dawn-to-dusk hours, `courtmix-voice` forces a tight two-sentence summary and stops. Consistency across thousands of listings comes from keeping those rules in one versioned skill rather than rewriting prompts for every batch.
+
+## Case 3: Turning joearmani.com voice rules into a strict CI linter
+
+Writing rules down in `SKILL.md` catches most drift during drafting, but subtle patterns still slip past human eyes when you edit quickly. On this site, the turning point was watching heading and inline contrast tells sneak into a draft even after a careful manual pass.
+
+In [my post on deterministic guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), the core split was letting models handle ambiguity while plain code owns schemas, math, and verification checks. Writing and editing on `joearmani.com` follows that same split. `brand-voice.md` documents how I write, and `scripts/lint-content.mjs` turns the countable parts of that guide into a `--strict` Node CLI that runs before commit and during CI checks.
+
+Here's the actual shape of the voice and boundary checks inside `scripts/lint-content.mjs`:
+
+```js
+const headingContrast =
+  prose.match(/^#{1,6}\s+[^\n]*,\s*(?:not|never)\s+[^\n]+/gim) || [];
+const boldContrast =
+  prose.match(/\*\*[^*\s][^*\n]{0,80},\s*(?:not|never)\s+[^*\n]{1,60}[^*\s]\*\*/gi) || [];
+if (headingContrast.length + boldContrast.length > 0) {
+  warnings.push(
+    `"This, not that" contrast in heading or bold callout (${headingContrast.length + boldContrast.length}x; state positively)`
+  );
+}
+
+const inlineCommaNot =
+  prose.match(/\b[a-z0-9"`'-]+\s*,\s+(?:not|never)\s+[a-z0-9"`'-]+/gi) || [];
+const maxCommaNot = isLongForm ? 3 : 0;
+if (inlineCommaNot.length > maxCommaNot) {
+  warnings.push(
+    `Inline "X, not Y" contrast phrases (${inlineCommaNot.length}x; limit ${maxCommaNot})`
+  );
+}
+```
+
+A few small design choices keep a script like this useful instead of noisy:
+
+**Ignore code blocks and imports before scanning.** The linter runs `stripNonProse()` on Markdown bodies first to remove fenced code blocks, JSX `import` statements, and self-closing component tags. That way, showing a regex or documenting a banned pattern inside a code example doesn't trigger false alarms against the article itself.
+
+**Separate hard errors from `--strict` warnings.** Hard errors always fail the run with exit code `1`: staging or localhost URL leaks, em dashes in frontmatter descriptions, missing required fields on published posts, stale metrics (such as guarding the updated ~15 minutes daily review metric on the email pipeline post), and private CourtMix red-line terms. Voice checks emit warnings in default mode and fail the run when `--strict` is passed.
+
+**Match limits to the format.** Long-form blog posts and Medium syndications allow up to two em dashes in prose (though zero is preferred) and up to three inline contrast phrases, while short-form drafts like LinkedIn posts, X posts, newsletters, and video scripts enforce a hard ceiling of zero. Consecutive single-sentence paragraphs fail at three in a row, stacked question clusters fail at three questions in one paragraph, and trailing "-ing" summary phrases fail on the first match.
+
+**Run automated checks before asking anyone to review.** Every content package runs `lint-content.mjs --strict`, local link checks, Astro typechecking, and a full static build in milliseconds before an AI reviewer or a human ever reads the files.
+
+## What belongs in SKILL.md vs. a linter
+
+Not every writing judgment can be captured with a regular expression, and trying to regex-match every nuance turns a linter into a brittle mess. The split works best when each file owns what it handles reliably.
+
+In my repos, qualitative judgment stays inside `SKILL.md`:
+
+- Audience calibration, like translating engineering jargon into plain business terms or keeping technical notes direct for peers.
+- Narrative ordering, like leading each section with a real incident, commit, or dataset count before drawing a lesson.
+- Domain word choices and factual boundaries that depend on reading the surrounding context.
+
+Countable limits and hard rules go into plain scripts:
+
+- Secret, staging URL, and private red-line patterns that must never reach a public commit.
+- Stale metric guards when numbers change across updates.
+- Structural caps: character budgets, em-dash counts, contrast heading patterns, one-sentence paragraph streaks, and required frontmatter fields.
+- Post-edit checks so changing two lines after a review invalidates prior sign-off until the suite runs again.
+
+Using both layers together changes how editing feels. When `--strict` flags four inline contrasts or a trailing "-ing" summary phrase in `linkedin.md`, I fix the exact line in ten seconds and rerun the script until every file in the package prints `PASS`. Over time, each new habit caught in review gets added to `SKILL.md` so first drafts start cleaner, and added to the linter so old habits stay locked out of `main`.

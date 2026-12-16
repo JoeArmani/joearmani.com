@@ -1,0 +1,129 @@
+---
+title: "What Eight Years of Factory Floor QC Taught Me About Software Pipelines"
+description: "Why catching mistakes between woodshop stations maps onto schema checks, SHA-256 verification, and human sign-off in multi-stage AI pipelines."
+date: "2027-07-08"
+tags:
+  - Career
+  - Engineering
+  - Systems
+  - AI/ML
+draft: true
+featured: false
+readingTime: 8
+---
+
+import StationGateContainmentDiagram from '../../src/components/diagrams/StationGateContainmentDiagram.astro';
+
+When you glue up a ten-foot walnut countertop with an out-of-square edge or a milled thickness off by three thirty-seconds of an inch, you don't discover a cheap fix at the crating table. By the time that slab reaches sanding and finishing, the wood glue has cured rock solid. Fixing a seam or thickness mismatch at the end of the line means ripping the panel apart, re-milling raw stock, or eating the lumber cost and starting over.
+
+For roughly eight years, before I sold the business in early 2020 and went back to school for computer science, I founded and operated Armani Fine Woodworking. As I wrote in [my post on moving from woodworking to software](/blog/from-woodshop-to-code/), that shop started with one Etsy order in a spare bedroom, moved into a garage, and scaled into a 7,000 square foot factory shipping custom hardwood countertops directly to customers nationwide. Every order moved through distinct physical stations: milling rough lumber, joinery and glue-up, sanding and finishing, and final crating for freight pickup.
+
+Running that floor taught me a lesson that shows up every week in the multi-stage AI and data pipelines I build now. Quality control at the end of a workflow is mostly an autopsy. If you want to avoid expensive rework, you put fast go/no-go gates between every station so defects stay contained where they happened.
+
+<StationGateContainmentDiagram />
+
+**How to read this diagram.** Three stacked zones map physical woodshop checks onto a multi-stage software pipeline. At the top, Zone 01 follows an order from milling (`W1`), through joinery (`W2`), to finishing and crating (`W3`), with go/no-go jig and dry-fit checks sitting between stations. In the middle, Zone 02 traces the software equivalent: Pin `01` marks the schema check between AI parsing (`S1`) and plain-code math and static checks (`S2`), while Pin `02` marks the SHA-256 file-hash check before review and pre-flight (`S3`). At the bottom, Zone 03 shows how failed checks stop locally at a station hold (`G1`), while verified runs pause at Pin `03` for human sign-off (`G2`) and save every verdict, file hash, and approval to a receipt on disk (`G3`).
+
+## Why final-inspection QC always costs more than station gates
+
+On a busy week in the 7,000 square foot shop, dozens of custom butcher blocks moved across the floor at different stages of completion. Raw hardwood boards came off the racks with natural twist, cup, and thickness variation, and customer orders carried tight tolerances for sink cutouts, mitered waterfall edges, and overhang lengths.
+
+If a board left the planer slightly tapered or a ripped edge wandered off ninety degrees, catching that drift right at the milling station took two minutes. You ran the piece back over the jointer or swapped in a fresh board before a single drop of glue touched it. Once that same board passed into joinery, got clamped under pressure overnight, and received multiple coats of finish, the original defect became buried inside forty pounds of cured hardwood.
+
+Software pipelines fail the exact same way when you only validate at the end. Suppose an AI step reads an incoming request and quietly guesses a missing measurement or drops a JSON field at step one. Step two runs pricing or scheduling math against that bad input, and step three drafts a customer message or queues a database update. Everything looks coherent at a glance, so by the time someone spots the mistake at final review, you've already wasted model runs, generated bad follow-on files, or written messy rows across multiple tables.
+
+In both the shop and in code, a mistake gets more expensive every time it crosses a boundary that's hard to undo. Cured wood glue is one boundary. Saved database writes, merged records, and sent emails are another.
+
+## Three shop-floor gates that map straight into code
+
+Across the multi-stage workflows I run today, three checks from the woodshop floor translate straight into software boundaries. In [my earlier post on guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), I split pipelines so language models handle messy inputs and prose while deterministic code owns the rules and math. Thinking in station gates clarifies where those checks sit.
+
+### Gate 1: Milling checks become closed-schema extraction gates
+
+Before laminating a countertop panel, nobody guessed board thickness by eye. We checked boards against physical dimension blocks and squares at the exit of milling so out-of-spec stock never entered glue-up.
+
+In an AI workflow, that same boundary sits between model extraction (`S1`) and plain-code computation (`S2`), marked by Pin `01` in the diagram. Whenever a model reads messy text like an inbound quote email or a municipal recreation PDF, it has to return a strict closed schema where missing details come back as explicit `null` values instead of best guesses.
+
+A repeatable TypeScript or Python check inspects every field right as extraction finishes. Unexpected keys, out-of-range numbers, unknown category values, or missing required dimensions fail validation with a clear halt code (`unknown_key`, `missing_spec`) right at `S1`. In the anonymized outreach workflow I run for my consulting company (~450 emails/week, ~90/day), strict schema parsing at `import` paired with automated `prep` checks for opt-outs and 30-day cooldowns catches broken rows before any draft enters the review queue. Because those bad rows never reach the queue, daily operator review stays around 15 minutes focused on tone and context instead of hunting down missing fields.
+
+### Gate 2: Dry-fit checks become SHA-256 verification before review
+
+In joinery, we always dry-fit tight joints and mitered seams before opening a glue bottle. You clamp or test-fit the parts dry, measure diagonals for square, and check the seam line while every cut is still reversible.
+
+In multi-stage software pipelines, the equivalent dry-fit is running fast, zero-token automated checks and binding their pass result to a SHA-256 file fingerprint before spending AI review tokens or human time (Pin `02`). Inside the publishing pipeline connecting my personal OpenClaw setup and this site, plain scripts run first: path-safety checks, closed manifest validation, local link resolution, strict voice and guardrail linting (`scripts/lint-content.mjs`), and a full static build.
+
+Only after those checks pass does a verifier inspect the work, and the station gate hashes the exact checked bytes on disk with SHA-256. That hash solves a subtle failure mode that breaks informal review workflows. If I run verification, notice one minor phrasing issue, edit two lines in the file, and try to skip straight to publishing, `disk_hash == receipt_hash` fails closed. Just like recutting a board invalidates an earlier dry-fit, modifying the checked bytes voids prior clearance until the station runs again.
+
+### Gate 3: Crate inspection becomes human sign-off before external writes
+
+Before a finished countertop left our shipping bay for an LTL freight carrier, we inspected the surface under angled shop light and verified corner protection and crate bracing. Once a truck backed up to the dock and pulled away, fixing a missed dent meant freight claims, return shipping, and remaking an order from scratch.
+
+Software pipelines have their own shipping dock: any step that changes shared data or leaves your local disk. Sending an outbound email batch, merging duplicate directory listings, or pushing to a remote Git branch cannot be undone cleanly with `Ctrl+Z`. In [CourtMix](https://courtmix.net), the directory pipeline uses AI extraction + independent verification, with human approval on merges and hard-to-undo changes so routine verified updates move forward while high-consequence writes stop at an explicit gate.
+
+Marked by Pin `03` in the diagram, that human gate (`G2`) checks two conditions together before a narrow action wrapper executes: an explicit operator approval flag and a live SHA-256 match against the verified payload. If either check fails, execution stops locally at `G1` instead of shipping unverified changes out the door.
+
+## Making station containment concrete with disk receipts
+
+Good intentions on a shop floor fall apart on a Friday afternoon unless inspection leaves a mark on the job traveler. The same rule holds in multi-stage agent and data pipelines: each station gate works best when a plain function decides `pass` or `hold` and writes a small receipt to disk (`G3`).
+
+Here's the TypeScript gate check and JSON receipt pattern I use to keep defects contained inside the station where they failed:
+
+```ts
+type StationId = "S1_EXTRACT" | "S2_COMPUTE_LINT" | "S3_DIGEST_PREFLIGHT";
+
+interface StationGateReceipt {
+  run_id: string;
+  station: StationId;
+  input_sha256: string;
+  checks: Record<string, boolean>;
+  verdict: "pass" | "hold";
+  halt_reason: string | null;
+  requires_human_signoff: boolean;
+  operator_signoff: boolean;
+}
+
+function evaluateStationGate(receipt: StationGateReceipt): "advance" | "halt" {
+  const allChecksPassed = Object.values(receipt.checks).every(Boolean);
+  if (!allChecksPassed || receipt.verdict === "hold") {
+    return "halt";
+  }
+  if (receipt.requires_human_signoff && !receipt.operator_signoff) {
+    return "halt";
+  }
+  return "advance";
+}
+```
+
+When a run halts at `S3_DIGEST_PREFLIGHT` because someone edited a file after automated checks ran, the saved receipt records the exact failure on disk instead of burying it inside a scrolling chat log:
+
+```json
+{
+  "run_id": "run_20270708_04",
+  "station": "S3_DIGEST_PREFLIGHT",
+  "input_sha256": "8f4c19a2e7104b9b8e11c3d2409d44f08a2f7e91a",
+  "checks": {
+    "schema_valid": true,
+    "static_lint_ok": true,
+    "build_ok": true,
+    "disk_hash_matches_checked": false
+  },
+  "verdict": "hold",
+  "halt_reason": "stale_digest_after_edit",
+  "requires_human_signoff": true,
+  "operator_signoff": false
+}
+```
+
+That JSON file takes a few bytes on disk and removes guesswork across restarts or subagent handoffs. The next step never has to trust a model's memory that earlier checks passed, because `evaluateStationGate` reads the receipt, sees `disk_hash_matches_checked: false`, and stops right at the station gate. When the operator reruns checks on the current file bytes, the digest updates, `halt_reason` clears to `null`, and the final human gate checks both the fresh hash and `operator_signoff: true` before any external write fires.
+
+## Where containment breaks down in practice
+
+Adding station gates sounds straightforward until real deadlines hit. In the woodshop, the temptation was always "just push this panel into finishing and we'll sand out the mismatch later." Nine times out of ten, sanding out a milling error thinned the joint or left a low spot you could see in daylight.
+
+In software workflows, the matching shortcuts look harmless on paper:
+
+- **Skipping `null` holds on partial extractions.** Letting a parser fill in a default value so a batch stays green turns an obvious `S1` schema halt into silent downstream math drift.
+- **Allowing soft warnings on hard boundaries.** When a linter or pre-flight check only prints a yellow warning before an automated PR or email send, teams learn to ignore it within a week. Gate checks that guard downstream state need to fail closed.
+- **Caching approvals across edits.** Treating yesterday's review sign-off as valid after someone tweaks a prompt, schema, or copy file defeats the point of inspecting the artifact before shipping.
+
+Eight years of sawdust didn't teach me TypeScript or SHA-256 hashing. What running Armani Fine Woodworking gave me was an instinct for where work becomes hard to undo in a pipeline, and why five minutes of go/no-go checking between stations beats three hours of tearing apart cured hardwood at the shipping dock.

@@ -18,6 +18,7 @@
  *   - Trailing "-ing" fake-analysis tails (", highlighting...", ", ensuring that...")
  *   - Repeated copula-avoidance phrasing ("serves as", "stands as", "functions as")
  *   - Bolded-header bullet walls in blog posts (5+ "- **Label:**" items)
+ *   - Accessible practitioner rules (diagram shape jargon in prose, ", yet", lecturer phrasing, and overused systems crutch nouns)
  *
  * Usage:
  *   node scripts/lint-content.mjs [--strict] [file ...]
@@ -338,6 +339,62 @@ function lintFile(absPath) {
     if (boldHeaderBullets.length >= 5) {
       warnings.push(`Bolded-header bullet list wall (${boldHeaderBullets.length} items; prefer prose paragraphs unless presenting a reference spec)`);
     }
+  }
+
+  // 13. Voice warning: Accessible practitioner checks (diagram jargon, stiff connectors, lecturer phrasing, systems crutch nouns)
+  const chamferHits = prose.match(/\bchamfered\b/gi) || [];
+  if (chamferHits.length > 0) {
+    warnings.push('Diagram geometry jargon ("chamfered") in prose; explain the diagram flow in plain English');
+  }
+
+  const stiffYet = prose.match(/,\s+yet\b/gi) || [];
+  if (stiffYet.length > 0) {
+    warnings.push(`Stiff ", yet" connector (${stiffYet.length}x; prefer plain "but" or a separate sentence)`);
+  }
+
+  const lecturerHits = prose.match(/\bnotice (?:what(?:'s|\s+is)?|how|that)\b/gi) || [];
+  if (lecturerHits.length > 0) {
+    warnings.push(`Lecturer phrasing ("Notice what/how/that...", ${lecturerHits.length}x; show the observation directly)`);
+  }
+
+  const isProjectDoc = relPath.startsWith('content/projects/');
+  const invariants = prose.match(/\binvariants?\b/gi) || [];
+  const maxInvariants = isLongForm ? 2 : 0;
+  if (invariants.length > maxInvariants) {
+    warnings.push(`Overused systems jargon "invariant(s)" (${invariants.length}x; limit ${maxInvariants}; prefer "ground rules" or "requirements")`);
+  }
+
+  const primitives = prose.match(/\bprimitives?\b/gi) || [];
+  const maxPrimitives = isLongForm ? 1 : 0;
+  if (primitives.length > maxPrimitives) {
+    warnings.push(`Overused systems jargon "primitive(s)" (${primitives.length}x; limit ${maxPrimitives}; prefer "built-in features" or specific names)`);
+  }
+
+  const orchestration = prose.match(/\borchestrat(?:e|es|ed|ing|ion)\b/gi) || [];
+  const maxOrchestration = isLongForm ? 2 : isProjectDoc ? 1 : 0;
+  if (orchestration.length > maxOrchestration) {
+    warnings.push(`Overused systems jargon "orchestration" (${orchestration.length}x; limit ${maxOrchestration}; prefer "workflow" or naming what runs what)`);
+  }
+
+  if (!/\bdeterministic\b/i.test(String(data.title || ''))) {
+    const vocabText = prose
+      .replace(/https?:\/\/[^\s)]+/g, ' ')
+      .replace(/\/[a-z0-9/_-]+/gi, ' ')
+      .replace(/`[^`]+`/g, ' ');
+    const detHits = vocabText.match(/\bdeterministic\w*\b/gi) || [];
+    const maxDet = isLongForm ? 2 : isProjectDoc ? 1 : 0;
+    if (detHits.length > maxDet) {
+      warnings.push(`Overused crutch word "deterministic" (${detHits.length}x; limit ${maxDet}; prefer "plain code", "automated check", or "repeatable")`);
+    }
+  }
+
+  const whetherSweeps = [
+    ...(prose.match(/(?:^|[.!?]\s+)whether\s+[^.!?\n]{3,160}\bor\b/gim) || []),
+    ...(prose.match(/,\s+whether\s+(?:you(?:'re|\s+are)?|we(?:'re|\s+are)?|I(?:'m|\s+am)?|the\s+\w+\s+is|your\s+\w+\s+is)\b[^.!?\n]{2,120}\bor\b/gi) || []),
+    ...(prose.match(/\bit doesn't matter (?:if|whether)\s+you(?:'re|\s+are)\b/gi) || []),
+  ];
+  if (whetherSweeps.length > 0) {
+    warnings.push(`Rhetorical "Whether X or Y" sweep (${whetherSweeps.length}x; cut the audience/range roll-call and state the point directly)`);
   }
 
   return { relPath, errors, warnings };

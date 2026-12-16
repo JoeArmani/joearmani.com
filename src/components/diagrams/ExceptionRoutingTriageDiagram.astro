@@ -1,0 +1,362 @@
+---
+/**
+ * Exception-only batch triage (v3 Machined Blueprint Editorial Plate).
+ *
+ * Shows how AI-generated batches cross a deterministic triage gate so
+ * schema/cooldown/link/citation checks clear routine verified rows cleanly
+ * while flagged exceptions, merges, and external writes go to human judgment.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--exception-triage">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="excTriageTitle excTriageDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="excTriageTitle">Exception-Only Batch Triage by Claim Risk</title>
+    <desc id="excTriageDesc">Three zones showing how AI batch workflows size human review by claim risk. Zone 01 stages AI candidate drafts or extracted records, an independent second-model verifier pass, and action and reversibility metadata. Pin 01 marks the exception triage gate entering Zone 02 plain-code pre-checks: closed schemas and cooldowns, HTTP-200 link and verbatim citation verification, and claim-risk routing. In Zone 03, Pin 02 marks clean low-risk rows routing into the routine verified path, while pre-check failures halt fail-closed and Pin 03 marks flagged exceptions, merges, and external writes going to human sign-off.</desc>
+    <defs>
+      <pattern id="dgDotGridTriage" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arTriageInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arTriageOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arTriageBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arTriageRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // EXCEPTION-ONLY BATCH TRIAGE</text>
+    <text x="32" y="68" class="dTitle">Sizing Human Attention by Claim Risk</text>
+    <text x="32" y="91" class="dSubtitle">Deterministic pre-checks clear routine verified rows; flagged anomalies, merges, and external writes go to humans.</text>
+
+    <!-- Top-right restrained 3-role key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Staged batch</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Deterministic gate</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Human sign-off</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Fail-closed hold</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: CANDIDATE BATCH POOL (Neutral Stone Paper)              -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="194" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Candidate</text>
+    <text x="32" y="189" class="railTitle">Batch Pool</text>
+    <text x="32" y="216" class="railDesc">Model drafts and extracted</text>
+    <text x="32" y="234" class="railDesc">records staged with verifier</text>
+    <text x="32" y="252" class="railDesc">verdicts and write actions.</text>
+    <rect x="32" y="274" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="290" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">STAGED CANDIDATES</text>
+
+    <rect class="bay" x="224" y="120" width="1064" height="194" rx="3"/>
+    <rect x="225" y="121" width="1062" height="192" rx="2" fill="url(#dgDotGridTriage)"/>
+
+    <!-- Card B1 -->
+    <rect class="cardShadow" x="261" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="258" y="136" width="316" height="162" rx="3"/>
+    <rect x="260" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B1: stack -->
+    <path class="glyph" d="M 274 153 L 285 153 M 274 158 L 285 158 M 274 163 L 285 163"/>
+    <text x="295" y="163" class="stepMono" fill="var(--dg-ink, #181816)">B1</text>
+    <text x="558" y="163" text-anchor="end" class="roleMono">BATCH OUTPUT</text>
+    <text x="274" y="191" class="cardTitle">AI candidate batch</text>
+    <text x="274" y="213" class="cardSub">Generates ~90 outreach emails/day</text>
+    <text x="274" y="231" class="cardSub">or extracts structured place claims.</text>
+    <rect class="stripNeutral" x="272" y="248" width="288" height="36" rx="2"/>
+    <text x="282" y="270" class="codeMono">rows: 90..500 candidate items</text>
+
+    <!-- Card B2 -->
+    <rect class="cardShadow" x="605" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="602" y="136" width="316" height="162" rx="3"/>
+    <rect x="604" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B2: dual check -->
+    <path class="glyph" d="M 618 159 L 622 163 L 629 154"/>
+    <text x="639" y="163" class="stepMono" fill="var(--dg-ink, #181816)">B2</text>
+    <text x="902" y="163" text-anchor="end" class="roleMono">VERIFIER</text>
+    <text x="618" y="191" class="cardTitle">Independent second pass</text>
+    <text x="618" y="213" class="cardSub">Checks voice rules or source text</text>
+    <text x="618" y="231" class="cardSub">without seeing the writer prompt.</text>
+    <rect class="stripNeutral" x="616" y="248" width="288" height="36" rx="2"/>
+    <text x="626" y="270" class="codeMono">verdict: pass | flag | low_conf</text>
+
+    <!-- Card B3 -->
+    <rect class="cardShadow" x="949" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="946" y="136" width="316" height="162" rx="3"/>
+    <rect x="948" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph B3: tag/manifest -->
+    <rect class="glyph" x="962" y="153" width="12" height="11" rx="1.5"/>
+    <path class="glyph" d="M 965 157 L 971 157 M 965 161 L 969 161"/>
+    <text x="983" y="163" class="stepMono" fill="var(--dg-ink, #181816)">B3</text>
+    <text x="1246" y="163" text-anchor="end" class="roleMono">METADATA</text>
+    <text x="962" y="191" class="cardTitle">Write &amp; claim manifest</text>
+    <text x="962" y="213" class="cardSub">Attaches action type, source URLs,</text>
+    <text x="962" y="231" class="cardSub">and sentence citations per row.</text>
+    <rect class="stripNeutral" x="960" y="248" width="288" height="36" rx="2"/>
+    <text x="970" y="270" class="codeMono">op: patch | merge | ext_send</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: EXCEPTION TRIAGE GATE (Pin 01)                   -->
+    <!-- ================================================================ -->
+    <text x="32" y="350" class="railCode" fill="var(--dg-orange-ink, #863510)">TRIAGE GATE</text>
+    <line class="boundaryLine" x1="224" y1="346" x2="1288" y2="346"/>
+    <polygon class="boundaryChamfer" points="424,330 920,330 932,342 932,362 424,362"/>
+    <text x="678" y="351" text-anchor="middle" class="boundaryText">EXCEPTION TRIAGE GATE · PRE-CHECKS + CLAIM RISK</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: DETERMINISTIC PRE-CHECKS & ROUTING (15% Slate)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="378" width="3" height="200" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="398" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="424" class="railTitle">Pre-Checks</text>
+    <text x="32" y="447" class="railTitle">&amp; Risk Split</text>
+    <text x="32" y="474" class="railDesc">Plain code enforces closed</text>
+    <text x="32" y="492" class="railDesc">schemas, cooldowns, HTTP</text>
+    <text x="32" y="510" class="railDesc">status, and claim risk rules.</text>
+    <rect x="32" y="534" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="550" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">ZERO TOKENS · &lt;50MS</text>
+
+    <rect class="bay" x="224" y="378" width="1064" height="200" rx="3"/>
+    <rect x="225" y="379" width="1062" height="198" rx="2" fill="url(#dgDotGridTriage)"/>
+
+    <!-- Card C1 -->
+    <rect class="cardShadow" x="261" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="258" y="394" width="316" height="168" rx="3"/>
+    <rect x="260" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph C1: braces -->
+    <path class="glyphBlue" d="M 277 410 Q 274 410 274 413 L 274 415 L 272 417 L 274 419 L 274 421 Q 274 424 277 424 M 283 410 Q 286 410 286 413 L 286 415 L 288 417 L 286 419 L 286 421 Q 286 424 283 424"/>
+    <text x="296" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">C1</text>
+    <text x="558" y="421" text-anchor="end" class="roleMono">STRUCTURAL</text>
+    <text x="274" y="449" class="cardTitle">Schema &amp; cooldown checks</text>
+    <text x="274" y="471" class="cardSub">Rejects missing keys, opt-out hits,</text>
+    <text x="274" y="489" class="cardSub">30d cooldowns, and org collisions.</text>
+    <rect class="stripBlue" x="272" y="504" width="288" height="44" rx="2"/>
+    <text x="282" y="522" class="codeBlue">schema_ok &amp;&amp; cooldown_ok</text>
+    <text x="282" y="539" class="codeBlue">same_org_collision == false</text>
+
+    <!-- Card C2 -->
+    <rect class="cardShadow" x="605" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="602" y="394" width="316" height="168" rx="3"/>
+    <rect x="604" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph C2: link/cite check -->
+    <circle class="glyphBlue" cx="621" cy="417" r="4.5"/>
+    <path class="glyphBlue" d="M 624.5 420.5 L 629 425"/>
+    <text x="639" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">C2</text>
+    <text x="902" y="421" text-anchor="end" class="roleMono">EVIDENCE</text>
+    <text x="618" y="449" class="cardTitle">HTTP-200 &amp; citation checks</text>
+    <text x="618" y="471" class="cardSub">Verifies live URLs return 200 and</text>
+    <text x="618" y="489" class="cardSub">claims match verbatim source text.</text>
+    <rect class="stripBlue" x="616" y="504" width="288" height="44" rx="2"/>
+    <text x="626" y="522" class="codeBlue">http_status == 200</text>
+    <text x="626" y="539" class="codeBlue">cite_match_verified == true</text>
+
+    <!-- Card C3 -->
+    <rect class="cardShadow" x="949" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="946" y="394" width="316" height="168" rx="3"/>
+    <rect x="948" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph C3: fork branch -->
+    <path class="glyphBlue" d="M 962 417 L 968 417 L 974 411 M 968 417 L 974 423"/>
+    <text x="983" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">C3</text>
+    <text x="1246" y="421" text-anchor="end" class="roleMono">RISK ROUTER</text>
+    <text x="962" y="449" class="cardTitle">Claim risk &amp; reversibility</text>
+    <text x="962" y="471" class="cardSub">Separates routine verified rows</text>
+    <text x="962" y="489" class="cardSub">from merges, flags, and external sends.</text>
+    <rect class="stripBlue" x="960" y="504" width="288" height="44" rx="2"/>
+    <text x="970" y="522" class="codeBlue">low_risk -&gt; verified_queue</text>
+    <text x="970" y="539" class="codeOrange">flag | merge | write -&gt; gate</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: ATTENTION ALLOCATION & GATES (5% Terracotta/Crimson)    -->
+    <!-- ================================================================ -->
+    <rect x="206" y="610" width="3" height="164" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="630" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="656" class="railTitle">Attention</text>
+    <text x="32" y="679" class="railTitle">Allocation</text>
+    <text x="32" y="706" class="railDesc">Operators review flagged</text>
+    <text x="32" y="724" class="railDesc">exceptions, merges, and</text>
+    <text x="32" y="742" class="railDesc">hard-to-undo writes first.</text>
+    <polygon points="32,748 136,748 146,758 146,772 32,772" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="764" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">FAIL-CLOSED</text>
+
+    <rect class="bay" x="224" y="610" width="1064" height="164" rx="3"/>
+    <rect x="225" y="611" width="1062" height="162" rx="2" fill="url(#dgDotGridTriage)"/>
+
+    <!-- Card G1 (45-deg chamfered Crimson Fail-Closed Refusal) -->
+    <polygon class="cardShadow" points="261,627 563,627 577,641 577,763 261,763"/>
+    <polygon class="cardChamferErr" points="258,624 560,624 574,638 574,760 258,760"/>
+    <rect x="260" y="626" width="299" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph G1: halt octagon -->
+    <polygon class="glyphRed" points="277,639 283,639 286,642 286,648 283,651 277,651 274,648 274,642"/>
+    <text x="294" y="649" class="stepMono" fill="var(--dg-red-ink, #84291D)">G1</text>
+    <text x="552" y="649" text-anchor="end" class="roleMono">REFUSAL FLOOR</text>
+    <text x="274" y="673" class="cardTitle">Fail-closed hold &amp; block</text>
+    <text x="274" y="693" class="cardSub">Halts bad schemas, dead links, and</text>
+    <text x="274" y="709" class="cardSub">missing citations before writes run.</text>
+    <rect class="stripRed" x="272" y="724" width="288" height="28" rx="2"/>
+    <text x="282" y="742" class="codeRed">halt: bad_schema | http_404</text>
+
+    <!-- Card G2 (45-deg chamfered Terracotta Human Sign-Off) -->
+    <polygon class="cardShadow" points="605,627 907,627 921,641 921,763 605,763"/>
+    <polygon class="cardChamferGate" points="602,624 904,624 918,638 918,760 602,760"/>
+    <rect x="604" y="626" width="299" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G2: gate interlock -->
+    <path class="glyphOrange" d="M 618 639 L 618 651 M 623 645 L 630 645 M 627 642 L 630 645 L 627 648"/>
+    <text x="638" y="649" class="stepMono" fill="var(--dg-orange-ink, #863510)">G2</text>
+    <text x="896" y="649" text-anchor="end" class="roleMono">HUMAN GATE</text>
+    <text x="618" y="673" class="cardTitle">Exception &amp; merge sign-off</text>
+    <text x="618" y="693" class="cardSub">Focuses review on flagged claims,</text>
+    <text x="618" y="709" class="cardSub">merges, and irreversible writes.</text>
+    <rect class="stripOrange" x="616" y="724" width="288" height="28" rx="2"/>
+    <text x="626" y="742" class="codeOrange">require: operator_signoff == true</text>
+
+    <!-- Card G3 (Slate Verified Fast Path) -->
+    <rect class="cardShadow" x="949" y="627" width="316" height="136" rx="3"/>
+    <rect class="card" x="946" y="624" width="316" height="136" rx="3"/>
+    <rect x="948" y="626" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G3: checked box -->
+    <rect class="glyphBlue" x="962" y="639" width="11" height="11" rx="1.5"/>
+    <path class="glyphBlue" d="M 964.5 644.5 L 966.5 647 L 970.5 642"/>
+    <text x="982" y="649" class="stepMono" fill="var(--dg-blue-ink, #264163)">G3</text>
+    <text x="1246" y="649" text-anchor="end" class="roleMono">VERIFIED PASS</text>
+    <text x="962" y="673" class="cardTitle">Routine verified path</text>
+    <text x="962" y="693" class="cardSub">Low-risk checked rows clear cleanly</text>
+    <text x="962" y="709" class="cardSub">(~15m/day outreach check or DB sync).</text>
+    <rect class="stripBlue" x="960" y="724" width="288" height="28" rx="2"/>
+    <text x="970" y="742" class="codeBlue">checks_pass &amp;&amp; low_risk -&gt; ready</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsTriage">
+      <!-- Zone 01 horizontal flow: B1 -> B2 -> B3 -->
+      <circle cx="574" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="577" y1="217" x2="595" y2="217" marker-end="url(#arTriageInk)"/>
+      <circle cx="918" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="921" y1="217" x2="939" y2="217" marker-end="url(#arTriageInk)"/>
+
+      <!-- B3 down across triage boundary into C1 (Pin 01) -->
+      <circle cx="1104" cy="298" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1104 302 L 1104 360 Q 1104 366 1098 366 L 422 366 Q 416 366 416 372 L 416 387" marker-end="url(#arTriageOrange)"/>
+      <circle cx="416" cy="394" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at triage gate crossing -->
+      <circle class="pinCircle" cx="1080" cy="346" r="10"/>
+      <text class="pinNum" x="1080" y="350" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal flow: C1 -> C2 -> C3 -->
+      <circle cx="574" cy="478" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="577" y1="478" x2="595" y2="478" marker-end="url(#arTriageBlue)"/>
+      <circle cx="918" cy="478" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="921" y1="478" x2="939" y2="478" marker-end="url(#arTriageBlue)"/>
+
+      <!-- C1 + C2 pre-check failures down into G1 (Fail-closed hold) -->
+      <circle cx="416" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="760" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="416" y1="566" x2="416" y2="617" marker-end="url(#arTriageRed)"/>
+      <path class="wireRed" d="M 760 566 L 760 578 Q 760 584 754 584 L 462 584 Q 456 584 456 590 L 456 617" marker-end="url(#arTriageRed)"/>
+      <circle cx="416" cy="624" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+      <circle cx="456" cy="624" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <!-- C3 flagged / merge / external write escalation into G2 (Pin 03) -->
+      <circle cx="1054" cy="562" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1054 566 L 1054 588 Q 1054 594 1048 594 L 766 594 Q 760 594 760 600 L 760 617" marker-end="url(#arTriageOrange)"/>
+      <circle cx="760" cy="624" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 03 on human escalation bus -->
+      <circle class="pinCircle" cx="892" cy="594" r="10"/>
+      <text class="pinNum" x="892" y="598" text-anchor="middle">03</text>
+
+      <!-- C3 routine verified pass down into G3 (Pin 02) -->
+      <circle cx="1154" cy="562" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="1154" y1="566" x2="1154" y2="617" marker-end="url(#arTriageBlue)"/>
+      <circle cx="1154" cy="624" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <!-- Datum Pin 02 on routine verified route -->
+      <circle class="pinCircle" cx="1130" cy="594" r="10"/>
+      <text class="pinNum" x="1130" y="598" text-anchor="middle">02</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: clear routine verified rows with deterministic checks; spend human review on exceptions, merges, and external writes.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Exception-only batch triage by claim risk. Pin 01 marks staged batch items entering plain-code pre-checks (Zone 02), Pin 02 marks low-risk verified rows clearing into the routine queue, and Pin 03 marks flagged exceptions, merges, and external writes going to human sign-off.
+  </figcaption>
+</figure>

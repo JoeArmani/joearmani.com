@@ -1,0 +1,372 @@
+---
+/**
+ * Cookie-free search and product growth loop (v3 Machined Blueprint Editorial Plate).
+ *
+ * Applies joearmani.com's 5 signature diagram moves:
+ *   1. Terracotta L-shaped corner datum ticks + bottom-right colophon stamp
+ *   2. 80 / 15 / 5 color restraint (stone/ink flow, slate telemetry, terracotta/crimson gates)
+ *   3. Crisp rx="3" cards + 45-degree chamfered <polygon> silhouettes on privacy & PR gates
+ *   4. Bespoke 16x16 geometric stroke glyphs in card headers
+ *   5. Inline wire-tape state strips + numbered terracotta datum pins (01, 02, 03)
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ * Used in: content/blog/measuring-search-and-product-growth-without-tracking-cookies.mdx
+ */
+---
+
+<figure class="diagram diagram--boundary">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="cfAttrTitle cfAttrDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="cfAttrTitle">Measuring Search and Product Growth Without Tracking Cookies</title>
+    <desc id="cfAttrDesc">Three stacked layers showing a weekly growth loop with zero tracking cookies. Zone 01 across the top covers live visitor traffic from search results and structured tagged links alongside a deferred Cloudflare Web Analytics beacon, while strict headers in public/_headers block third-party trackers and cookie banners. Pin 01 marks the privacy boundary where only aggregate counts cross into Zone 02 for weekly review: Search Console query and click-through reports, page speed and error logs with tagged link counts, and user-submitted correction or claim queues. Pin 02 feeds prioritized weekly findings into Zone 03 pull requests for copy, speed, and data fixes. Pin 03 marks human review and merge approval before changes go live for the next weekly cycle.</desc>
+    <defs>
+      <pattern id="dgDotGridCfAttr" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arCfInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arCfOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arCfBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arCfRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardSlate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.35}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .noteTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // COOKIE-FREE GROWTH LOOP</text>
+    <text x="32" y="68" class="dTitle">Measuring Growth Without Tracking Cookies</text>
+    <text x="32" y="91" class="dSubtitle">Combining Search Console data, edge metrics, tagged links, and user fixes with zero tracking cookies.</text>
+
+    <!-- Top-right restrained key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Edge &amp; entry surface</text>
+    <rect x="1088" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1108" y="49" class="keyLabel">Weekly telemetry</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Privacy / PR gate</text>
+    <polygon points="1088,63 1096,63 1100,67 1100,75 1088,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1108" y="73" class="keyLabel">Blocked tracker</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: BROWSER & EDGE SURFACE (Neutral Stone Paper)            -->
+    <!-- ================================================================ -->
+    <rect x="206" y="118" width="3" height="184" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="138" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="163" class="railTitle">Browser &amp;</text>
+    <text x="32" y="186" class="railTitle">Edge Surface</text>
+    <text x="32" y="212" class="railDesc">Zero consent popups,</text>
+    <text x="32" y="230" class="railDesc">first-party tags, and</text>
+    <text x="32" y="248" class="railDesc">deferred edge beacons.</text>
+    <rect x="32" y="268" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="284" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">0 COOKIES SET</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="118" width="1064" height="184" rx="3"/>
+    <rect x="225" y="119" width="1062" height="182" rx="2" fill="url(#dgDotGridCfAttr)"/>
+
+    <!-- Card S1 -->
+    <rect class="cardShadow" x="249" y="147" width="314" height="142" rx="3"/>
+    <rect class="card" x="246" y="144" width="314" height="142" rx="3"/>
+    <rect x="248" y="146" width="310" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S1: link chain -->
+    <path class="glyph" d="M 262 167 L 268 161 M 266 167 L 270 163 M 261 163 L 265 159 Q 268 156 271 159 L 272 160 Q 275 163 272 166 L 268 170"/>
+    <text x="282" y="168" class="stepMono" fill="var(--dg-ink, #181816)">S1</text>
+    <text x="544" y="168" text-anchor="end" class="roleMono">TAGGED ENTRY</text>
+    <text x="262" y="194" class="cardTitle">Search &amp; tagged links</text>
+    <text x="262" y="215" class="cardSub">Organic clicks plus structured</text>
+    <text x="262" y="232" class="cardSub">channel tags with zero user IDs.</text>
+    <rect class="stripNeutral" x="260" y="243" width="286" height="32" rx="2"/>
+    <text x="270" y="263" class="codeMono">?utm_source=linkedin&amp;id=p13</text>
+
+    <!-- Card S2 -->
+    <rect class="cardShadow" x="591" y="147" width="314" height="142" rx="3"/>
+    <rect class="card" x="588" y="144" width="314" height="142" rx="3"/>
+    <rect x="590" y="146" width="310" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph S2: beacon wave -->
+    <circle class="glyph" cx="606" cy="166" r="2"/>
+    <path class="glyph" d="M 609 161 A 7 7 0 0 1 614 166 M 612 158 A 11 11 0 0 1 618 166"/>
+    <text x="626" y="168" class="stepMono" fill="var(--dg-ink, #181816)">S2</text>
+    <text x="886" y="168" text-anchor="end" class="roleMono">EDGE BEACON</text>
+    <text x="604" y="194" class="cardTitle">Cookie-free Web Analytics</text>
+    <text x="604" y="215" class="cardSub">Deferred beacon.min.js records</text>
+    <text x="604" y="232" class="cardSub">visits and real-user Web Vitals.</text>
+    <rect class="stripNeutral" x="602" y="243" width="286" height="32" rx="2"/>
+    <text x="612" y="263" class="codeMono">beacon.min.js (defer, no cookie)</text>
+
+    <!-- Card S3 (45-deg chamfered Crimson Blocked Tracker Gate) -->
+    <polygon class="cardShadow" points="933,147 1233,147 1247,161 1247,289 933,289"/>
+    <polygon class="cardChamferErr" points="930,144 1230,144 1244,158 1244,286 930,286"/>
+    <rect x="932" y="146" width="297" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph S3: halt octagon -->
+    <polygon class="glyphRed" points="949,157 955,157 958,160 958,166 955,169 949,169 946,166 946,160"/>
+    <text x="966" y="168" class="stepMono" fill="var(--dg-red-ink, #84291D)">S3</text>
+    <text x="1222" y="168" text-anchor="end" class="roleMono">CSP REFUSAL</text>
+    <text x="946" y="194" class="cardTitle">No ad pixels or banners</text>
+    <text x="946" y="215" class="cardSub">public/_headers blocks unlisted</text>
+    <text x="946" y="232" class="cardSub">trackers and cross-site tags.</text>
+    <rect class="stripRed" x="944" y="243" width="286" height="32" rx="2"/>
+    <text x="954" y="263" class="codeRed">deny: third-party pixels | cookies</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: CHAMFERED TERRACOTTA PRIVACY GATE (Pin 01)       -->
+    <!-- ================================================================ -->
+    <text x="32" y="334" class="railCode" fill="var(--dg-orange-ink, #863510)">PRIVACY GATE</text>
+    <line class="boundaryLine" x1="224" y1="330" x2="1288" y2="330"/>
+    <polygon class="boundaryChamfer" points="486,313 1020,313 1032,325 1032,347 486,347"/>
+    <text x="759" y="334" text-anchor="middle" class="boundaryText">COOKIE-FREE BOUNDARY · AGGREGATE COUNTS ONLY (NO PII)</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: WEEKLY TELEMETRY & TRIAGE (15% Structural Slate)        -->
+    <!-- ================================================================ -->
+    <rect x="206" y="360" width="3" height="194" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="380" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="405" class="railTitle">Weekly</text>
+    <text x="32" y="428" class="railTitle">Telemetry</text>
+    <text x="32" y="454" class="railDesc">Combines search CTR,</text>
+    <text x="32" y="472" class="railDesc">edge CWV logs, and</text>
+    <text x="32" y="490" class="railDesc">user correction queues.</text>
+    <rect x="32" y="510" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="526" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">WEEKLY BRIEF</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="360" width="1064" height="194" rx="3"/>
+    <rect x="225" y="361" width="1062" height="192" rx="2" fill="url(#dgDotGridCfAttr)"/>
+
+    <!-- Card T1 -->
+    <rect class="cardShadow" x="249" y="379" width="314" height="162" rx="3"/>
+    <rect class="cardSlate" x="246" y="376" width="314" height="162" rx="3"/>
+    <rect x="248" y="378" width="310" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T1: search glass -->
+    <circle class="glyphBlue" cx="265" cy="396" r="4.5"/>
+    <path class="glyphBlue" d="M 268.5 399.5 L 273 404"/>
+    <text x="282" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">T1</text>
+    <text x="544" y="403" text-anchor="end" class="roleMono">SEARCH CONSOLE</text>
+    <text x="262" y="431" class="cardTitle">Query, rank &amp; CTR gaps</text>
+    <text x="262" y="452" class="cardSub">Flags high-impression pages with</text>
+    <text x="262" y="469" class="cardSub">weak click-through or stale copy.</text>
+    <rect class="stripBlue" x="260" y="484" width="286" height="38" rx="2"/>
+    <text x="270" y="507" class="codeBlue">impr &gt; 0 &amp;&amp; ctr &lt; page_target</text>
+
+    <!-- Card T2 -->
+    <rect class="cardShadow" x="591" y="379" width="314" height="162" rx="3"/>
+    <rect class="cardSlate" x="588" y="376" width="314" height="162" rx="3"/>
+    <rect x="590" y="378" width="310" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T2: bar gauge -->
+    <path class="glyphBlue" d="M 604 404 L 604 398 M 609 404 L 609 394 M 614 404 L 614 396"/>
+    <text x="626" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">T2</text>
+    <text x="886" y="403" text-anchor="end" class="roleMono">EDGE + CWV</text>
+    <text x="604" y="431" class="cardTitle">Speed &amp; tagged counts</text>
+    <text x="604" y="452" class="cardSub">Pairs LCP, INP, CLS, and 4xx/5xx</text>
+    <text x="604" y="469" class="cardSub">logs with structured UTM counts.</text>
+    <rect class="stripBlue" x="602" y="484" width="286" height="38" rx="2"/>
+    <text x="612" y="507" class="codeBlue">cwv_p75 + http_404 + utm_count</text>
+
+    <!-- Card T3 -->
+    <rect class="cardShadow" x="933" y="379" width="314" height="162" rx="3"/>
+    <rect class="cardSlate" x="930" y="376" width="314" height="162" rx="3"/>
+    <rect x="932" y="378" width="310" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph T3: inbox tray -->
+    <path class="glyphBlue" d="M 946 394 L 958 394 L 958 403 L 946 403 Z M 946 399 L 950 399 L 951 401 L 953 401 L 954 399 L 958 399"/>
+    <text x="966" y="403" class="stepMono" fill="var(--dg-blue-ink, #264163)">T3</text>
+    <text x="1228" y="403" text-anchor="end" class="roleMono">INBOUND QUEUE</text>
+    <text x="946" y="431" class="cardTitle">Corrections &amp; claims</text>
+    <text x="946" y="452" class="cardSub">User facility fixes and claims</text>
+    <text x="946" y="469" class="cardSub">expose real-world friction points.</text>
+    <rect class="stripBlue" x="944" y="484" width="286" height="38" rx="2"/>
+    <text x="954" y="507" class="codeBlue">queue: edit_hours | bad_link</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: ENGINEERING ACTION LOOP (5% Terracotta Gate)            -->
+    <!-- ================================================================ -->
+    <rect x="206" y="590" width="3" height="184" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="610" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="635" class="railTitle">Engineering</text>
+    <text x="32" y="658" class="railTitle">Action PRs</text>
+    <text x="32" y="684" class="railDesc">Converts weekly findings</text>
+    <text x="32" y="702" class="railDesc">into scoped PRs gated</text>
+    <text x="32" y="720" class="railDesc">by CI and human sign-off.</text>
+    <polygon points="32,738 136,738 146,748 146,762 32,762" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1"/>
+    <text x="86" y="754" text-anchor="middle" class="railPillMono" fill="var(--dg-orange-ink, #863510)">HUMAN PR GATE</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="590" width="1064" height="184" rx="3"/>
+    <rect x="225" y="591" width="1062" height="182" rx="2" fill="url(#dgDotGridCfAttr)"/>
+
+    <!-- Card A1 -->
+    <rect class="cardShadow" x="249" y="609" width="314" height="152" rx="3"/>
+    <rect class="card" x="246" y="606" width="314" height="152" rx="3"/>
+    <rect x="248" y="608" width="310" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph A1: text lines -->
+    <path class="glyph" d="M 262 622 L 274 622 M 262 627 L 274 627 M 262 632 L 269 632"/>
+    <text x="282" y="632" class="stepMono" fill="var(--dg-ink, #181816)">A1</text>
+    <text x="544" y="632" text-anchor="end" class="roleMono">UX + COPY PR</text>
+    <text x="262" y="661" class="cardTitle">Title, meta &amp; clarity</text>
+    <text x="262" y="682" class="cardSub">Tighten search titles, clarify</text>
+    <text x="262" y="699" class="cardSub">access labels, and trim friction.</text>
+    <rect class="stripNeutral" x="260" y="712" width="286" height="32" rx="2"/>
+    <text x="270" y="732" class="codeMono">pr: rewrite_title + clarify_ux</text>
+
+    <!-- Card A2 -->
+    <rect class="cardShadow" x="591" y="609" width="314" height="152" rx="3"/>
+    <rect class="card" x="588" y="606" width="314" height="152" rx="3"/>
+    <rect x="590" y="608" width="310" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph A2: wrench / speed bolt -->
+    <path class="glyph" d="M 609 620 L 604 627 L 609 627 L 606 634 L 614 626 L 609 626 Z"/>
+    <text x="624" y="632" class="stepMono" fill="var(--dg-ink, #181816)">A2</text>
+    <text x="886" y="632" text-anchor="end" class="roleMono">PERF + DATA PR</text>
+    <text x="604" y="661" class="cardTitle">CWV &amp; queue resolution</text>
+    <text x="604" y="682" class="cardSub">Cut blocking bytes, fix 404 paths,</text>
+    <text x="604" y="699" class="cardSub">and patch queued record errors.</text>
+    <rect class="stripNeutral" x="602" y="712" width="286" height="32" rx="2"/>
+    <text x="612" y="732" class="codeMono">pr: fix_lcp + resolve_queue</text>
+
+    <!-- Card A3 (45-deg chamfered Terracotta Human PR Gate) -->
+    <polygon class="cardShadow" points="933,609 1233,609 1247,623 1247,761 933,761"/>
+    <polygon class="cardChamferGate" points="930,606 1230,606 1244,620 1244,758 930,758"/>
+    <rect x="932" y="608" width="297" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph A3: gate interlock -->
+    <path class="glyphOrange" d="M 946 621 L 946 633 M 951 627 L 958 627 M 955 624 L 958 627 L 955 630"/>
+    <text x="966" y="632" class="stepMono" fill="var(--dg-orange-ink, #863510)">A3</text>
+    <text x="1222" y="632" text-anchor="end" class="roleMono">HUMAN GATE</text>
+    <text x="946" y="661" class="cardTitle">Human PR merge gate</text>
+    <text x="946" y="682" class="cardSub">Verify CI checks, inspect diffs,</text>
+    <text x="946" y="699" class="cardSub">and approve merges before deploy.</text>
+    <rect class="stripOrange" x="944" y="712" width="286" height="32" rx="2"/>
+    <text x="954" y="732" class="codeOrange">require: tests_ok &amp;&amp; human_merge</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsGrowth">
+      <!-- Zone 01 horizontal flow: S1 -> S2 -> S3 (CSP block) -->
+      <circle cx="560" cy="215" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="563" y1="215" x2="581" y2="215" marker-end="url(#arCfInk)"/>
+      <circle cx="902" cy="215" r="3" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <line class="wireRed" x1="905" y1="215" x2="923" y2="215" marker-end="url(#arCfRed)"/>
+
+      <!-- S1 + S2 merge above privacy boundary, cross at Pin 01, then split into T1 + T2 -->
+      <circle cx="403" cy="286" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="745" cy="286" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 745 290 L 745 298 Q 745 304 739 304 L 403 304"/>
+      <line class="wireOrange" x1="403" y1="290" x2="403" y2="370" marker-end="url(#arCfOrange)"/>
+      <path class="wireOrange" d="M 403 356 L 739 356 Q 745 356 745 362 L 745 370" marker-end="url(#arCfOrange)"/>
+      <circle cx="403" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <circle cx="745" cy="376" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at privacy boundary crossing -->
+      <circle class="pinCircle" cx="403" cy="330" r="10"/>
+      <text class="pinNum" x="403" y="334" text-anchor="middle">01</text>
+
+      <!-- Zone 02 parallel telemetry streams feed the collector bus below -->
+
+      <!-- Zone 02 collector (T1 + T2 + T3) down into Zone 03 A1 + A2 (Pin 02) -->
+      <circle cx="403" cy="538" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="745" cy="538" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="1087" cy="538" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <path class="wireBlue" d="M 1087 542 L 1087 564 Q 1087 570 1081 570 L 409 570 Q 403 570 403 576 L 403 600" marker-end="url(#arCfBlue)"/>
+      <path class="wireBlue" d="M 745 542 L 745 600" marker-end="url(#arCfBlue)"/>
+      <path class="wireBlue" d="M 403 542 L 403 570"/>
+      <circle cx="403" cy="606" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="745" cy="606" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <!-- Datum Pin 02 at weekly telemetry handoff -->
+      <circle class="pinCircle" cx="745" cy="570" r="10"/>
+      <text class="pinNum" x="745" y="574" text-anchor="middle">02</text>
+
+      <!-- Zone 03 horizontal flow: A1 -> A2 -> A3 (Human PR Gate) -->
+      <circle cx="560" cy="682" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="563" y1="682" x2="581" y2="682" marker-end="url(#arCfInk)"/>
+      <circle cx="902" cy="682" r="3" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="905" y1="682" x2="923" y2="682" marker-end="url(#arCfOrange)"/>
+
+      <!-- Datum Pin 03 on approved PR exit from Human PR Merge Gate -->
+      <circle class="pinCircle" cx="1268" cy="645" r="10"/>
+      <text class="pinNum" x="1268" y="649" text-anchor="middle">03</text>
+
+      <!-- Closed feedback return bus: A3 right edge -> right gutter -> Zone 01 top margin -> S1 -->
+      <circle cx="1244" cy="682" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <path class="wireBlue" d="M 1248 682 L 1262 682 Q 1268 682 1268 676 L 1268 136 Q 1268 130 1262 130 L 409 130 Q 403 130 403 136 L 403 138" marker-end="url(#arCfBlue)"/>
+      <circle cx="403" cy="144" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <rect x="978" y="120" width="218" height="20" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+      <text x="1087" y="134" text-anchor="middle" class="noteTag">deployed PR -&gt; next cycle</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Engineering rule: measure search demand, edge speed, and user corrections without shipping cross-site cookies.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Cookie-free weekly growth loop across joearmani.com and courtmix.net. Pin 01 marks aggregate counts crossing the privacy boundary into Zone 02 (Search Console click-through rates, page speed and tagged link counts, and user correction queues). Pin 02 feeds weekly findings into Zone 03 copy, speed, and data pull requests, and Pin 03 marks human merge approval before deployed fixes start the next cycle.
+  </figcaption>
+</figure>

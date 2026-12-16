@@ -1,0 +1,352 @@
+---
+/**
+ * Voice governance loop (v3 Machined Blueprint Editorial Plate).
+ *
+ * Shows how version-controlled SKILL.md contracts pair with deterministic
+ * CI checks (scripts/lint-content.mjs --strict) to catch voice drift,
+ * stale metrics, and privacy red-lines before commit.
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--voice-loop">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="voiceLoopV3Title voiceLoopV3Desc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="voiceLoopV3Title">Closing Voice Drift: SKILL.md Contracts + Deterministic CI Linting</title>
+    <desc id="voiceLoopV3Desc">Three zones showing how versioned SKILL.md guides pair with automated Node checks before commit. Zone 01 loads voice and domain rules into AI drafting and review passes to produce staged files. Pin 01 marks the handoff into Zone 02, where scripts/lint-content.mjs ignores fenced code blocks and runs fast text, limit, and privacy checks plus Astro builds at zero token cost. In Zone 03, Pin 02 shows failed checks blocking the commit with exact file paths and counts so recurring habits get added back into SKILL.md and the linter, while Pin 03 marks clean runs reaching human review and publishing.</desc>
+    <defs>
+      <pattern id="dgDotGridVgl" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arVglInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arVglOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arVglBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arVglRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // VOICE GOVERNANCE LOOP</text>
+    <text x="32" y="68" class="dTitle">Turning Voice &amp; Domain Rules Into CI Checks</text>
+    <text x="32" y="91" class="dSubtitle">Versioned SKILL.md contracts shape drafts; deterministic Node linters catch tells, stale metrics, and red-lines before commit.</text>
+
+    <!-- Top-right restrained 3-role key -->
+    <rect class="keyBox" x="886" y="24" width="402" height="64" rx="3"/>
+    <rect x="904" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="924" y="49" class="keyLabel">Contract &amp; draft</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Deterministic CI</text>
+    <polygon points="904,63 912,63 916,67 916,75 904,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="924" y="73" class="keyLabel">Rule feedback gate</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Fail-closed exit 1</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: CONTRACT & DRAFTING (Neutral Stone Paper)               -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="194" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Contract &amp;</text>
+    <text x="32" y="189" class="railTitle">Drafting</text>
+    <text x="32" y="216" class="railDesc">Versioned rules loaded</text>
+    <text x="32" y="234" class="railDesc">before generation, paired</text>
+    <text x="32" y="252" class="railDesc">with repo-staged output.</text>
+    <rect x="32" y="274" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="290" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">VERSIONED IN GIT</text>
+
+    <rect class="bay" x="224" y="120" width="1064" height="194" rx="3"/>
+    <rect x="225" y="121" width="1062" height="192" rx="2" fill="url(#dgDotGridVgl)"/>
+
+    <!-- Card C1 -->
+    <rect class="cardShadow" x="261" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="258" y="136" width="316" height="162" rx="3"/>
+    <rect x="260" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <path class="glyph" d="M 274 152 L 282 152 L 285 155 L 285 166 L 274 166 Z M 277 158 L 282 158 M 277 162 L 282 162"/>
+    <text x="295" y="163" class="stepMono" fill="var(--dg-ink, #181816)">C1</text>
+    <text x="558" y="163" text-anchor="end" class="roleMono">SKILL.MD</text>
+    <text x="274" y="191" class="cardTitle">Voice &amp; domain contract</text>
+    <text x="274" y="213" class="cardSub">Encodes banned habits, structural</text>
+    <text x="274" y="231" class="cardSub">caps, and red-lines next to code.</text>
+    <rect class="stripNeutral" x="272" y="248" width="288" height="36" rx="2"/>
+    <text x="282" y="270" class="codeMono">email | courtmix-voice | brand</text>
+
+    <!-- Card C2 -->
+    <rect class="cardShadow" x="605" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="602" y="136" width="316" height="162" rx="3"/>
+    <rect x="604" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <path class="glyph" d="M 618 159 L 624 159 L 630 153 M 624 159 L 630 165"/>
+    <text x="639" y="163" class="stepMono" fill="var(--dg-ink, #181816)">C2</text>
+    <text x="902" y="163" text-anchor="end" class="roleMono">GENERATION</text>
+    <text x="618" y="191" class="cardTitle">LLM draft &amp; review pass</text>
+    <text x="618" y="213" class="cardSub">Produces emails, listings, or posts;</text>
+    <text x="618" y="231" class="cardSub">habits drift over longer contexts.</text>
+    <rect class="stripNeutral" x="616" y="248" width="288" height="36" rx="2"/>
+    <text x="626" y="270" class="codeMono">drift: comma-not, em-dash, hype</text>
+
+    <!-- Card C3 -->
+    <rect class="cardShadow" x="949" y="139" width="316" height="162" rx="3"/>
+    <rect class="card" x="946" y="136" width="316" height="162" rx="3"/>
+    <rect x="948" y="138" width="312" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <path class="glyph" d="M 962 154 L 974 154 M 962 159 L 974 159 M 962 164 L 969 164"/>
+    <text x="983" y="163" class="stepMono" fill="var(--dg-ink, #181816)">C3</text>
+    <text x="1246" y="163" text-anchor="end" class="roleMono">CANDIDATE</text>
+    <text x="962" y="191" class="cardTitle">Staged output artifacts</text>
+    <text x="962" y="213" class="cardSub">Writes MDX drafts, derivative kits,</text>
+    <text x="962" y="231" class="cardSub">and batch JSON for CI verification.</text>
+    <rect class="stripNeutral" x="960" y="248" width="288" height="36" rx="2"/>
+    <text x="970" y="270" class="codeMono">*.mdx | linkedin.md | batch.json</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: DETERMINISTIC GATE (Pin 01)                      -->
+    <!-- ================================================================ -->
+    <text x="32" y="350" class="railCode" fill="var(--dg-orange-ink, #863510)">CI GATE</text>
+    <line class="boundaryLine" x1="224" y1="346" x2="1288" y2="346"/>
+    <polygon class="boundaryChamfer" points="444,330 900,330 912,342 912,362 444,362"/>
+    <text x="678" y="351" text-anchor="middle" class="boundaryText">DETERMINISTIC GATE · --STRICT CI BOUNDARY</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: DETERMINISTIC CI LINTER (15% Structural Slate)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="378" width="3" height="200" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="398" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="424" class="railTitle">Deterministic</text>
+    <text x="32" y="447" class="railTitle">CI Linter</text>
+    <text x="32" y="474" class="railDesc">scripts/lint-content.mjs</text>
+    <text x="32" y="492" class="railDesc">runs regex, counts, and</text>
+    <text x="32" y="510" class="railDesc">build gates on raw files.</text>
+    <rect x="32" y="534" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="550" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">ZERO TOKENS · &lt;20MS</text>
+
+    <rect class="bay" x="224" y="378" width="1064" height="200" rx="3"/>
+    <rect x="225" y="379" width="1062" height="198" rx="2" fill="url(#dgDotGridVgl)"/>
+
+    <!-- Card L1 -->
+    <rect class="cardShadow" x="261" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="258" y="394" width="316" height="168" rx="3"/>
+    <rect x="260" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <rect class="glyphBlue" x="274" y="415" width="10" height="7" rx="1"/>
+    <path class="glyphBlue" d="M 276 415 L 276 412 Q 279 409 282 412 L 282 415"/>
+    <text x="293" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">L1</text>
+    <text x="558" y="421" text-anchor="end" class="roleMono">HARD ERRORS</text>
+    <text x="274" y="449" class="cardTitle">Red-line &amp; metric guards</text>
+    <text x="274" y="471" class="cardSub">Blocks staging URLs, stale metrics,</text>
+    <text x="274" y="489" class="cardSub">missing metadata, and private terms.</text>
+    <rect class="stripBlue" x="272" y="504" width="288" height="44" rx="2"/>
+    <text x="282" y="522" class="codeBlue">deny: staging | red-line term</text>
+    <text x="282" y="539" class="codeBlue">require: ~15 min review metric</text>
+
+    <!-- Card L2 -->
+    <rect class="cardShadow" x="605" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="602" y="394" width="316" height="168" rx="3"/>
+    <rect x="604" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <path class="glyphBlue" d="M 618 411 L 630 411 L 626 417 L 626 423 L 622 423 L 622 417 Z"/>
+    <text x="639" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">L2</text>
+    <text x="902" y="421" text-anchor="end" class="roleMono">--STRICT</text>
+    <text x="618" y="449" class="cardTitle">Voice pattern scanners</text>
+    <text x="618" y="471" class="cardSub">Counts em dashes, contrast headings,</text>
+    <text x="618" y="489" class="cardSub">staccato streaks, and trailing tails.</text>
+    <rect class="stripBlue" x="616" y="504" width="288" height="44" rx="2"/>
+    <text x="626" y="522" class="codeBlue">emDash &lt;= 0..2 | commaNot &lt;= 3</text>
+    <text x="626" y="539" class="codeBlue">singleStreak &lt; 3 | bannedPhrases</text>
+
+    <!-- Card L3 -->
+    <rect class="cardShadow" x="949" y="397" width="316" height="168" rx="3"/>
+    <rect class="card" x="946" y="394" width="316" height="168" rx="3"/>
+    <rect x="948" y="396" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <path class="glyphBlue" d="M 962 411 L 967 415 L 962 419 M 969 420 L 975 420"/>
+    <text x="983" y="421" class="stepMono" fill="var(--dg-blue-ink, #264163)">L3</text>
+    <text x="1246" y="421" text-anchor="end" class="roleMono">BUILD &amp; LINKS</text>
+    <text x="962" y="449" class="cardTitle">Code-fence strip &amp; build</text>
+    <text x="962" y="471" class="cardSub">Strips ``` code blocks, verifies links,</text>
+    <text x="962" y="489" class="cardSub">and runs Astro check before merge.</text>
+    <rect class="stripBlue" x="960" y="504" width="288" height="44" rx="2"/>
+    <text x="970" y="522" class="codeBlue">stripNonProse(body) -&gt; prose</text>
+    <text x="970" y="539" class="codeBlue">PASS 7/7 files (0 err, 0 warn)</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: FEEDBACK & SHIP GATE (5% Terracotta / Crimson)          -->
+    <!-- ================================================================ -->
+    <rect x="206" y="610" width="3" height="164" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="630" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="656" class="railTitle">Feedback &amp;</text>
+    <text x="32" y="679" class="railTitle">Ship Gate</text>
+    <text x="32" y="706" class="railDesc">Failed checks update</text>
+    <text x="32" y="724" class="railDesc">rules; clean runs ship.</text>
+    <polygon points="32,742 136,742 146,752 146,766 32,766" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="758" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">FAIL-CLOSED</text>
+
+    <rect class="bay" x="224" y="610" width="1064" height="164" rx="3"/>
+    <rect x="225" y="611" width="1062" height="162" rx="2" fill="url(#dgDotGridVgl)"/>
+
+    <!-- Card G1 (45-deg chamfered Terracotta Rule Sync) -->
+    <polygon class="cardShadow" points="261,627 563,627 577,641 577,763 261,763"/>
+    <polygon class="cardChamferGate" points="258,624 560,624 574,638 574,760 258,760"/>
+    <rect x="260" y="626" width="299" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <path class="glyphOrange" d="M 274 645 A 5 5 0 1 1 283 642 M 283 639 L 283 643 L 279 643"/>
+    <text x="292" y="649" class="stepMono" fill="var(--dg-orange-ink, #863510)">G1</text>
+    <text x="552" y="649" text-anchor="end" class="roleMono">RULE SYNC</text>
+    <text x="274" y="673" class="cardTitle">Patch SKILL.md &amp; linter</text>
+    <text x="274" y="693" class="cardSub">Add recurring tells to both files</text>
+    <text x="274" y="709" class="cardSub">so the same slip fails next run.</text>
+    <rect class="stripOrange" x="272" y="724" width="288" height="28" rx="2"/>
+    <text x="282" y="742" class="codeOrange">drift seen -&gt; rule added to Git</text>
+
+    <!-- Card G2 (45-deg chamfered Crimson Fail-Closed Halt) -->
+    <polygon class="cardShadow" points="605,627 907,627 921,641 921,763 605,763"/>
+    <polygon class="cardChamferErr" points="602,624 904,624 918,638 918,760 602,760"/>
+    <rect x="604" y="626" width="299" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <polygon class="glyphRed" points="621,639 627,639 630,642 630,648 627,651 621,651 618,648 618,642"/>
+    <text x="638" y="649" class="stepMono" fill="var(--dg-red-ink, #84291D)">G2</text>
+    <text x="896" y="649" text-anchor="end" class="roleMono">HALT</text>
+    <text x="618" y="673" class="cardTitle">Fail-closed exit 1</text>
+    <text x="618" y="693" class="cardSub">Prints exact file, pattern, and count</text>
+    <text x="618" y="709" class="cardSub">and blocks commit until fixed.</text>
+    <rect class="stripRed" x="616" y="724" width="288" height="28" rx="2"/>
+    <text x="626" y="742" class="codeRed">WARN -&gt; "X, not Y" (4x; max 3)</text>
+
+    <!-- Card G3 (Neutral Ship Gate) -->
+    <rect class="cardShadow" x="949" y="627" width="316" height="136" rx="3"/>
+    <rect class="card" x="946" y="624" width="316" height="136" rx="3"/>
+    <rect x="948" y="626" width="312" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <rect class="glyphBlue" x="962" y="639" width="11" height="11" rx="1.5"/>
+    <path class="glyphBlue" d="M 964.5 644.5 L 966.5 647 L 970.5 642"/>
+    <text x="982" y="649" class="stepMono" fill="var(--dg-blue-ink, #264163)">G3</text>
+    <text x="1246" y="649" text-anchor="end" class="roleMono">SHIP GATE</text>
+    <text x="962" y="673" class="cardTitle">Human sign-off &amp; publish</text>
+    <text x="962" y="693" class="cardSub">Operator reviews clean copy and</text>
+    <text x="962" y="709" class="cardSub">approves merge, send, or publish.</text>
+    <rect class="stripBlue" x="960" y="724" width="288" height="28" rx="2"/>
+    <text x="970" y="742" class="codeBlue">lint PASS + human_approve == true</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsVgl">
+      <!-- Zone 01 horizontal flow: C1 -> C2 -> C3 -->
+      <circle cx="574" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="577" y1="217" x2="595" y2="217" marker-end="url(#arVglInk)"/>
+      <circle cx="918" cy="217" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="921" y1="217" x2="939" y2="217" marker-end="url(#arVglInk)"/>
+
+      <!-- C3 down across boundary into L1 (Pin 01) -->
+      <circle cx="1104" cy="298" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1104 302 L 1104 360 Q 1104 366 1098 366 L 422 366 Q 416 366 416 372 L 416 387" marker-end="url(#arVglOrange)"/>
+      <circle cx="416" cy="394" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at CI gate crossing -->
+      <circle class="pinCircle" cx="1080" cy="346" r="10"/>
+      <text class="pinNum" x="1080" y="350" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal flow: L1 -> L2 -> L3 -->
+      <circle cx="574" cy="478" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="577" y1="478" x2="595" y2="478" marker-end="url(#arVglBlue)"/>
+      <circle cx="918" cy="478" r="3" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="921" y1="478" x2="939" y2="478" marker-end="url(#arVglBlue)"/>
+
+      <!-- L1 + L2 failures down into G2 (Fail-closed halt, Pin 02) -->
+      <circle cx="416" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <circle cx="760" cy="562" r="3.5" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      <path class="wireRed" d="M 416 566 L 416 586 Q 416 592 422 592 L 754 592 Q 760 592 760 598 L 760 617" marker-end="url(#arVglRed)"/>
+      <line class="wireRed" x1="760" y1="566" x2="760" y2="617" marker-end="url(#arVglRed)"/>
+      <circle cx="760" cy="624" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+
+      <!-- Datum Pin 02 on failure/feedback loop -->
+      <circle class="pinCircle" cx="736" cy="592" r="10"/>
+      <text class="pinNum" x="736" y="596" text-anchor="middle">02</text>
+
+      <!-- G2 -> G1 -> left gutter -> C1 feedback loop -->
+      <circle cx="602" cy="692" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <line class="wireOrange" x1="598" y1="692" x2="581" y2="692" marker-end="url(#arVglOrange)"/>
+      <circle cx="258" cy="692" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 254 692 L 244 692 Q 238 692 238 686 L 238 223 Q 238 217 244 217 L 251 217" marker-end="url(#arVglOrange)"/>
+      <circle cx="258" cy="217" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- L3 clean pass down into G3 (Pin 03) -->
+      <circle cx="1104" cy="562" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="1104" y1="566" x2="1104" y2="617" marker-end="url(#arVglBlue)"/>
+      <circle cx="1104" cy="624" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+
+      <!-- Datum Pin 03 on clean pass descent -->
+      <circle class="pinCircle" cx="1080" cy="592" r="10"/>
+      <text class="pinNum" x="1080" y="596" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer architectural rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Architectural rule: keep voice and domain rules in versioned SKILL.md files, then enforce countable limits in deterministic CI code.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. How voice and domain rules flow from guidance into automated checks. Pin 01 marks draft files entering fast Node checks (Zone 02), Pin 02 shows failed checks blocking commits and feeding new rules back into SKILL.md and the linter, and Pin 03 marks clean files reaching human review.
+  </figcaption>
+</figure>

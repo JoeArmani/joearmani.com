@@ -1,0 +1,350 @@
+---
+/**
+ * CourtMix public court access verification pipeline (v3 Machined Blueprint Editorial Plate).
+ *
+ * Inline SVG with accessible <title>, <desc>, and theme-aware --dg-* tokens.
+ */
+---
+
+<figure class="diagram diagram--boundary">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" role="img"
+       aria-labelledby="courtAccessTitle courtAccessDesc"
+       font-family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+       font-size="17">
+    <title id="courtAccessTitle">How CourtMix Verifies Public Court Access</title>
+    <desc id="courtAccessDesc">Three pipeline zones showing how CourtMix verifies public court access before publishing. Zone 01 takes conflicting municipal PDFs, city recreation tables, and open map records (E1), extracts candidate claims paired with a URL and verbatim quote (E2), and holds status stamps unverified (E3). Pin 01 marks claims crossing the verbatim source proof gate into Zone 02, where live HTTP-200 quote matching (V1), a cold second-model verifier isolated from the extraction prompt (Pin 02, V2), and an outcome router (V3) grade every claim. Pin 03 routes verdicts into Zone 03: verified badges publish to courtmix.net (G1), unsupported claims strip back to null at a fail-closed gate referencing the 1-of-95 audit (G2), and merges or hard-to-undo writes pause for human approval (G3).</desc>
+    <defs>
+      <pattern id="dgDotGridCAV" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="0.9" fill="var(--dg-card-stroke, #D4D4CE)" opacity="0.65"/>
+      </pattern>
+      <marker id="arCavInk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-ink-2, #464541)"/>
+      </marker>
+      <marker id="arCavOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      </marker>
+      <marker id="arCavBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      </marker>
+      <marker id="arCavRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--dg-red-stroke, #AD3A2B)"/>
+      </marker>
+      <style>
+        .plateBg{fill:var(--dg-surface, #FFFFFF)}
+        .plateTag{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;letter-spacing:.09em;fill:var(--dg-orange-ink, #863510)}
+        .dTitle{font-family:'IBM Plex Serif', Georgia, serif;font-size:30px;font-weight:600;fill:var(--dg-ink, #181816)}
+        .dSubtitle{font-size:15px;fill:var(--dg-muted, #666560)}
+        .ruleLine{stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyBox{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .keyLabel{font-size:12.5px;fill:var(--dg-ink-2, #464541)}
+
+        .bay{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-lane-stroke, #E4E4DF);stroke-width:1}
+        .railCode{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em}
+        .railTitle{font-size:19px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .railDesc{font-size:13px;fill:var(--dg-muted, #666560)}
+        .railPillMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em}
+
+        .cardShadow{fill:var(--dg-lane-stroke, #E4E4DF)}
+        .card{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1.25}
+        .cardChamferGate{fill:var(--dg-card-bg, #FFFFFF);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .cardChamferErr{fill:var(--dg-red-bg-soft, #FCF4F2);stroke:var(--dg-red-ink, #84291D);stroke-width:1.6;stroke-dasharray:5 3.5}
+
+        .stepMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500}
+        .roleMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-muted, #666560)}
+        .cardTitle{font-size:17px;font-weight:700;fill:var(--dg-ink, #181816)}
+        .cardSub{font-size:13.5px;fill:var(--dg-ink-2, #464541)}
+
+        .stripNeutral{fill:var(--dg-lane-bg, #F8F8F6);stroke:var(--dg-card-stroke, #D4D4CE);stroke-width:1}
+        .stripBlue{fill:var(--dg-blue-bg-soft, #F5F7FA);stroke:var(--dg-blue-rule, #CFD9E6);stroke-width:1}
+        .stripRed{fill:var(--dg-red-bg, #FAEDE9);stroke:var(--dg-red-rule, #E8C9C3);stroke-width:1}
+        .stripOrange{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1;stroke-opacity:.6}
+
+        .codeMono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-ink, #181816)}
+        .codeBlue{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-blue-ink, #264163)}
+        .codeRed{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-red-ink, #84291D)}
+        .codeOrange{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;font-weight:500;fill:var(--dg-orange-ink, #863510)}
+
+        .boundaryLine{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;stroke-dasharray:6 4;fill:none}
+        .boundaryChamfer{fill:var(--dg-orange-bg, #FAF0E6);stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5}
+        .boundaryText{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11.5px;font-weight:500;letter-spacing:.07em;fill:var(--dg-orange-ink, #863510)}
+
+        .pinCircle{fill:var(--dg-orange-stroke, #B54B1A)}
+        .pinNum{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10.5px;font-weight:500;fill:#FFFFFF}
+
+        .glyph{stroke:var(--dg-ink-2, #464541);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        .glyphRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+        .wireInk{stroke:var(--dg-ink-2, #464541);stroke-width:1.65;fill:none}
+        .wireOrange{stroke:var(--dg-orange-stroke, #B54B1A);stroke-width:1.85;fill:none}
+        .wireBlue{stroke:var(--dg-blue-stroke, #3B5B82);stroke-width:1.75;fill:none}
+        .wireRed{stroke:var(--dg-red-stroke, #AD3A2B);stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+        .footerNote{font-size:13px;font-style:italic;fill:var(--dg-muted, #666560)}
+        .colophon{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:11px;font-weight:500;letter-spacing:.08em;fill:var(--dg-muted, #666560)}
+      </style>
+    </defs>
+
+    <!-- Editorial plate background + Machined terracotta corner datum ticks -->
+    <rect class="plateBg" x="0" y="0" width="1320" height="820"/>
+    <path d="M 16 28 L 16 16 L 28 16 M 1292 16 L 1304 16 L 1304 28 M 16 792 L 16 804 L 28 804 M 1292 804 L 1304 804 L 1304 792"
+          stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="2" fill="none"/>
+
+    <!-- HEADER -->
+    <text x="32" y="38" class="plateTag">FIG. 01 // PUBLIC ACCESS VERIFICATION</text>
+    <text x="32" y="68" class="dTitle">How CourtMix Verifies Public Court Access</text>
+    <text x="32" y="91" class="dSubtitle">Source-sentence proof, cold second-model grading, and fail-closed badge stripping.</text>
+
+    <!-- Top-right restrained 4-role key -->
+    <rect class="keyBox" x="894" y="24" width="394" height="64" rx="3"/>
+    <rect x="910" y="38" width="12" height="12" rx="2" fill="var(--dg-card-bg, #FFFFFF)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1.5"/>
+    <text x="930" y="49" class="keyLabel">Source &amp; extraction</text>
+    <rect x="1096" y="38" width="12" height="12" rx="2" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1.5"/>
+    <text x="1116" y="49" class="keyLabel">Verification checks</text>
+    <polygon points="910,63 918,63 922,67 922,75 910,75" fill="var(--dg-orange-bg, #FAF0E6)" stroke="var(--dg-orange-stroke, #B54B1A)" stroke-width="1.5"/>
+    <text x="930" y="73" class="keyLabel">Approval / boundary</text>
+    <polygon points="1096,63 1104,63 1108,67 1108,75 1096,75" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1.5"/>
+    <text x="1116" y="73" class="keyLabel">Strip / fail-closed</text>
+
+    <line class="ruleLine" x1="32" y1="106" x2="1288" y2="106"/>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 01: SOURCE CAPTURE & EXTRACTION (Neutral Stone Paper)       -->
+    <!-- ================================================================ -->
+    <rect x="206" y="120" width="3" height="172" fill="var(--dg-card-stroke, #D4D4CE)"/>
+    <text x="32" y="140" class="railCode" fill="var(--dg-ink-2, #464541)">ZONE 01</text>
+    <text x="32" y="166" class="railTitle">Source &amp;</text>
+    <text x="32" y="189" class="railTitle">Extraction</text>
+    <text x="32" y="214" class="railDesc">Park PDFs, city tables, and</text>
+    <text x="32" y="232" class="railDesc">open maps disagree; model</text>
+    <text x="32" y="250" class="railDesc">proposes cited candidates.</text>
+    <rect x="32" y="264" width="144" height="24" rx="3" fill="var(--dg-chip-muted-bg, #F1F1EE)" stroke="var(--dg-card-stroke, #D4D4CE)" stroke-width="1"/>
+    <text x="104" y="280" text-anchor="middle" class="railPillMono" fill="var(--dg-ink-2, #464541)">UNVERIFIED DRAFT</text>
+
+    <!-- Zone 01 technical bay -->
+    <rect class="bay" x="224" y="120" width="1064" height="172" rx="3"/>
+    <rect x="225" y="121" width="1062" height="170" rx="2" fill="url(#dgDotGridCAV)"/>
+
+    <!-- Card E1 -->
+    <rect class="cardShadow" x="249" y="135" width="304" height="148" rx="3"/>
+    <rect class="card" x="246" y="132" width="304" height="148" rx="3"/>
+    <rect x="248" y="134" width="300" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph E1: document sheet -->
+    <rect class="glyph" x="262" y="148" width="11" height="14" rx="1"/>
+    <path class="glyph" d="M 265 153 L 270 153 M 265 157 L 270 157"/>
+    <text x="282" y="159" class="stepMono" fill="var(--dg-ink, #181816)">E1</text>
+    <text x="534" y="159" text-anchor="end" class="roleMono">SOURCES</text>
+    <text x="262" y="187" class="cardTitle">Conflicting records</text>
+    <text x="262" y="207" class="cardSub">Municipal PDFs, rec tables,</text>
+    <text x="262" y="224" class="cardSub">and map entries contradict.</text>
+    <rect class="stripNeutral" x="258" y="236" width="280" height="32" rx="2"/>
+    <text x="268" y="256" class="codeMono">pdf:"free" vs rec:"$8 fee"</text>
+
+    <!-- Card E2 -->
+    <rect class="cardShadow" x="607" y="135" width="304" height="148" rx="3"/>
+    <rect class="card" x="604" y="132" width="304" height="148" rx="3"/>
+    <rect x="606" y="134" width="300" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph E2: funnel/extract -->
+    <path class="glyph" d="M 620 149 L 632 149 L 628 155 L 628 161 L 624 161 L 624 155 Z"/>
+    <text x="640" y="159" class="stepMono" fill="var(--dg-ink, #181816)">E2</text>
+    <text x="892" y="159" text-anchor="end" class="roleMono">EXTRACTOR</text>
+    <text x="620" y="187" class="cardTitle">AI candidate record</text>
+    <text x="620" y="207" class="cardSub">Extracts courts, lights, and</text>
+    <text x="620" y="224" class="cardSub">verbatim quote with URL.</text>
+    <rect class="stripNeutral" x="616" y="236" width="280" height="32" rx="2"/>
+    <text x="626" y="256" class="codeMono">access:"free" + quote + url</text>
+
+    <!-- Card E3 -->
+    <rect class="cardShadow" x="965" y="135" width="304" height="148" rx="3"/>
+    <rect class="card" x="962" y="132" width="304" height="148" rx="3"/>
+    <rect x="964" y="134" width="300" height="2.5" fill="var(--dg-ink-2, #464541)"/>
+    <!-- Glyph E3: hold box -->
+    <rect class="glyph" x="978" y="149" width="12" height="12" rx="1"/>
+    <path class="glyph" d="M 982 153 L 982 157 M 986 153 L 986 157"/>
+    <text x="998" y="159" class="stepMono" fill="var(--dg-ink, #181816)">E3</text>
+    <text x="1250" y="159" text-anchor="end" class="roleMono">QUARANTINE</text>
+    <text x="978" y="187" class="cardTitle">Withhold status stamp</text>
+    <text x="978" y="207" class="cardSub">New claims enter unbadged</text>
+    <text x="978" y="224" class="cardSub">until independent checks pass.</text>
+    <rect class="stripNeutral" x="974" y="236" width="280" height="32" rx="2"/>
+    <text x="984" y="256" class="codeMono">public_access: pending</text>
+
+    <!-- ================================================================ -->
+    <!-- FOCAL BOUNDARY: CHAMFERED TERRACOTTA PROOF GATE (Pin 01)         -->
+    <!-- ================================================================ -->
+    <text x="32" y="328" class="railCode" fill="var(--dg-orange-ink, #863510)">PROOF GATE</text>
+    <line class="boundaryLine" x1="224" y1="324" x2="1288" y2="324"/>
+    <polygon class="boundaryChamfer" points="488,307 952,307 964,319 964,341 488,341"/>
+    <text x="726" y="329" text-anchor="middle" class="boundaryText">VERBATIM SOURCE PROOF GATE · FAIL CLOSED</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 02: INDEPENDENT VERIFICATION (15% Structural Slate)         -->
+    <!-- ================================================================ -->
+    <rect x="206" y="356" width="3" height="192" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <text x="32" y="378" class="railCode" fill="var(--dg-blue-stroke, #3B5B82)">ZONE 02</text>
+    <text x="32" y="404" class="railTitle">Independent</text>
+    <text x="32" y="427" class="railTitle">Verification</text>
+    <text x="32" y="454" class="railDesc">HTTP-200 quote checks and</text>
+    <text x="32" y="472" class="railDesc">a cold second model never</text>
+    <text x="32" y="490" class="railDesc">see the writer prompt.</text>
+    <rect x="32" y="510" width="144" height="24" rx="3" fill="var(--dg-blue-bg, #EEF2F7)" stroke="var(--dg-blue-stroke, #3B5B82)" stroke-width="1"/>
+    <text x="104" y="526" text-anchor="middle" class="railPillMono" fill="var(--dg-blue-ink, #264163)">ISOLATED EVIDENCE</text>
+
+    <!-- Zone 02 technical bay -->
+    <rect class="bay" x="224" y="356" width="1064" height="192" rx="3"/>
+    <rect x="225" y="357" width="1062" height="190" rx="2" fill="url(#dgDotGridCAV)"/>
+
+    <!-- Card V1 -->
+    <rect class="cardShadow" x="249" y="377" width="304" height="156" rx="3"/>
+    <rect class="card" x="246" y="374" width="304" height="156" rx="3"/>
+    <rect x="248" y="376" width="300" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph V1: check seal -->
+    <circle class="glyphBlue" cx="268" cy="396" r="6"/>
+    <path class="glyphBlue" d="M 265 396 L 267 398 L 271 394"/>
+    <text x="282" y="401" class="stepMono" fill="var(--dg-blue-ink, #264163)">V1</text>
+    <text x="534" y="401" text-anchor="end" class="roleMono">HTTP-200</text>
+    <text x="262" y="429" class="cardTitle">Live verbatim check</text>
+    <text x="262" y="449" class="cardSub">Fetch source URL; confirm HTTP</text>
+    <text x="262" y="466" class="cardSub">200 and exact quote on page.</text>
+    <rect class="stripBlue" x="258" y="478" width="280" height="40" rx="2"/>
+    <text x="268" y="502" class="codeBlue">status == 200 &amp;&amp; quoteMatch</text>
+
+    <!-- Card V2 -->
+    <rect class="cardShadow" x="607" y="377" width="304" height="156" rx="3"/>
+    <rect class="card" x="604" y="374" width="304" height="156" rx="3"/>
+    <rect x="606" y="376" width="300" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph V2: isolated dual frame -->
+    <rect class="glyphBlue" x="620" y="390" width="6" height="12" rx="1"/>
+    <rect class="glyphBlue" x="629" y="390" width="6" height="12" rx="1"/>
+    <text x="642" y="401" class="stepMono" fill="var(--dg-blue-ink, #264163)">V2</text>
+    <text x="892" y="401" text-anchor="end" class="roleMono">COLD GRADER</text>
+    <text x="620" y="429" class="cardTitle">Second-model verifier</text>
+    <text x="620" y="449" class="cardSub">Grades claim against page</text>
+    <text x="620" y="466" class="cardSub">text only, zero writer prompt.</text>
+    <rect class="stripBlue" x="616" y="478" width="280" height="40" rx="2"/>
+    <text x="626" y="502" class="codeBlue">grade: pass | fail | unsure</text>
+
+    <!-- Card V3 -->
+    <rect class="cardShadow" x="965" y="377" width="304" height="156" rx="3"/>
+    <rect class="card" x="962" y="374" width="304" height="156" rx="3"/>
+    <rect x="964" y="376" width="300" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph V3: split branch -->
+    <path class="glyphBlue" d="M 978 396 L 984 396 L 990 390 M 984 396 L 990 402"/>
+    <text x="998" y="401" class="stepMono" fill="var(--dg-blue-ink, #264163)">V3</text>
+    <text x="1250" y="401" text-anchor="end" class="roleMono">ROUTER</text>
+    <text x="978" y="429" class="cardTitle">Outcome router</text>
+    <text x="978" y="449" class="cardSub">Promote verified claims;</text>
+    <text x="978" y="466" class="cardSub">strip or hold everything else.</text>
+    <rect class="stripBlue" x="974" y="478" width="280" height="40" rx="2"/>
+    <text x="984" y="502" class="codeBlue">route: stamp | strip | hold</text>
+
+    <!-- ================================================================ -->
+    <!-- ZONE 03: PUBLISH, STRIP & HUMAN GATES (5% Terracotta / Crimson)  -->
+    <!-- ================================================================ -->
+    <rect x="206" y="582" width="3" height="188" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <text x="32" y="604" class="railCode" fill="var(--dg-orange-ink, #863510)">ZONE 03</text>
+    <text x="32" y="630" class="railTitle">Publish &amp;</text>
+    <text x="32" y="653" class="railTitle">Approval Gates</text>
+    <text x="32" y="680" class="railDesc">Verified badges go live;</text>
+    <text x="32" y="698" class="railDesc">thin claims strip; merges</text>
+    <text x="32" y="716" class="railDesc">wait for human sign-off.</text>
+    <polygon points="32,732 136,732 146,742 146,756 32,756" fill="var(--dg-red-bg, #FAEDE9)" stroke="var(--dg-red-stroke, #AD3A2B)" stroke-width="1"/>
+    <text x="86" y="748" text-anchor="middle" class="railPillMono" fill="var(--dg-red-ink, #84291D)">FAIL-CLOSED</text>
+
+    <!-- Zone 03 technical bay -->
+    <rect class="bay" x="224" y="582" width="1064" height="188" rx="3"/>
+    <rect x="225" y="583" width="1062" height="186" rx="2" fill="url(#dgDotGridCAV)"/>
+
+    <!-- Card G1 (Verified Directory Write) -->
+    <rect class="cardShadow" x="249" y="601" width="304" height="156" rx="3"/>
+    <rect class="card" x="246" y="598" width="304" height="156" rx="3"/>
+    <rect x="248" y="600" width="300" height="2.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+    <!-- Glyph G1: publish check -->
+    <path class="glyphBlue" d="M 262 620 L 266 624 L 274 615"/>
+    <text x="282" y="625" class="stepMono" fill="var(--dg-blue-ink, #264163)">G1</text>
+    <text x="534" y="625" text-anchor="end" class="roleMono">LIVE DIRECTORY</text>
+    <text x="262" y="653" class="cardTitle">Publish verified badge</text>
+    <text x="262" y="673" class="cardSub">Ship proven counts and free</text>
+    <text x="262" y="690" class="cardSub">access to courtmix.net.</text>
+    <rect class="stripBlue" x="258" y="704" width="280" height="36" rx="2"/>
+    <text x="268" y="726" class="codeBlue">courtmix.net: 5,000+ places</text>
+
+    <!-- Card G2 (45-deg chamfered Crimson Strip Gate) -->
+    <polygon class="cardShadow" points="607,601 897,601 911,615 911,757 607,757"/>
+    <polygon class="cardChamferErr" points="604,598 894,598 908,612 908,754 604,754"/>
+    <rect x="606" y="600" width="287" height="2.5" fill="var(--dg-red-ink, #84291D)"/>
+    <!-- Glyph G2: halt octagon -->
+    <polygon class="glyphRed" points="623,614 629,614 632,617 632,623 629,626 623,626 620,623 620,617"/>
+    <text x="640" y="625" class="stepMono" fill="var(--dg-red-ink, #84291D)">G2</text>
+    <text x="886" y="625" text-anchor="end" class="roleMono">STRIP STAMP</text>
+    <text x="620" y="653" class="cardTitle">Strip unverified stamp</text>
+    <text x="620" y="673" class="cardSub">Drop badge if quote fails;</text>
+    <text x="620" y="690" class="cardSub">early audit kept 1 of 95.</text>
+    <rect class="stripRed" x="616" y="704" width="280" height="36" rx="2"/>
+    <text x="626" y="726" class="codeRed">free_access: null (94/95)</text>
+
+    <!-- Card G3 (45-deg chamfered Terracotta Human Approval Gate) -->
+    <polygon class="cardShadow" points="965,601 1255,601 1269,615 1269,757 965,757"/>
+    <polygon class="cardChamferGate" points="962,598 1252,598 1266,612 1266,754 962,754"/>
+    <rect x="964" y="600" width="287" height="2.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+    <!-- Glyph G3: gate interlock -->
+    <path class="glyphOrange" d="M 978 614 L 978 626 M 983 620 L 990 620 M 987 617 L 990 620 L 987 623"/>
+    <text x="998" y="625" class="stepMono" fill="var(--dg-orange-ink, #863510)">G3</text>
+    <text x="1244" y="625" text-anchor="end" class="roleMono">HUMAN GATE</text>
+    <text x="978" y="653" class="cardTitle">Human approval gate</text>
+    <text x="978" y="673" class="cardSub">Merges, ownership claims, and</text>
+    <text x="978" y="690" class="cardSub">hard-to-undo writes pause.</text>
+    <rect class="stripOrange" x="974" y="704" width="280" height="36" rx="2"/>
+    <text x="984" y="726" class="codeOrange">require: human_merge_ok</text>
+
+    <!-- ================================================================ -->
+    <!-- FOREGROUND WIRE CONDUITS, PORTS & DATUM PINS (above bays/cards)  -->
+    <!-- ================================================================ -->
+    <g id="conduitsCAV">
+      <!-- Zone 01 horizontal step arrows: E1 -> E2 -> E3 -->
+      <circle cx="550" cy="206" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="553" y1="206" x2="597" y2="206" marker-end="url(#arCavInk)"/>
+      <circle cx="908" cy="206" r="3" fill="var(--dg-ink-2, #464541)"/>
+      <line class="wireInk" x1="911" y1="206" x2="955" y2="206" marker-end="url(#arCavInk)"/>
+
+      <!-- E3 down across chamfered terracotta proof gate into V1 -->
+      <circle cx="1114" cy="280" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireOrange" d="M 1114 284 L 1114 290 Q 1114 296 1108 296 L 404 296 Q 398 296 398 302 L 398 367" marker-end="url(#arCavOrange)"/>
+      <circle cx="398" cy="374" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 01 at proof gate crossing -->
+      <circle class="pinCircle" cx="398" cy="324" r="10"/>
+      <text class="pinNum" x="398" y="328" text-anchor="middle">01</text>
+
+      <!-- Zone 02 horizontal step arrows: V1 -> V2 -> V3 -->
+      <circle cx="550" cy="452" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="554" y1="452" x2="597" y2="452" marker-end="url(#arCavBlue)"/>
+      <circle cx="908" cy="452" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <line class="wireBlue" x1="912" y1="452" x2="955" y2="452" marker-end="url(#arCavBlue)"/>
+
+      <!-- Datum Pin 02 on isolated evidence handoff into cold second-model grader -->
+      <circle class="pinCircle" cx="575" cy="452" r="10"/>
+      <text class="pinNum" x="575" y="456" text-anchor="middle">02</text>
+
+      <!-- V3 down into Zone 03 G1, G2, G3 -->
+      <circle cx="1114" cy="530" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+      <path class="wireBlue" d="M 1114 565 L 404 565 Q 398 565 398 571 L 398 591" marker-end="url(#arCavBlue)"/>
+      <path class="wireRed" d="M 756 565 L 756 591" marker-end="url(#arCavRed)"/>
+      <path class="wireOrange" d="M 1114 534 L 1114 591" marker-end="url(#arCavOrange)"/>
+      <circle cx="398" cy="598" r="3.5" fill="var(--dg-blue-stroke, #3B5B82)"/>
+      <circle cx="756" cy="598" r="3.5" fill="var(--dg-red-ink, #84291D)"/>
+      <circle cx="1114" cy="598" r="3.5" fill="var(--dg-orange-stroke, #B54B1A)"/>
+
+      <!-- Datum Pin 03 on Zone 03 outcome distribution bus -->
+      <circle class="pinCircle" cx="935" cy="565" r="10"/>
+      <text class="pinNum" x="935" y="569" text-anchor="middle">03</text>
+    </g>
+
+    <!-- Footer verification rule + right colophon stamp -->
+    <text x="32" y="802" class="footerNote">Verification rule: require live HTTP-200 verbatim proof before publishing badges; hold merges for human approval.</text>
+    <text x="1288" y="802" text-anchor="end" class="colophon">JOEARMANI.COM // PLATE 01</text>
+  </svg>
+  <figcaption>
+    Figure 1. Public access verification pipeline on courtmix.net. Pin 01 marks unbadged candidate claims crossing the verbatim source-proof gate into live HTTP-200 quote matching (V1), Pin 02 marks verified page text entering the cold second-model grader (V2), and Pin 03 marks outcome routing into published directory badges (G1), fail-closed badge stripping (G2), or the human approval gate for merges and hard-to-undo changes (G3).
+  </figcaption>
+</figure>

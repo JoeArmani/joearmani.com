@@ -1,0 +1,125 @@
+---
+title: "How CourtMix Verifies Public Court Access Before Publishing"
+description: "Why 94 of 95 AI-drafted free court badges failed an early audit on courtmix.net, and the verification pipeline that checks every claim before publishing."
+date: "2027-01-07"
+tags:
+  - AI/ML
+  - Data Engineering
+  - CourtMix
+  - Verification
+draft: true
+featured: false
+readingTime: 8
+---
+
+import CourtAccessVerificationDiagram from '../../src/components/diagrams/CourtAccessVerificationDiagram.astro';
+
+Drive up to a neighborhood park with a tennis racket in your trunk and you immediately see how messy public court data gets. One city PDF lists four lighted courts open until 10:00 PM. The parks department registration table on another page lists a resident permit fee for two of those courts after 5:00 PM. An open map record imported six years ago still marks the whole site as free open play, even though the school district locked the gates during weekday hours two summers ago.
+
+When I built [CourtMix](/projects/courtmix/) into a live directory at [courtmix.net](https://courtmix.net), now covering 5,000+ verified places across Colorado, Kansas, Michigan, and Arizona, conflicting civic pages turned into a daily engineering headache. Players don't care how tidy your extraction pipeline is if they drive twenty minutes to a locked gate or a fee booth.
+
+Early on, before shipping the live verification pipeline, I ran a pre-publish audit across 95 venues that had been drafted with free public access stamps. When I required strict, verbatim source-sentence proof from the underlying pages, only 1 of the 95 held up. Ninety-four claims looked plausible in a single-pass summary and fell apart when I actually opened the city pages.
+
+That 1-in-95 audit is why [courtmix.net](https://courtmix.net) runs on a strict boundary: AI extraction + independent verification, with human approval on merges and hard-to-undo changes.
+
+<CourtAccessVerificationDiagram />
+
+**How to read this diagram.** Three stacked layers trace how a raw court listing earns or loses a public status badge on `courtmix.net`. At the top, Zone 01 takes conflicting municipal PDFs, city recreation tables, and open map records (E1), extracts candidate fields paired with a URL and exact quote (E2), and holds every status stamp in quarantine (E3). Pin 01 marks the shift into Zone 02, where plain code checks that the live URL returns HTTP 200 and still contains the exact quote (V1), before Pin 02 hands only that verified page text to a cold second model that never sees the original extraction prompt (V2) and an outcome router (V3). At the bottom, Pin 03 sends each verdict into Zone 03: proven claims publish to `courtmix.net` (G1), unsupported claims drop back to `null` instead of guessing (G2, modeled after the 1-of-95 audit), and merges or hard-to-undo writes pause for human approval (G3).
+
+## Why single-pass extraction failed 94 out of 95 times
+
+Ask an AI model to read three messy web pages about a park and fill out a listing form (court count, lights, free access), and it rarely leaves a box blank. Language models are built to be helpful, so when a page stays vague, they fill in a plausible guess from nearby clues and return clean JSON (`courtCount`, `hasLighting`, `freePublicAccess`) anyway.
+
+In that early 95-venue audit, single-pass extraction failed in four repeatable ways:
+
+- It treated the word "park" in a facility name as proof of free public access, even when the city's recreation department charged an hourly court fee or required a seasonal pass.
+- It pulled a court count from an archived bond proposal PDF while missing a newer parks table showing half the courts converted to pickleball or closed for resurfacing.
+- It guessed night lighting from generic park hours ("open dawn to 10 PM") when only the adjacent softball fields had lights.
+- It cited a city homepage URL after a redirect while paraphrasing a claim that no longer existed on the destination page.
+
+None of those mistakes tripped a schema validator. Every boolean was `true` or `false`, every court count was a positive number, and every record had a link attached. The data only looked wrong when you clicked the link and hunted for the exact sentence backing up the claim.
+
+As I wrote in [my post on guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), asking a prompt to "only state what you can prove" doesn't hold up across thousands of pages. The proof requirement had to live in the data contract itself, checked outside the model that wrote the summary.
+
+## Making every claim carry an exact quote
+
+The first fix in CourtMix was changing what the extraction step is allowed to output. Instead of letting the model spit out bare flags like `freePublicAccess: true`, every extracted claim has to attach an `evidenceUrl` and a `verbatimQuote` copied character-for-character from the page text it just read.
+
+```json
+{
+  "placeId": "co-denver-berkeley-park",
+  "claims": {
+    "courtCount": {
+      "value": 4,
+      "evidenceUrl": "https://example-city.gov/parks/berkeley-park",
+      "verbatimQuote": "Berkeley Park includes four outdoor hard-surface tennis courts.",
+      "httpStatus": 200,
+      "quoteFoundOnLivePage": true,
+      "coldVerifierVerdict": "verified",
+      "badgeState": "published"
+    },
+    "freePublicAccess": {
+      "value": null,
+      "candidateValue": true,
+      "evidenceUrl": "https://example-city.gov/parks/berkeley-park",
+      "verbatimQuote": "Open daily 5:00 a.m. to 11:00 p.m.",
+      "httpStatus": 200,
+      "quoteFoundOnLivePage": true,
+      "coldVerifierVerdict": "unsupported",
+      "badgeState": "stripped"
+    }
+  }
+}
+```
+
+The second claim (`freePublicAccess`) shows why quoting a real sentence still isn't enough on its own. The extractor proposed `candidateValue: true` and pulled a genuine sentence from the live city page: `"Open daily 5:00 a.m. to 11:00 p.m."`. The link works, and that exact text sits on the page.
+
+Park hours still don't prove free play. Plenty of municipal complexes open at 5:00 a.m. while requiring online permits, punch passes, or club memberships to step onto a court. Requiring a copied sentence stops the model from inventing quotes, and keeping `candidateValue` separate from the published `value` keeps an unverified guess off the live site until the rest of the checks pass.
+
+## Checking the link and quote with plain code first
+
+Calling an AI model to verify every single quote gets expensive fast, and most broken citations don't need an AI to spot them. Before a second model ever looks at a claim, plain code runs two fast checks on every link and quote. I use this same cost-ranked order across my publishing and automation pipelines: run cheap, repeatable software checks first so model reviewers only spend tokens on inputs that already pass basic structural proof.
+
+First, the verifier fetches `evidenceUrl` live over HTTP and checks the final status code after redirects. Any link returning 404, 410, a 5xx error, a soft error page, or a redirect back to a generic city homepage fails right away. When a parks department redesigns its website and moves an old PDF, this step catches the broken link immediately instead of leaving it attached to a live badge.
+
+Second, plain text normalization pulls clean text out of the live HTML or PDF response and searches for the exact `verbatimQuote` after cleaning up extra spaces and punctuation. If the extractor paraphrased two words, stitched fragments from separate paragraphs together, or pulled an old phrase from memory, the exact match check rejects the citation in milliseconds.
+
+If a claim has no `evidenceUrl`, no HTTP-200 response, or no exact match on the live text, the pipeline skips the second AI model altogether and strips the candidate stamp.
+
+## Grading the quote with a cold second model
+
+Confirming that a link returns HTTP 200 and contains the quoted sentence only proves the words exist on the page. It doesn't prove those words actually say the courts are free, as the 5:00 a.m. park-hours example showed.
+
+Checking what the sentence actually means goes to a separate second AI model running cold. The key rule here is keeping its context isolated: the second model only sees the page text around the quote, the proposed field (such as `freePublicAccess: true` or `hasLighting: true`), and a short rubric asking whether the text clearly supports the claim, contradicts it, or leaves it unstated.
+
+That cold verifier never sees the original extraction prompt, the first model's reasoning, or earlier candidate drafts. If both steps shared the same prompt or chat history, the second model would usually nod along with the first model's generous guesses.
+
+Running the grader cold catches three false positives over and over:
+
+1. **Hours mistaken for free play.** A quote confirming dawn-to-dusk park hours gets marked `unsupported` for `freePublicAccess` unless the text explicitly says drop-in play is free or needs no fee or permit.
+2. **Park amenities mistaken for court amenities.** A sentence saying "park trails and ballfields are lit until 10 PM" fails as proof of court lighting unless it covers the tennis or pickleball courts.
+3. **Resident-only or pass-holder rules.** When a page says "free for city residents with recreation ID; $10 non-resident fee," the grader returns `contradicted` for an unconditional free-access stamp.
+
+A claim only earns a published stamp when both the live HTTP-200 quote check and the cold second-model grader agree it's `verified`.
+
+## Stripping unproven badges instead of guessing
+
+A lot of data pipelines treat a failed check as a reason to throw out the whole record. For a public court directory, hiding a real neighborhood park just because the city website forgot to mention lights hurts players almost as much as publishing bad info.
+
+Instead, CourtMix separates knowing a park exists from stamping unconfirmed details on top of it, and it fails closed on every individual claim. When a facility's name, coordinates, and courts are grounded, the listing still goes live on `courtmix.net`, while `freePublicAccess`, `hasLighting`, or specific court counts strip back to `null` until solid proof turns up. Showing `"Access details unconfirmed"` is honest and helpful. Showing `"Free Public Access"` when a player pulls up to a $12 fee booth breaks trust on the first trip.
+
+Human review has a clear boundary here too. Nobody reads and approves every court listing by hand across 5,000+ places; that wouldn't scale across four states or new ones. Instead, human approval sits strictly on high-impact changes: merging duplicate place records, resolving ownership or facility claims, and running hard-to-undo writes against production data.
+
+Routine imports and attribute updates run through automated quote checks and cold second-model grading, while merges and hard-to-undo changes pause at an explicit human approval gate.
+
+## Where this pattern showed up next
+
+Building this pipeline changed how I handle AI extraction across every data project I run. After seeing 94 out of 95 plausible-looking free-access claims fall apart in that early audit, I stopped treating self-reported model confidence as signal.
+
+Three habits from CourtMix stuck across my other workflows:
+
+- Keep candidate guesses separate from published fields in the schema so unverified assumptions never slip straight into live state.
+- Require a machine-checkable anchor (a live HTTP-200 match, an exact line span, or a file hash) before paying a second model to grade anything.
+- Strip unproven labels fail-closed instead of letting a missing field turn into a default `true` or `false`.
+
+You can browse the live directory across Colorado, Kansas, Michigan, and Arizona at [courtmix.net](https://courtmix.net), read the broader notes on [the CourtMix project page](/projects/courtmix/), or see how the same checks govern my code and quoting workflows in [my post on guardrails around LLMs](/blog/deterministic-guardrails-around-llms/).

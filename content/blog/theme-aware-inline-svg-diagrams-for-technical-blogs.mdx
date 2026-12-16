@@ -1,0 +1,139 @@
+---
+title: "Why I Build Technical Diagrams as Theme-Aware Inline SVGs"
+description: "Why I stopped pasting raster screenshots into blog posts, and how one inline SVG component powers light mode, dark mode, native zoom, and 2x PNG exports on joearmani.com."
+date: "2027-04-15"
+tags:
+  - Frontend
+  - Design Systems
+  - Astro
+  - Engineering
+draft: true
+featured: false
+readingTime: 8
+---
+
+import InlineSvgPipelineDiagram from '../../src/components/diagrams/InlineSvgPipelineDiagram.astro';
+
+Most technical blogs treat architecture diagrams as static screenshots. You sketch a few boxes in a drawing app, export a white-background PNG, drop it into Markdown, and move on.
+
+I used to do the same thing, and it breaks fast on a site with two color themes and tight typography rules. On `joearmani.com`, light mode uses crisp stone paper (`#F8F8F6` background, `#181816` ink, `#B54B1A` accent), while dark mode switches to warm obsidian (`#141311` background, `#EDE9E1` ink, `#E27D4B` accent). A pasted PNG either sits on a dark page as a glaring white rectangle or turns unreadable when you invert it with a CSS filter. Worse, baking labels into pixels hides every box title, file path, and error code from search crawlers and screen readers.
+
+Dropping in a client-side JavaScript diagram library solves part of the color problem, but it trades one headache for another. Pulling a runtime graph renderer into a static Astro 6 site adds bundle weight, ships generic box layouts that clash with self-hosted fonts, and makes the browser lay out static boxes on every page load. Starting with [my write-up on a manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/) and refining the setup through [my post on guardrails around LLMs](/blog/deterministic-guardrails-around-llms/), every diagram on this site now compiles from a single `.astro` inline SVG component.
+
+<InlineSvgPipelineDiagram />
+
+**How to read this diagram.** Three stacked zones trace how one `.astro` SVG file renders in a reader's browser and compiles into a social image at build time. At the top, Zone 01 holds the source file itself: accessible `<title>`, `<desc>`, and `<text>` elements tied to `--dg-*` CSS color variables, with all connecting wires placed at the end in `<g id="conduitsSvg">` so cards never cover arrowheads. Pin 01 marks the split into Zone 02, where the site applies live light and dark CSS themes alongside `DiagramZoom.astro` click-to-zoom, while `scripts/export-diagrams.mjs` converts that same file into a 2x PNG with `@resvg/resvg-js`. At the bottom, Zone 03 shows both finished outputs: Pin 02 marks static HTML verified by `astro check` and `lint-content.mjs --strict`, and Pin 03 marks 2x PNG files saved to `medium-exports/` for LinkedIn and Medium.
+
+## Why static screenshots and runtime libraries fall short
+
+A diagram in an engineering post has three jobs that pull in opposite directions when you reach for quick tools. It needs to match both site themes cleanly on any screen size, keep its text readable for screen readers and search engines, and export as a sharp image when I share the article on LinkedIn or Medium, which both block raw `<svg>` tags.
+
+Exporting separate light and dark PNGs for every figure doubles the work and still blurs when someone pinches to zoom on a phone. Even worse, image exports drift out of date the moment you rename a module or fix a typo inside a box, because the diagram lives in an external project file instead of sitting in Git diffs right next to the post.
+
+Runtime JavaScript renderers like Mermaid fall short for a different reason. My site builds to plain static HTML (`output: "static"` in Astro 6) using vanilla CSS in `src/styles/global.css` and a strict Content Security Policy in `public/_headers` with `font-src 'self'`. Shipping a client graph parser to calculate box coordinates on every visit wastes bytes, and automatic layouts rarely keep the clean visual balance I want: mostly neutral surfaces, blue for regular code and build paths, and warm orange or red reserved for check gates and boundaries.
+
+Writing each diagram directly as an Astro component puts the geometry, fonts, accessibility metadata, and theme colors in one versioned file. The browser gets zero extra rendering JavaScript, and a build script produces static 2x PNGs from that exact source whenever I need them outside the site.
+
+## Theme tokens inside src/styles/global.css
+
+Instead of hardcoding white boxes and dark text inside each diagram, every shape and label points to a named `--dg-*` CSS custom property. That just means `src/styles/global.css` defines one light palette under `:root, [data-theme="light"]` and one dark palette under `[data-theme="dark"]`, while each SVG attribute includes a light-mode hex fallback:
+
+```css
+:root,
+[data-theme="light"] {
+  --dg-surface: #FFFFFF;
+  --dg-lane-bg: #F8F8F6;
+  --dg-lane-stroke: #E4E4DF;
+  --dg-card-bg: #FFFFFF;
+  --dg-card-stroke: #D4D4CE;
+  --dg-ink: #181816;
+  --dg-ink-2: #464541;
+  --dg-muted: #666560;
+  --dg-blue-bg: #EEF2F7;
+  --dg-blue-stroke: #3B5B82;
+  --dg-blue-ink: #264163;
+  --dg-orange-bg: #FAF0E6;
+  --dg-orange-stroke: #B54B1A;
+  --dg-orange-ink: #863510;
+  --dg-red-bg: #FAEDE9;
+  --dg-red-stroke: #AD3A2B;
+  --dg-red-ink: #84291D;
+}
+
+[data-theme="dark"] {
+  --dg-surface: #1C1A17;
+  --dg-lane-bg: #161512;
+  --dg-lane-stroke: #2B2823;
+  --dg-card-bg: #23201C;
+  --dg-card-stroke: #3E3A33;
+  --dg-ink: #EDE9E1;
+  --dg-ink-2: #C7C0B6;
+  --dg-muted: #9A9288;
+  --dg-blue-bg: #1D2530;
+  --dg-blue-stroke: #7DA4D0;
+  --dg-blue-ink: #A9C6E6;
+  --dg-orange-bg: #2E2118;
+  --dg-orange-stroke: #E27D4B;
+  --dg-orange-ink: #F0A47B;
+  --dg-red-bg: #2F1E1C;
+  --dg-red-stroke: #E37868;
+  --dg-red-ink: #F0A094;
+}
+```
+
+When a reader toggles themes, an inline script in `BaseLayout.astro` updates `data-theme` on the document before first paint, and every inline SVG repaints right away through normal CSS cascade. There's no image swap, no dark-mode flash, and no duplicate SVG hidden in the page.
+
+The color split also keeps diagrams calm to read. Roughly 80% of each figure stays neutral stone paper and charcoal ink (`--dg-lane-bg`, `--dg-card-bg`, `--dg-ink`), 15% uses soft blue (`--dg-blue-*`) for normal code and build steps, and 5% saves warm orange (`--dg-orange-*`) and red (`--dg-red-*`) for boundaries, approval gates, and checks that halt broken builds. Because headings and code strips inside the SVG use the site's self-hosted `IBM Plex Serif`, `IBM Plex Sans`, and `JetBrains Mono` fonts from `public/fonts/`, the diagram feels like part of the article instead of a pasted slide.
+
+## Accessible DOM text and native click-to-zoom
+
+When diagram text gets flattened into pixels or converted into vector paths, blind readers using screen readers hear nothing and search engines can't index the labels inside your boxes. Treating an inline SVG like structured HTML fixes both problems at once. Each diagram wraps `<svg role="img" aria-labelledby="...">` inside `<figure class="diagram">`, provides explicit `<title>` and `<desc>` elements summarizing how the flow works, and keeps every box label as a real `<text>` node. Screen readers announce the summary and read the labels cleanly, while crawlers index the terms inside the figure right alongside the **How to read this diagram.** paragraph below it.
+
+Wide `1320px` diagrams still need breathing room on desktop, and mobile readers need pinch-zoom without fighting narrow text columns. On viewports `1080px` and wider, `.prose figure.diagram` in `src/styles/global.css` breaks slightly wider than the main reading column (`margin-inline: calc(50% - min(540px, 50vw - 2.5rem))`). For closer inspection, `src/layouts/PostLayout.astro` includes `src/components/DiagramZoom.astro` once per article page.
+
+`DiagramZoom.astro` stays small on purpose. When the page loads, it finds every `figure.diagram`, adds `tabindex="0"`, `role="button"`, and an `aria-label` built from the caption, and creates one shared `<dialog class="diagram-zoom">` element in `document.body`. Clicking a diagram or pressing `Enter` or `Space` clones that `<figure>` into `.zoom-content` and opens the native modal with `dialog.showModal()`.
+
+Because the cloned inline SVG stays in the same HTML document, it picks up the reader's active `--dg-*` theme colors automatically with sharp vector edges up to `1600px` wide and native `touch-action: pinch-zoom` on phones. Pressing `Esc` or clicking the backdrop closes the modal and clears `.zoom-content`. There's zero third-party lightbox code to ship or maintain.
+
+## Z-order wire layering and ID isolation
+
+In early drafts of multi-lane SVG diagrams, I kept running into an annoying disappearing-arrow bug. Unlike HTML elements, SVG shapes don't have a CSS `z-index` property. The browser simply paints shapes in the exact order you write them in the file, like layers of paint on a canvas. If you draw connector arrows between Lane 1 and Lane 2, then declare Lane 3 boxes or card shadows further down the markup, those later fills paint right over your arrowheads and label pills.
+
+Every diagram component now avoids that by splitting the markup into two clear passes:
+
+1. **Background plate, bays, and cards first.** The `<rect class="plateBg">`, corner registration ticks, bay dot grids, `.cardShadow` offsets, and card boxes render in sequence.
+2. **Foreground wires last.** Every connecting line, dot, arrowhead marker, wire label, and numbered pin (`01`, `02`, `03`) lives inside one closing `<g id="conduitsSvg">` group placed after all bays and cards.
+
+Putting every wire inside one trailing `<g>` guarantees that arrowheads and pins always sit cleanly on top of card borders and shadows, even when I shift a card over by eight pixels during layout tweaks.
+
+Posts with more than one diagram revealed a second trap: duplicate `<defs>` IDs. Articles like [my email pipeline write-up](/blog/ai-email-pipeline-manual-on-purpose/) and [my guardrails article](/blog/deterministic-guardrails-around-llms/) embed two inline SVGs on the same HTML page. If both components define `<marker id="ar">` or `<pattern id="dgDotGrid">`, browsers resolve references against the first matching ID in the document. That can silently break arrowheads or hide dot grids if the first diagram uses different colors. Every component now prefixes its `<title>`, `<desc>`, `<pattern>`, and `<marker>` IDs uniquely (such as `dgDotGridSvgPipe` and `arSvgPipeOrange`) so multiple diagrams share a page without colliding.
+
+## Compiling 2x PNGs at build time with Resvg
+
+Inline SVGs work everywhere on `joearmani.com`, but LinkedIn posts and Medium syndication strip raw `<svg>` markup. Keeping a separate hand-drawn Figma or Excalidraw file just for social channels would bring back the exact version drift I wanted gone.
+
+Instead, `scripts/export-diagrams.mjs` compiles the `.astro` diagram components straight into 2x-resolution PNGs under `medium-exports/` whenever I run `npm run export:diagrams -- --post <slug>`. The script reads the MDX post's diagram imports in order, pulls the `<svg>...</svg>` block out of each `.astro` file, and handles the CSS variables before passing the markup to `@resvg/resvg-js`:
+
+```js
+function resolveCssVars(svg) {
+  return svg.replace(/var\(\s*(--[a-z0-9-]+)(?:\s*,\s*([^)]+))?\s*\)/gi, (_, name, fallback) => {
+    return LIGHT_DIAGRAM_TOKENS[name] || (fallback ? fallback.trim() : '#181816');
+  });
+}
+```
+
+Standalone SVG renderers run outside a browser DOM, so `@resvg/resvg-js` can't read `:root` from `global.css`. `resolveCssVars()` swaps every `var(--dg-...)` token using `LIGHT_DIAGRAM_TOKENS`, a 37-entry light-mode lookup map matching `global.css`, so the exported image matches the site's light theme cleanly.
+
+Next, `prepareSvgMarkup()` maps the `IBM Plex Sans` and `JetBrains Mono` stacks onto system fonts while pointing `Resvg` at `public/fonts/` so `ibm-plex-serif-600.ttf` loads directly for diagram titles. Finally, the script places a solid `<rect x="0" y="0" width="${width}" height="${height}" fill="#FFFFFF"/>` behind the artwork and renders at `fitTo: { mode: 'width', value: width * 2 }`.
+
+For a `1320x820` plate, that produces a crisp `2640x1640` PNG ready for native LinkedIn upload or Medium drag-and-drop without touching a separate graphics app.
+
+## Guardrails that keep diagrams honest in CI
+
+Hand-editing SVG coordinates invites small mechanical mistakes: an unescaped `{` breaking Astro JSX syntax, a bad import path, an em dash sneaking into a caption, or an outdated font URL violating `public/_headers`. Every post package runs through three automated checks before I commit:
+
+- `npm run export:diagrams -- --post <slug>` exports the 2x PNG so I can inspect card spacing, text fit, and wire routing with my own eyes in a real image render.
+- `npm run lint:content` runs `scripts/lint-content.mjs --strict` across both the `.mdx` article and its derivative drafts, catching staging leaks, frontmatter errors, em dashes, and phrasing tells.
+- `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm test`, and `ASTRO_TELEMETRY_DISABLED=1 npm run build` verify Astro template syntax, internal links, Satori OG image generation, and final static output.
+
+Authoring diagrams as `.astro` inline SVG components takes more coordinate patience upfront than snapping a screenshot. In return, every figure adapts to light and dark themes on its own, stays sharp at any zoom level, keeps its technical text crawlable, and builds its own 2x PNGs from one file in Git.

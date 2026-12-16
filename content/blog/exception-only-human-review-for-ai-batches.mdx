@@ -1,0 +1,112 @@
+---
+title: "Exception-Only Review: Sizing Human Attention by Claim Risk"
+description: "Reading every row in an AI batch with equal focus breaks down around item 30. Run plain-code pre-checks first and route by claim risk so humans review exceptions, merges, and hard-to-undo writes."
+date: "2027-04-01"
+tags:
+  - AI/ML
+  - Human-in-the-Loop
+  - Operations
+  - Systems
+draft: true
+featured: false
+readingTime: 8
+---
+
+import ExceptionRoutingTriageDiagram from '../../src/components/diagrams/ExceptionRoutingTriageDiagram.astro';
+
+Sit down with a 90-email outreach batch or a 200-record directory update and try to read every single row with the same concentration. Around item 30 or 40, your eyes start scanning instead of reading, and a review gate quietly turns into rubber-stamping.
+
+I ran into that ceiling across two systems I've written about on this site: the [manual-first email pipeline](/blog/ai-email-pipeline-manual-on-purpose/) that sends about 450 follow-up emails per week (~90/day) for my consulting company, and the data pipeline behind [CourtMix](https://courtmix.net/), which tracks 5,000+ tennis and pickleball places across Colorado, Kansas, Michigan, and Arizona. Both workflows rely on the patterns from [operator control for agentic systems](/blog/operator-control-for-agentic-systems/), where human oversight stays intact without turning the operator into a full-time copy editor.
+
+Reading every row the same way breaks down because you burn real focus on checks that plain code can verify in milliseconds, leaving less energy for the rows that actually carry risk. Splitting a batch with automated pre-checks and a claim-risk filter fixes that. Routine verified rows clear through cleanly, while flagged exceptions, record merges, and hard-to-undo writes go straight to human judgment.
+
+<ExceptionRoutingTriageDiagram />
+
+**How to read this diagram.** Three zones trace how candidate AI batches get sorted before anyone opens a review queue. In Zone 01 at the top, models draft outreach emails or extract place claims (`B1`), a second verifier model checks those claims or voice rules without seeing the writer prompt (`B2`), and a manifest attaches write actions, URLs, and source citations (`B3`). Pin 01 marks the triage gate entering Zone 02, where plain code enforces closed schemas and 30-day cooldowns (`C1`), checks HTTP-200 status and verbatim citations (`C2`), and splits rows by claim risk and reversibility (`C3`). At the bottom in Zone 03, failed pre-checks halt fail-closed (`G1`), Pin 02 marks clean low-risk rows clearing into the routine verified queue (`G3`), and Pin 03 marks flagged exceptions, merges, and external writes going to human sign-off (`G2`).
+
+## Why uniform batch review fails around item 30
+
+In the earliest runs of our ~90-email daily outreach batch, reading every draft line by line took around 30 minutes of steady focus. The first twenty emails got real scrutiny: company names, industry fit, case study pairing, and tone. By email 45, repetitive structure lulled me into skimming.
+
+Skimming creates two distinct problems in batch work. First, subtle errors hide right inside normal-looking rows. When 35 consecutive items pass inspection, it's easy to miss two contacts at the same organization receiving identical calls to action, or a directory update where a model inferred night lighting because another park with a similar name had lights.
+
+Second, flat review wastes human attention on mechanical checks that software verifies faster and more reliably. Checking whether a JSON payload includes every required field, whether a recipient was emailed 18 days ago inside a 30-day cooldown window, or whether a city parks URL still returns HTTP 200 takes milliseconds in code. Asking an operator to catch those defects by eye burns focus before they ever reach the decisions that actually need judgment.
+
+Uniform queues also hide batch-wide drift. When someone is racing through 90 near-identical rows, they rarely pause to spot that 45% of the batch pitched the same service offering, or that six records pulled from the same municipal table inherited a broken anchor link. Separating mechanical checks from judgment catches those patterns automatically before review begins.
+
+## Plain-code pre-checks clear the floor first
+
+Before a human sees a single row in a batch, plain-code checks should filter out everything that can be verified without judgment. Every rule enforced in code shrinks the review list and holds steady even on a busy afternoon.
+
+Across our workflows, four pre-checks run at zero token cost before routing:
+
+1. **Closed schema validation:** Reject unexpected keys, missing required fields, bad enum values, or broken markdown field formatting upfront. In the outreach CLI, the `import` command parses eight required fields per email (recipient, company, industry, confidence level, personalization tier, subject, body, and personalization notes) and fails the entire batch loudly if a single row breaks the contract.
+2. **Cooldown and collision rules:** Enforce opt-out lists, 30-day recipient cooldowns, personal email skips, and batch distribution limits in code. Subject lines cannot repeat more than four times per 20-email batch, no single service can exceed 40% of a batch, and contacts at the same institution are blocked from sharing identical subjects, service angles, or case studies.
+3. **HTTP-200 link verification:** Fetch candidate URLs from extracted records and confirm live HTTP-200 responses rather than trusting links carried over from stale crawls or generated from model memory. Municipal recreation URLs move frequently when cities redesign their sites, and checking status codes upfront keeps dead links out of live listings.
+4. **Verbatim citation checks:** Verify that extracted venue claims point to a recorded source sentence from the fetched page or municipal PDF, dropping unverified badges or claims when the citation check fails.
+
+When any of those four gates fails, the row never enters an ambiguous review bucket. It halts fail-closed with an explicit error code (`bad_schema`, `cooldown_active`, `http_404`, `missing_citation`) and stays out of production until someone fixes or drops it.
+
+## Routing by claim risk and reversibility
+
+Passing schema and link checks only tells you a record is well-formed. Two valid rows can still carry completely different real-world stakes, which is why the triage router splits batches along two axes: claim risk and write reversibility.
+
+Claim risk captures how likely a statement is to be wrong and what happens if it is. On a directory listing, confirming a street address that matches existing sources is low risk, whereas flipping an access label from restricted to open public play on a single noisy PDF is high risk. In outreach, a standard Tier 1 or Tier 2 industry follow-up carries lower factual risk than a Tier 3 email citing a recent funding round or public infrastructure migration.
+
+Reversibility captures whether a write can be undone cleanly if an error slips through. Updating a single structured field in a versioned record can be rolled back in seconds. Merging two place records into one canonical ID collapses history and redirects live URLs, while dispatching an email through SendGrid leaves the building permanently.
+
+Independent verification bridges those checks and the router. A second verifier model inspects the extracted claims or drafted copy against source text and voice rules without seeing the original writer prompt. The verifier only outputs a structured verdict (`pass`, `flag`, or `low_conf`) instead of deciding on its own whether a production write is safe. Deterministic routing code then combines that verdict with the four pre-checks and the pending operation type to assign one of three paths: `fail_closed_halt`, `verified_fast_path`, or `human_exception_queue`.
+
+Here's the JSON decision object produced once the pre-checks and independent verification finish:
+
+```json
+{
+  "record_id": "place_co_0418",
+  "action": "merge_and_update",
+  "reversibility": "hard_to_undo",
+  "verifier_verdict": "flagged",
+  "prechecks": {
+    "schema_valid": true,
+    "cooldown_ok": true,
+    "http_status": 200,
+    "citation_verified": true
+  },
+  "claim_risk": "high",
+  "route": "human_exception_queue",
+  "reasons": [
+    "action_is_merge",
+    "conflicting_public_access_sentence"
+  ],
+  "evidence": {
+    "source_url": "https://example-parks.gov/tennis-complex",
+    "source_quote": "Six lighted courts open to residents; non-resident pass required."
+  }
+}
+```
+
+That decision object gives the workflow router everything it needs without hiding policy inside a chat prompt. If `prechecks` fail anywhere, the item halts before routing. If all `prechecks` pass, `claim_risk` is low, `verifier_verdict` is clean, and the action is a routine reversible update, the row clears into `verified_fast_path`. If the verifier flags a conflict, the claim touches high-risk status fields, or `action` is a merge or external write, the item routes to `human_exception_queue` with the exact `reasons` and `evidence` attached.
+
+## Two systems running this split in production
+
+Seeing how this pattern behaves across two different domains clarified where to draw the boundary between automated clearance and human judgment.
+
+In the outbound email pipeline for my consulting company, a B2B software engineering and cloud consulting firm, the workflow generates roughly 450 personalized follow-up emails per week (~90/day). A Python `prep` command enforces opt-out lists, personal-domain skips, and the 30-day cooldown before Claude Sonnet drafts the batch and a separate Claude Opus pass checks `SKILL.md` voice rules, service mix, and personalization tiers.
+
+Tightening the Python `prep` filters, enforcing strict JSON parsing at `import`, and tuning Opus to flag concrete exceptions (such as a CTA repeating across a batch, a Tier 3 research claim lacking strong company evidence, or an off-key opening) changed how the daily review pass felt. Daily operator attention dropped to roughly 15 minutes per ~90-email batch, focused on contextual nuance, same-company sanity checks, and final `approve` sign-off before throttled SendGrid delivery. Whenever that 15-minute review catches a new edge case, the rule goes straight into `SKILL.md` or the Python checks so the next batch catches it automatically.
+
+[CourtMix](https://courtmix.net/) applies the same split at directory scale across 5,000+ tennis and pickleball places in Colorado, Kansas, Michigan, and Arizona. Municipal park PDFs, city recreation tables, and web pages frequently contradict each other on court counts, surfaces, and public access. Asking a person to check all 5,000+ listings by hand would stall expansion completely, while trusting single-pass LLM extraction would publish bad access claims.
+
+Instead, the CourtMix pipeline runs **AI extraction + independent verification, with human approval on merges and hard-to-undo changes**. Routine parsing and enrichment pass through the independent second-model verifier against source sentences, paired with automated HTTP-200 link and citation checks. Routine verified updates advance cleanly, while conflicting claims, record merges, ownership changes, and hard-to-undo production writes stop at an explicit human approval gate.
+
+## Designing an exception queue operators actually trust
+
+Routing exceptions to a human only prevents fatigue if the escalated item is fast to judge. When an approval prompt says "needs manual review" with zero context, the operator ends up digging through raw logs and opening five browser tabs just to piece together what happened, bringing the time cost right back up.
+
+An effective exception record follows the same approval layout I built into my personal OpenClaw workflows:
+
+- **Name the exact operation and blast radius:** Show whether the pending step is a single-field update, a record merge, or an outbound email batch, along with the target IDs or recipient count.
+- **State the escalation trigger directly:** Surface the specific reason codes (`conflicting_public_access_sentence`, `same_institution_cta_collision`, `action_is_merge`) right at the top of the card.
+- **Attach primary evidence pointers:** Put the live source URL, verbatim source sentence, or prior recipient history right next to the proposed output so verification takes ten seconds instead of three minutes.
+- **Bind sign-off to persisted state:** Store the operator's approval alongside a digest or version stamp of the checked payload, and invalidate that sign-off automatically if any underlying field changes afterward.
+
+When routine verified work moves through plain-code pre-checks and independent verification, the human queue stays short enough that every remaining item gets real attention. You spend 15 minutes judging the subtle edge cases, merges, and external sends that actually need a human sign-off, rather than burning out halfway through row 40 of a uniform spreadsheet.

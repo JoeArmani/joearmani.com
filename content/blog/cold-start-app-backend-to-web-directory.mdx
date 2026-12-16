@@ -1,0 +1,124 @@
+---
+title: "Evolving a Cold-Start Mobile App Backend Into a 5,000-Place Web Directory"
+description: "Why a 2022 Flutter and Firebase matchmaking app stalled on local cold start, and how keeping that backend powered courtmix.net on Astro and Cloudflare."
+date: "2027-01-21"
+tags:
+  - Architecture
+  - CourtMix
+  - Firebase
+  - Astro
+draft: true
+featured: false
+readingTime: 8
+---
+
+import ColdStartArchitecturePivotDiagram from '../../src/components/diagrams/ColdStartArchitecturePivotDiagram.astro';
+
+In 2022, before AI coding assistants were part of my daily tools, I spent roughly a year building Racquet Rivalry by hand in Flutter and Firebase. As I wrote in [my path from woodworking to software](/blog/from-woodshop-to-code/), every screen, Firestore query, and deployment config was typed out manually between documentation tabs and late-night debugging sessions. The app shipped to Google Play and reached around 1,900 downloads, which felt like real traction until I looked closely at why retention kept flattening out.
+
+The problem sat right at the front door of the app. Racquet Rivalry tried to match tennis, pickleball, and table tennis players by skill rating and availability inside a mobile app, which meant every new user hit an account wall before getting anything useful back. If another player with a compatible rating wasn't installed, logged in, and free at the same hour within a few miles, the lobby came back empty.
+
+When retention stalled, the obvious choices were buying ads to force density or throwing the whole codebase in a drawer. Instead, I kept the Firebase and Cloud Functions backend underneath, stripped away the upfront login requirement, and rebuilt the front door as [CourtMix](https://courtmix.net), a public Astro and Cloudflare web directory now covering more than 5,000 verified places across Colorado, Kansas, Michigan, and Arizona.
+
+<ColdStartArchitecturePivotDiagram />
+
+**How to read this diagram.** Three stacked zones trace how a stalled mobile matchmaking app turned into a live web directory without rewriting the database layer. At the top, Zone 01 shows the 2022 Flutter client where an upfront account gate (`M1`) fed a local match query (`M2`) that stalled when nobody else nearby was online (`M3`). Pin `01` marks the shift into Zone 02: dropping the mobile login wall while keeping Firestore place records (`B1`), AI extraction plus independent verification (`B2`), and a human approval gate (`B3`) that controls what gets published. At the bottom, Pin `02` marks verified public snapshots flowing into Zone 03 (`courtmix.net`), where export scripts (`W1`) feed open Astro and Cloudflare pages (`W2`) with zero login required, and Pin `03` marks local place coverage building up before future player matching (`W3`) enters the roadmap.
+
+## Why two-sided local matching fails cold
+
+Matching local players is one of the hardest cold-start problems in consumer software. Unlike an online store where one warehouse can ship to the whole country, or a chat app where friends invite each other directly, two players looking for a Tuesday night tennis hit need four things to line up at the same time: the same sport, a close skill level, a short drive, and an open hour on the calendar.
+
+In a dense metro area, 1,900 total installs spread across months and multiple cities turns into a handful of active people within twenty minutes of any single neighborhood court. When a player downloaded Racquet Rivalry on a Thursday afternoon, filled out a profile, picked an NTRP or DUPR tier, and ran a search, the result list often showed zero active matches within ten miles. After one or two empty sessions, that person closed the app and never opened it again, so the next person who installed the app three weeks later saw the same empty lobby.
+
+Looking back at how I designed it, the mistake was requiring two people to show up before the app could help even one person. A mobile client behind a sign-up screen only becomes useful after both sides arrive. Every hour spent polishing push notifications or match filters couldn't overcome an empty local pool.
+
+## What was actually worth keeping in Firebase
+
+When I stepped back from Racquet Rivalry and started full-time engineering work, the easiest move would have been abandoning the repository altogether. Looking through the Firebase project changed my mind. The Flutter screens were easy to let go of, while the place model, geo-indexed court metadata, Firebase Auth rules, and Cloud Functions wiring already knew how to store, query, and organize real racquet facilities.
+
+Players who couldn't find a hitting partner in Racquet Rivalry still asked a simpler question every week: where can I actually go play near me tonight, are the courts public and free, do they have lights, and are they striped for tennis or pickleball? Answering that question doesn't require a second user in the loop at all. One person searching from a browser gets an immediate answer on the first page load.
+
+Keeping Firestore, Auth, and Cloud Functions as the backbone meant I didn't need a new database migration just to change the front end. Instead of treating Firebase as the direct backend for a login-gated mobile client, I split the system in two: internal ingestion, verification, and admin review stay inside Firebase and Node tooling, while public directory pages read from clean, verified exports on Astro and Cloudflare.
+
+## Moving the front door to Astro and Cloudflare
+
+Putting [CourtMix](/projects/courtmix/) on the open web solved two distribution problems that a native app store binary never could. First, search engines and direct links index individual city and facility pages directly, so someone typing a park name or neighborhood court query lands straight on the facility page instead of hitting an app install prompt. Second, dropping the login wall removes the ten-screen onboarding friction that killed session conversion in 2022.
+
+On the technical side, I wanted fast page loads and predictable Firestore bills without ever letting unfinished records leak onto public URLs. Cloud Functions and build-time export scripts pull only verified, public-safe fields out of internal Firestore collections into clean JSON snapshots consumed by Astro routes on Cloudflare Workers.
+
+```ts
+type InternalPlaceDoc = {
+  id: string;
+  name: string;
+  stateCode: "CO" | "KS" | "MI" | "AZ";
+  citySlug: string;
+  sports: Array<"tennis" | "pickleball">;
+  publicAccess: "free_public" | "fee_public" | "private" | "unknown";
+  hasLights: boolean | null;
+  verificationStatus: "candidate" | "verified" | "hold";
+  mergePendingApproval: boolean;
+  lastReviewerNote?: string;
+};
+
+type PublicDirectoryPlace = {
+  id: string;
+  name: string;
+  stateCode: "CO" | "KS" | "MI" | "AZ";
+  citySlug: string;
+  sports: Array<"tennis" | "pickleball">;
+  publicAccess: "free_public" | "fee_public" | "private" | "unknown";
+  hasLights: boolean | null;
+};
+
+export function toPublicProjection(doc: InternalPlaceDoc): PublicDirectoryPlace | null {
+  if (doc.verificationStatus !== "verified" || doc.mergePendingApproval) {
+    return null;
+  }
+
+  return {
+    id: doc.id,
+    name: doc.name,
+    stateCode: doc.stateCode,
+    citySlug: doc.citySlug,
+    sports: doc.sports,
+    publicAccess: doc.publicAccess,
+    hasLights: doc.hasLights,
+  };
+}
+```
+
+That projection boundary does two quiet jobs at once. It keeps internal review state, pending merges, and unverified candidates completely out of public Astro bundles and edge caches, and it turns Firestore from a per-pageview query dependency into a canonical source of truth behind static and edge-cached pages. When a user hits a city directory page across Colorado, Kansas, Michigan, or Arizona, Cloudflare serves the response right from the edge with zero Firebase client SDK weight and zero login check.
+
+## Keeping 5,000+ places accurate without manual data entry
+
+Opening up a 5,000-place directory across four states introduces a different failure mode than an empty mobile lobby. Public court information across municipal PDFs, parks department tables, HOA portals, and club pages contradicts itself constantly. A park listed as lighted in an old recreation brochure may turn off lights at dusk, or a neighborhood court may be gated behind a resident keycard even when third-party listings call it public.
+
+Hand-auditing 5,000+ facilities one page at a time isn't realistic for a solo engineer, but letting a single LLM pass write straight into Firestore creates silent mistakes that erode trust fast. CourtMix uses a workflow built around AI extraction + independent verification, with human approval on merges and hard-to-undo changes.
+
+In practice, that separates candidate drafting from verification and publishing:
+
+- **Structured extraction:** Parsing passes turn messy municipal pages and facility descriptions into typed candidate fields, keeping unverified or missing attributes explicitly marked rather than guessed.
+- **Independent verification:** A separate verification pass checks key claims, especially public access and surface details, strictly against the fetched source text without seeing the extraction prompt.
+- **Human approval gates:** Routine verified records promote cleanly into the public projection, while record merges, ownership claims, and hard-to-undo production writes stop until a human approves the diff.
+
+Just like in the mobile pivot itself, keeping verification boundaries explicit lets the directory expand state by state without letting bad records slip onto `courtmix.net` unchallenged.
+
+## Why single-player usefulness comes before matching
+
+If you visit `courtmix.net` today, you won't find live player matchmaking on the site. Turning matching back on before local place coverage and repeat web traffic exist would just recreate the exact cold-start failure Racquet Rivalry hit in 2022, inside a browser tab instead of a phone app.
+
+Building single-player utility first flips the sequence. Every player who uses `courtmix.net` to check whether a neighborhood park has lighted pickleball courts or free public tennis access gets a real answer even if nobody else in that zip code visits the site that week. Over time, reliable place pages earn organic search traffic, repeat local visits, and verified facility coverage across entire metros.
+
+Once dense, trustworthy local inventory is already sitting in Firestore and serving daily traffic across states, matchmaking becomes an extra layer on top of an active directory rather than an empty room waiting for two strangers to arrive at the same minute.
+
+## Three habits I carried into later projects
+
+Reusing a stalled backend sounds obvious in hindsight, but when an app stalls at 1,900 installs, the temptation to wipe the slate clean and chase a brand-new stack is strong. Keeping the core data layer and changing the front door taught me three habits I still use across projects today.
+
+First, I check whether one person gets real value on visit one with nobody else online before I build a two-sided match flow. If the product doesn't work solo, there's usually a simpler data or search tool underneath that can stand on its own first.
+
+Second, I keep the internal database separate from whatever front door sits in front of users. Firestore didn't care whether requests came from a login-gated Flutter app or an open Astro site on Cloudflare, and keeping public exports separate from internal admin fields let the same backend serve a completely different product.
+
+Third, I focus human review on high-consequence writes instead of routine data entry. Automated extraction and an independent verification pass handle everyday fields across thousands of records, while merges and hard-to-undo production changes wait for an explicit approval gate.
+
+Racquet Rivalry taught me what it takes to build and ship a mobile app by hand, and why a clean UI can't rescue a cold two-sided market. Keeping that Firebase foundation underneath `courtmix.net` turned a stalled 2022 app into a live 5,000-place directory that answers real player questions today while leaving the door open for matching once local coverage earns it.
