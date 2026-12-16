@@ -9,7 +9,7 @@ featured: true
 
 ## Overview
 
-A lightweight repository setup that keeps AI coding apps reliable across JavaScript, TypeScript, and Astro codebases. Originally built in 2025 as an outer-loop wrapper system (`.task/` working-memory folders, prompt-file-per-task templates, model-budget rules, and custom review runners across 3 client apps and 1 Cloud Functions backend), roughly 80% of that scaffolding moved straight into modern clients led by Antigravity alongside Claude Code and Codex.
+A lightweight repository setup that keeps AI coding apps reliable across JavaScript, TypeScript, and Astro codebases. Originally built in 2025 as an outer-loop wrapper system (`.task/` working-memory folders, prompt-file-per-task templates, model-budget rules, and custom review runners across 3 client apps and 1 Cloud Functions backend), roughly 80% of that scaffolding moved straight into modern clients led by Antigravity alongside Codex and occasionally Claude Code.
 
 ## What Coding Apps Absorbed
 
@@ -19,7 +19,7 @@ Modern coding apps now handle multi-step planning, context compaction, isolated 
 
 The thin 20% that stays useful across tools is explicit, portable repository structure:
 
-**Portable ground rules (`AGENTS.md`):** A short root file lists exact dev, build, and test commands alongside stack rules and privacy boundaries. Antigravity, Claude Code, and Codex all read it directly without custom translation scripts.
+**Portable ground rules (`AGENTS.md`):** A short root file lists exact dev, build, and test commands alongside stack rules and privacy boundaries. Antigravity, Codex, and Claude Code all read it directly without custom translation scripts.
 
 **Optional workflow guides (`SKILL.md`):** Task-specific playbooks for diagramming, voice checking, and batch review load only when a job needs them. That separation keeps routine bug fixes free of irrelevant prompt weight.
 

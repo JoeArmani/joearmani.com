@@ -1,13 +1,13 @@
 ---
 title: "Retiring Most of My Custom Agentic Dev System"
 description: "Why I deleted roughly 80% of the custom wrapper scripts I built for AI coding tools last year, and the three small files I still keep in every repo."
-date: "2026-12-24"
+date: "2026-12-15"
 tags:
   - AI/ML
   - Agentic Development
   - Software Engineering
   - Workflows
-draft: true
+draft: false
 featured: false
 readingTime: 8
 ---
@@ -18,27 +18,27 @@ Last year I spent weeks building [a custom wrapper system](/projects/agentic-dev
 
 At the time, it felt pretty clever. Over the last few months, I deleted roughly 80% of it.
 
-The tools themselves caught up. Today I do most of my daily work in Antigravity alongside Claude Code and Codex, and the app already knows how to plan before editing, keep track of a long session, spin up helper agents on isolated copies of the code, and run tests in a terminal. Keeping my old wrapper scripts around meant my custom instructions were constantly arguing with features now built straight into the app.
+The tools themselves caught up. Today I do most of my daily work in Antigravity alongside Codex and occasionally Claude Code, and the app already knows how to plan before editing, keep track of a long session, spin up helper agents on isolated copies of the code, and run tests in a terminal. Keeping my old wrapper scripts around meant my custom instructions were constantly arguing with features now built straight into the app.
 
 What's left in my repos is much smaller, and a lot easier to explain to anyone opening the project for the first time: one short `AGENTS.md` file with the ground rules, a few optional `SKILL.md` guides for specific jobs like diagrams, and fast automated checks that catch mistakes before I merge.
 
 <HarnessAbsorptionDiagram />
 
-**How to read this diagram.** Three stacked layers follow how my 2025 wrapper scripts collapsed into modern coding apps and a lightweight repo setup. At the top, Zone 01 shows what I deleted across 3 client JavaScript apps and a Cloud Functions backend: `.task/` folders, manual model-switching files, and custom CLI wrappers. Pin 01 marks the shift into Zone 02, where Antigravity, Claude Code, and Codex now handle planning, session memory, isolated worker copies, and sandboxed checks on their own. At the bottom, Pin 02 shows the app reading `AGENTS.md` ground rules and optional `SKILL.md` guides from Zone 03, while Pin 03 marks the fast automated checks that block broken merges.
+**How to read this diagram.** Three stacked layers follow how my 2025 wrapper scripts collapsed into modern coding apps and a lightweight repo setup. At the top, Zone 01 shows what I deleted across my repos: `.task/` folders, manual model-switching files, and custom CLI wrappers. Pin 01 marks the shift into Zone 02, where Antigravity, Codex, and Claude Code now handle planning, session memory, isolated worker copies, and sandboxed checks on their own. At the bottom, Pin 02 shows the app reading `AGENTS.md` ground rules and optional `SKILL.md` guides from Zone 03, while Pin 03 marks the fast automated checks that block broken merges.
 
 ## Why my 2025 wrapper scripts started fighting me
 
-In early 2025, even straightforward multi-file refactors fell apart once a chat session hit its third or fourth error trace. To bridge those resets, I created `.task/` directories right inside the repository. Every feature got a markdown folder holding goals, open questions, file lists, and handoff notes between planning chats and coding chats.
+In 2025, all the way up until the holidays, even straightforward multi-file refactors fell apart once a chat session hit its third or fourth error trace. To bridge those resets, I created `.task/` directories right inside the repository. Every feature got a markdown folder holding goals, open questions, file lists, and handoff notes between planning chats and coding chats.
 
-That workaround helped for a few months, then turned into daily friction as soon as coding apps added real session tracking. Keeping `.task/` checklists inside an active branch meant the AI spent extra tokens reading stale markdown notes and updating checkboxes alongside actual code edits. Whenever I changed direction mid-branch or pulled the plug after a dead end, the task folder disagreed with `git diff` within ten minutes.
+That workaround helped for months, but then turned into daily friction as soon as coding apps added real session tracking. Keeping `.task/` checklists inside an active branch meant the AI spent extra tokens reading stale markdown notes and updating checkboxes alongside actual code edits. Whenever I changed direction mid-branch or pulled the plug after a dead end, the task folder disagreed with `git diff` within ten minutes.
 
-Model-switching configs and custom review scripts broke in a similar way. I used to maintain explicit budget rules routing planning prompts to one model and edits to another, wrapped around shell scripts that created temporary `git worktree` directories and piped diffs into a local reviewer. Every time model pricing, context limits, or CLI flags shifted, I had to patch that same glue across 3 client JS apps and the Cloud Functions backend.
+Model-switching configs and custom review scripts broke in a similar way. I used to maintain explicit budget rules routing planning prompts to one model and edits to another, wrapped around shell scripts that created temporary `git worktree` directories and piped diffs into a local reviewer. Every time model pricing, context limits, or CLI flags shifted, I had to patch that same glue across every project I was working on.
 
 Deleting the `.task/` folders, prompt templates, budget rules, and custom worktree scripts trimmed hundreds of lines of bash and JavaScript per repo. Worse than the maintenance work was the subtle bug they caused: agents reading outdated workflow rules in my repo and fighting the built-in loop already running inside the app.
 
 ## What moved straight into the coding app
 
-Having tried to build a small version of this loop myself last year, I have a lot of respect for the engineers building Antigravity, Claude Code, and Codex. A big part of why AI coding feels different today comes down to unglamorous systems engineering around the model rather than bigger model weights alone. Getting planning handoffs, session memory, isolated workspaces, and terminal sandboxes to feel reliable across messy real-world repos is hard work.
+Having tried to build a small version of this loop myself last year, I have a lot of respect for the engineers building Antigravity, Codex, and Claude Code. A big part of why AI coding feels different today comes down to unglamorous systems engineering around the model rather than bigger model weights alone. Getting planning handoffs, session memory, isolated workspaces, and terminal sandboxes to feel reliable across messy real-world repos is hard work.
 
 Four capabilities now ship straight out of the box that used to require home-grown wrappers:
 
@@ -55,7 +55,7 @@ Once the coding app handles planning, memory, and test execution, a repository o
 
 ### 1. One short `AGENTS.md` file with the ground rules
 
-Antigravity, Claude Code, and Codex all look for an `AGENTS.md` file at the root of the repository without needing custom adapters. Keeping it short and practical means any coding client loads it in seconds and actually follows what it says.
+Antigravity, Codex, and Claude Code all look for an `AGENTS.md` file at the root of the repository without needing custom adapters. Keeping it short and practical means any coding client loads it in seconds and actually follows what it says.
 
 Here is the condensed shape I keep in `joearmani.com`:
 
@@ -115,7 +115,7 @@ ASTRO_TELEMETRY_DISABLED=1 npm run check && ASTRO_TELEMETRY_DISABLED=1 npm run b
 
 Each check catches a different mistake right away. My custom `scripts/lint-content.mjs` script parses blog and project files locally and rejects staging URL leaks, em dashes in descriptions, missing metadata, or AI writing tells before any build runs. Right alongside it, `tests/site.test.js` and `tests/links.test.js` verify layout rules, CSS tokens, security headers, and every internal route link across the source tree, while Astro's typecheck and build catch schema mistakes or broken component imports.
 
-Across my application repos (the 3 client JavaScript apps and Cloud Functions backend), fast unit tests and local Firebase emulator checks play the exact same role. When a coding app can edit a file and run tests inside a two-second loop, it spots its own regressions immediately instead of burning tokens waiting for human review.
+Across my repos, fast unit tests and local Firebase emulator checks play the exact same role. When a coding app can edit a file and run tests inside a two-second loop, it spots its own regressions immediately instead of burning tokens waiting for human review.
 
 ## Letting go of clever glue code
 
